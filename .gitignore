@@ -1,0 +1,27 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+venv/
+node_modules/
+.wrangler/
+*.wav
+*.mp3
+!samples/.keep
+.DS_Store
+dist/
+*.db
+*.sqlite3
+.pytest_cache/
+backend/audio/
+.saath_secret
+# env files other than the example, SQLite side files, backups, local data
+.env.*
+!.env.example
+*.db-wal
+*.db-shm
+*.db.partial
+*.replaced-*
+backups/
+/data/
+*.pem

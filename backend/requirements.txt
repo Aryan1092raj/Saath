@@ -1,0 +1,14 @@
+sarvamai==0.1.52
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-dotenv>=1.0
+python-multipart>=0.0.9
+pydantic>=2.7
+# Google sign-in: ID token checks
+google-auth>=2.30
+requests>=2.31
+# time zone rules for Find a time; the slim Docker image has none
+tzdata>=2025.2
+# tests
+pytest>=8.0
+httpx>=0.27

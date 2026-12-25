@@ -189,6 +189,50 @@ def test_four_people_each_get_their_own_language(client, fake, family):
     assert state["turns"][0]["target_language"] == "bn-IN"
 
 
+def share_photo(client, family):
+    return client.post(f"/api/rooms/{family['code']}/shares", data={"user_id": str(family["aryan"]["id"])},
+                       files={"file": ("p.png", b"\x89PNG\r\n\x1a\n" + b"\x00" * 64, "image/png")})
+
+
+def shares_of(client, family, who):
+    r = client.get(f"/api/rooms/{family['code']}/shares", headers=client.headers_for(family[who]["id"]))
+    return r.json()["shares"]
+
+
+def test_shared_photo_reaches_each_listener_in_their_language(client, app, fake, family):
+    share = share_photo(client, family).json()
+    seen = {who: shares_of(client, family, who)[0] for who in ("nani", "papa", "didi")}
+    assert {who: s["target_language"] for who, s in seen.items()} == \
+        {"nani": "ta-IN", "papa": "hi-IN", "didi": "bn-IN"}
+    assert len({s["translation"] for s in seen.values()}) == 3
+
+    urls = {}
+    for who, lang in (("nani", "ta-IN"), ("papa", "hi-IN")):
+        r = client.post(f"/api/shares/{share['id']}/speak", json={"user_id": family[who]["id"]},
+                        headers=client.headers_for(family[who]["id"]))
+        assert lang in calls_of(fake, "tts")[-1][1]
+        urls[who] = r.json()["audio_url"]
+        assert client.get(urls[who]).status_code == 200
+        assert shares_of(client, family, who)[0]["audio_url"]
+    assert urls["nani"] != urls["papa"]
+    assert shares_of(client, family, "didi")[0]["audio_url"] is None
+
+    audio = app.state.settings.audio_dir / "shares"
+    assert len(list(audio.iterdir())) == 3
+    r = client.request("DELETE", f"/api/users/{family['aryan']['id']}", json={"confirm": "DELETE"},
+                       headers=client.headers_for(family["aryan"]["id"]))
+    assert r.status_code == 200, r.text
+    assert not list(audio.iterdir())
+
+
+def test_one_failed_photo_language_does_not_stop_the_others(client, fake, family):
+    fake.fail_target["ta-IN"] = RuntimeError("down")
+    assert share_photo(client, family).status_code == 200
+    assert shares_of(client, family, "papa")[0]["target_language"] == "hi-IN"
+    assert shares_of(client, family, "didi")[0]["target_language"] == "bn-IN"
+    assert shares_of(client, family, "nani")[0]["target_language"] == "hi-IN"  # the first one that worked
+
+
 def test_same_language_listeners_share_one_rendition(client, fake):
     host = new_user(client, "Aryan", "en-IN")
     nani = new_user(client, "Nani", "ta-IN")

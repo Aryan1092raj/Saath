@@ -6,6 +6,7 @@ Sarvam-Translate, Bulbul v4 Flash and Transliteration.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import os
@@ -16,10 +17,11 @@ from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from ..config import LANGUAGES, MAX_UPLOAD_BYTES, Settings
+from ..config import LANGUAGES, MAX_UPLOAD_BYTES, Settings, rendition_concurrency
 from ..db import Database
 from ..deps import current_user, get_db, get_hub, get_settings, provider, rate_limited, require_self, signed_media
 from ..errors import ApiError, error_body, from_provider_error, not_found
+from ..group import listener_groups, listeners_for
 from ..pipeline import _call
 from ..share_pipeline import (
     SHARE_MAX_CHARS,
@@ -55,6 +57,9 @@ class RomanBatchIn(BaseModel):
 
 
 def share_out(s: dict) -> dict:
+    audio = f"/api/shares/{s['id']}/audio.wav"
+    if s.get("extra_language"):
+        audio += f"?language={s['target_language']}"
     return {
         "id": s["id"],
         "room_code": s["room_code"],
@@ -67,7 +72,7 @@ def share_out(s: dict) -> dict:
         "translation": s["translation"],
         "truncated": bool(s["truncated"]),
         "image_url": sign_url(f"/api/shares/{s['id']}/image") if s["kind"] == "image" and s["file_path"] else None,
-        "audio_url": sign_url(f"/api/shares/{s['id']}/audio.wav") if s["audio_path"] else None,
+        "audio_url": sign_url(audio) if s["audio_path"] else None,
         "created_at": s["created_at"],
     }
 
@@ -159,11 +164,12 @@ async def create_share(
 
     sharer = db.get_user(user_id)
     listener_id = room["guest_user_id"] if user_id == room["host_user_id"] else room["host_user_id"]
-    listener = db.get_user(listener_id)
+    listeners = listeners_for(db, room, user_id) or [db.get_user(listener_id)]
+    listener = listeners[0]
     code = room["code"]
 
     share_id = store.create_share(
-        db, room_code=code, sharer_id=user_id, listener_id=listener_id, kind=kind, mime=mime,
+        db, room_code=code, sharer_id=user_id, listener_id=listener["id"], kind=kind, mime=mime,
         target_language=listener["language"],
     )
     # The stored name comes from our own id and the sniffed type, never from the upload.
@@ -180,7 +186,22 @@ async def create_share(
         if not original:
             raise ApiError(422, "no_text", "No writing was found in that photo. Try a closer, brighter shot.")
         source = await detect_source(sarvam, original, doc_lang)
-        translation = await translate_long(sarvam, original, source, listener["language"])
+        limit = asyncio.Semaphore(rendition_concurrency())
+
+        async def translated(lang: str) -> str:
+            async with limit:
+                return await translate_long(sarvam, original, source, lang)
+
+        languages = list(listener_groups(listeners))
+        results = await asyncio.gather(*map(translated, languages), return_exceptions=True)
+        done = {}
+        for lang, text in zip(languages, results):
+            if isinstance(text, BaseException):
+                log.warning("share %d: no %s translation (%s)", share_id, lang, type(text).__name__)
+            else:
+                done[lang] = text
+        if not done:
+            raise results[0]
     except Exception as exc:
         if not isinstance(exc, ApiError):
             exc = from_provider_error(exc)
@@ -192,18 +213,25 @@ async def create_share(
         )
         raise exc from None
     store.finish_share(
-        db, share_id, source_language=source, original_text=original, translation=translation, truncated=truncated
+        db, share_id, source_language=source, original_text=original, translations=done, truncated=truncated,
     )
-    share = share_out(store.get_share(db, share_id))
-    await hub.broadcast(code, {"type": "share", "share": share})
-    return share
+    share = store.get_share(db, share_id)
+    await hub.send_each(code, lambda uid: {"type": "share", "share": _for_viewer(db, share, uid)})
+    return _for_viewer(db, share, user_id)
 
 
 @router.get("/api/rooms/{code}/shares")
 def list_shares(code: str, db: Database = Depends(get_db), me: dict = Depends(current_user)):
     room = _room_or_404(db, code)
     _member(room, me["id"])
-    return {"shares": [share_out(s) for s in store.list_shares(db, room["code"])]}
+    return {"shares": [_for_viewer(db, s, me["id"]) for s in store.list_shares(db, room["code"])]}
+
+
+def _for_viewer(db: Database, share: dict, user_id: int) -> dict:
+    """Listeners get their own language; the sharer gets the first listener's, like a turn."""
+    if user_id == share["sharer_id"]:
+        return share_out(share)
+    return share_out(store.in_language(db, share, db.get_user(user_id)["language"]))
 
 
 def _share_or_404(db: Database, share_id: int) -> dict:
@@ -236,18 +264,22 @@ async def speak_share(
     _member(room, body.user_id)
     if share["status"] != "ready":
         raise ApiError(409, "conflict", "This photo is still being read")
+    if body.user_id != share["sharer_id"]:
+        share = store.in_language(db, share, me["language"])
     if not share["audio_path"]:
-        audio = await speak_long(sarvam, share["translation"], share["target_language"])
-        path = _dir(settings, "shares") / f"{share_id}-read.wav"
+        lang = share["target_language"]
+        audio = await speak_long(sarvam, share["translation"], lang)
+        path = _dir(settings, "shares") / f"{share_id}-read-{lang}.wav"
         path.write_bytes(audio)
-        store.set_share_audio(db, share_id, path.name)
-        share = store.get_share(db, share_id)
+        store.set_share_audio(db, share_id, lang, path.name)
+        share = {**share, "audio_path": path.name}
     return {"audio_url": share_out(share)["audio_url"]}
 
 
 @router.get("/api/shares/{share_id}/audio.wav", dependencies=[Depends(signed_media)])
-def share_audio(share_id: int, db: Database = Depends(get_db), settings: Settings = Depends(get_settings)):
-    share = _share_or_404(db, share_id)
+def share_audio(share_id: int, language: str | None = None, db: Database = Depends(get_db),
+                settings: Settings = Depends(get_settings)):
+    share = store.in_language(db, _share_or_404(db, share_id), language)
     if not share["audio_path"]:
         raise not_found("Audio")
     return _serve(settings.audio_dir / "shares" / os.path.basename(share["audio_path"]), "audio/wav")

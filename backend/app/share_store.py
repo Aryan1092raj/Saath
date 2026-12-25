@@ -31,6 +31,13 @@ CREATE TABLE IF NOT EXISTS shares (
 CREATE INDEX IF NOT EXISTS shares_room ON shares(room_code);
 CREATE INDEX IF NOT EXISTS shares_sharer ON shares(sharer_id);
 CREATE INDEX IF NOT EXISTS shares_listener ON shares(listener_id);
+CREATE TABLE IF NOT EXISTS share_translations (
+    share_id INTEGER NOT NULL REFERENCES shares(id) ON DELETE CASCADE,
+    language TEXT NOT NULL,
+    translation TEXT NOT NULL,
+    audio_path TEXT,
+    PRIMARY KEY (share_id, language)
+);
 CREATE TABLE IF NOT EXISTS recaps (
     room_code TEXT NOT NULL REFERENCES rooms(code),
     user_id INTEGER NOT NULL REFERENCES users(id),
@@ -87,13 +94,17 @@ def set_share_file(db: Database, share_id: int, file_path: str) -> None:
         c.execute("UPDATE shares SET file_path = ? WHERE id = ?", (file_path, share_id))
 
 
-def finish_share(db: Database, share_id: int, *, source_language: str, original_text: str, translation: str,
-                 truncated: bool) -> None:
+def finish_share(db: Database, share_id: int, *, source_language: str, original_text: str,
+                 translations: dict[str, str], truncated: bool) -> None:
+    """``translations`` is text by language: the first goes on the share, a group call's others beside it."""
+    (target, translation), *others = translations.items()
     with db.tx() as c:
+        c.executemany("INSERT INTO share_translations (share_id, language, translation) VALUES (?, ?, ?)",
+                      [(share_id, language, text) for language, text in others])
         c.execute(
-            "UPDATE shares SET source_language = ?, original_text = ?, translation = ?, truncated = ?, "
-            "status = 'ready' WHERE id = ?",
-            (source_language, original_text, translation, int(truncated), share_id),
+            "UPDATE shares SET source_language = ?, original_text = ?, target_language = ?, translation = ?, "
+            "truncated = ?, status = 'ready' WHERE id = ?",
+            (source_language, original_text, target, translation, int(truncated), share_id),
         )
 
 
@@ -102,9 +113,20 @@ def fail_share(db: Database, share_id: int) -> None:
         c.execute("UPDATE shares SET status = 'failed', file_path = NULL WHERE id = ?", (share_id,))
 
 
-def set_share_audio(db: Database, share_id: int, audio_path: str) -> None:
+def set_share_audio(db: Database, share_id: int, language: str, audio_path: str) -> None:
     with db.tx() as c:
-        c.execute("UPDATE shares SET audio_path = ? WHERE id = ?", (audio_path, share_id))
+        c.execute("UPDATE shares SET audio_path = ? WHERE id = ? AND target_language = ?",
+                  (audio_path, share_id, language))
+        c.execute("UPDATE share_translations SET audio_path = ? WHERE share_id = ? AND language = ?",
+                  (audio_path, share_id, language))
+
+
+def in_language(db: Database, share: dict, language: str | None) -> dict:
+    """The share as someone who reads ``language`` sees it. Unchanged when it has no translation for them."""
+    with db.tx() as c:
+        row = c.execute("SELECT language AS target_language, translation, audio_path FROM share_translations "
+                        "WHERE share_id = ? AND language = ?", (share["id"], language)).fetchone()
+        return {**share, **dict(row), "extra_language": True} if row else share
 
 
 def get_share(db: Database, share_id: int) -> dict | None:

@@ -259,6 +259,9 @@ def _files_to_remove(c, audio_dir: Path, user_id: int) -> list[Path]:
     for r in _rows(c, "SELECT file_path, audio_path FROM shares WHERE sharer_id = ?", (user_id,)):
         add(audio_dir / "shares", r["file_path"])
         add(audio_dir / "shares", r["audio_path"])
+    for r in _rows(c, "SELECT audio_path FROM share_translations WHERE share_id IN "
+                      "(SELECT id FROM shares WHERE sharer_id = ?)", (user_id,)):
+        add(audio_dir / "shares", r["audio_path"])
     for r in _rows(c, "SELECT audio_path FROM recaps WHERE user_id = ?", (user_id,)):
         add(audio_dir / "recaps", r["audio_path"])
     for r in _rows(c, "SELECT audio_path FROM memory_recaps WHERE user_id = ?", (user_id,)):

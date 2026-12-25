@@ -16,6 +16,7 @@ import {
   type WishStyle,
 } from '../lib/wishesApi'
 import { htmlLang, nativeName } from '../lib/languages'
+import { Keepsake3D } from '../components/Keepsake3D'
 import { AiVoice } from '../components/AiVoice'
 import { Avatar } from '../components/Avatar'
 import { EmptyState } from '../components/EmptyState'
@@ -471,14 +472,17 @@ export function Wishes({ user, onBack, preset }: { user: User; onBack: () => voi
       <button type="button" className="btn-link back" onClick={onBack}>
         <BackIcon /> Back
       </button>
-      <header className="page-head">
-        <h1 className="display">
-          Send a <em>wish</em>
-        </h1>
-        <p className="muted">
-          New Year, Pongal, a birthday, or just because. Saath writes a warm wish from your recent calls, puts it in their
-          language, and they hear it in your own voice.
-        </p>
+      <header className="page-head care-head">
+        <div className="care-head-copy">
+          <h1 className="display">
+            Send a <em>wish</em>
+          </h1>
+          <p className="muted">
+            New Year, Pongal, a birthday, or just because. Saath writes a warm wish from your recent calls, puts it in their
+            language, and they hear it in your own voice.
+          </p>
+        </div>
+        <Keepsake3D what="diya" />
       </header>
 
       {error && <Notice onClose={() => setError(null)}>{error}</Notice>}

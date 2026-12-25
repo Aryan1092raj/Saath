@@ -3,6 +3,7 @@ import { audioUrl, describeError, type Id, type User } from '../lib/api'
 import { countsText, memoryBookApi, type BookItem, type BookKind, type BookMonth, type MemoryBook as Book, type MonthRecap } from '../lib/memoryBookApi'
 import { htmlLang } from '../lib/languages'
 import { useTapAudio } from '../hooks/useTapAudio'
+import { Keepsake3D } from '../components/Keepsake3D'
 import { Avatar } from '../components/Avatar'
 import { BookSearch } from '../components/BookSearch'
 import { EmptyState } from '../components/EmptyState'
@@ -221,14 +222,17 @@ export function MemoryBook({ user, onBack, initialWith = null }: { user: User; o
       <button type="button" className="btn-link back" onClick={onBack}>
         <BackIcon /> Back
       </button>
-      <header className="page-head">
-        <h1 className="display">
-          Memory <em>book</em>
-        </h1>
-        <p className="muted">
-          Every call, voice note, letter, photo and wish you've shared, month by month. Ask for a month's recap and Saath
-          reads it to you in your language.
-        </p>
+      <header className="page-head care-head">
+        <div className="care-head-copy">
+          <h1 className="display">
+            Memory <em>book</em>
+          </h1>
+          <p className="muted">
+            Every call, voice note, letter, photo and wish you've shared, month by month. Ask for a month's recap and Saath
+            reads it to you in your language.
+          </p>
+        </div>
+        <Keepsake3D what="book" />
       </header>
 
       {error && <Notice onClose={() => setError(null)}>{error}</Notice>}

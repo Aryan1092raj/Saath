@@ -812,6 +812,32 @@
   outline-offset: 2px;
 }
 
+/* ---------- wishes and memory book: the lamp and the book ---------- */
+
+.keepsake {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  touch-action: pan-y;
+}
+
+.keepsake-flat {
+  width: 60%;
+  height: 60%;
+  color: var(--you-ink);
+}
+
+@media (min-width: 768px) {
+  .keepsake {
+    width: 240px;
+    height: 170px;
+    margin-top: -72px;
+  }
+}
+
 /* ---------- letters: the sheet and its envelope ---------- */
 
 .letters-head,

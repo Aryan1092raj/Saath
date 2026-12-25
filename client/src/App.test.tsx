@@ -202,6 +202,31 @@ describe('App', () => {
     expect(localStorage.getItem('saath.session')).toBeNull()
   })
 
+  it('shows the tour of Home after the guide is finished, not after it is skipped', async () => {
+    localStorage.setItem('saath.session', JSON.stringify({ user: { id: 1, name: 'Asha', language: 'en-IN', voice_id: null }, token: 't1' }))
+    setFetcher(async () => json(200, {}))
+    // jsdom has no layout, and the tour leaves out controls it can't see.
+    Element.prototype.scrollIntoView = vi.fn()
+    const rects = vi.spyOn(Element.prototype, 'getClientRects').mockReturnValue([{}] as unknown as DOMRectList)
+    const tour = () => container.querySelector('.tour')
+    const openGuide = async () => {
+      window.history.replaceState(null, '', '/#guide')
+      await act(async () => void window.dispatchEvent(new Event('hashchange')))
+    }
+    await render()
+    expect(tour()).toBeNull()
+
+    await openGuide()
+    await act(async () => (container.querySelector('.guide-skip') as HTMLButtonElement).click())
+    expect(tour()).toBeNull()
+
+    await openGuide()
+    for (let i = 0; i < 20 && container.querySelector('.guide-skip'); i++)
+      await act(async () => (container.querySelector('.guide .btn-primary') as HTMLButtonElement).click())
+    expect(tour()?.textContent).toContain('Start a call')
+    rects.mockRestore()
+  })
+
   it('opens Settings from the top bar', async () => {
     localStorage.setItem('saath.session', JSON.stringify({ user: { id: 1, name: 'Asha', language: 'en-IN', voice_id: null }, token: 't1' }))
     setFetcher(async () => json(200, {}))

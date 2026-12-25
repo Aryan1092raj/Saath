@@ -1,0 +1,63 @@
+/* The Home tour: a dimmed page, one lit control and a card. Above the page and the
+   assistant, below reminders, the ringing banner and an incoming call (easy.css). */
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 800;
+  overflow: hidden;
+}
+
+/* These float over the controls the tour points at. They come back when it ends. */
+body:has(.tour) :is(.fx-top, .storage-notice) {
+  visibility: hidden;
+}
+
+.tour-spot,
+.tour-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.tour-spot {
+  --tour-dim: var(--scrim);
+  border-radius: var(--r);
+  box-shadow:
+    0 0 0 3px var(--focus),
+    0 0 0 200vmax var(--tour-dim);
+}
+
+/* The light scrim is cream, which would fade the page instead of dimming it. */
+:root[data-theme='light'] .tour-spot {
+  --tour-dim: color-mix(in srgb, var(--text) 64%, transparent);
+}
+
+.tour-card {
+  width: min(100% - 24px, 360px);
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s4) var(--s5);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-pop);
+}
+
+.tour-card:focus {
+  outline: none;
+}
+
+.tour-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+
+.tour-skip {
+  min-width: var(--tap);
+  margin-right: auto;
+}

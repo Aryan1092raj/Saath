@@ -39,6 +39,7 @@ import { EasyHome } from './screens/EasyHome'
 import { Schedules } from './screens/Schedules'
 import { FamilyTime } from './screens/FamilyTime'
 import { CallAlerts } from './components/CallAlerts'
+import { Tour } from './components/Tour'
 import { OutgoingRing } from './components/OutgoingRing'
 import { EasyOffer } from './components/EasyOffer'
 import { applyEasy, loadEasy, saveEasy, type Ring } from './lib/elderApi'
@@ -157,6 +158,9 @@ export function App() {
   // Easy mode (grandparents): remembered per person on this device for the first paint, then checked with the server.
   const [easy, setEasyNow] = useState(() => loadEasy(loadUser()?.id))
   const [outgoing, setOutgoing] = useState<{ ring: Ring; name: string } | null>(null)
+  // Finishing the guide starts the tour of Home.
+  const [tour, setTour] = useState(false)
+  const endTour = useCallback(() => setTour(false), [])
   const screenScroll = useRef(0)
   // Screen and page changes cross-fade with the View Transitions API where it exists.
   // Going anywhere in the app also leaves a "page not found" address.
@@ -193,6 +197,7 @@ export function App() {
     () =>
       onSignedOut(() => {
         setUser(null)
+        setTour(false)
         setSignInNote(EXPIRED_NOTE)
         setScreen({ name: 'welcome' })
       }),
@@ -290,6 +295,7 @@ export function App() {
     (note: string | null) => {
       clearUser()
       setUser(null)
+      setTour(false)
       setSignInNote(note)
       setScreen({ name: 'welcome' })
     },
@@ -461,8 +467,9 @@ export function App() {
           <div className="screen" key="page-guide">
             <Guide
               firstTime={false}
-              onDone={() => {
+              onDone={(how) => {
                 if (user) markGuideSeen(user.id)
+                setTour(how === 'finished')
                 closePage()
               }}
             />
@@ -511,8 +518,9 @@ export function App() {
           {screen.name === 'guide' && user && (
             <Guide
               firstTime
-              onDone={() => {
+              onDone={(how) => {
                 markGuideSeen(user.id)
+                setTour(how === 'finished')
                 finishOnboarding()
               }}
             />
@@ -668,6 +676,7 @@ export function App() {
           onRinging={onRinging}
         />
       )}
+      {tour && user && !easy && view === 'home' && <Tour onDone={endTour} />}
       {user && outgoing && (
         <OutgoingRing
           key={outgoing.ring.id}

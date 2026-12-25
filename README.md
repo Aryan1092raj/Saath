@@ -28,6 +28,10 @@ Many families do not share one comfortable language. A grandchild speaks English
 
 ![Home screen with the next planned call](docs/screenshots/home.jpg)
 
+## Languages
+
+You can speak, read and hear calls in 11 languages: Hindi, Tamil, Telugu, Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi, Odia and Indian English. The list is in [`client/src/lib/languages.ts`](client/src/lib/languages.ts).
+
 ## Sarvam products used
 
 The code that calls Sarvam is in [`backend/app/sarvam/`](backend/app/sarvam/). Ask Saath calls Sarvam 105B from [`backend/app/assistant.py`](backend/app/assistant.py).

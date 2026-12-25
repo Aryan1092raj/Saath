@@ -11,10 +11,11 @@ let page: HTMLDivElement
 let container: HTMLDivElement
 let root: Root
 const onDone = vi.fn()
+const onGo = vi.fn()
 
 function render(home: string) {
   page.innerHTML = home
-  act(() => root.render(<Tour onDone={onDone} />))
+  act(() => root.render(<Tour onGo={onGo} onDone={onDone} />))
 }
 
 const card = () => container.querySelector('[role="dialog"]') as HTMLElement
@@ -25,6 +26,7 @@ const click = (text: string) =>
 
 beforeEach(() => {
   onDone.mockClear()
+  onGo.mockClear()
   window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia
   Element.prototype.scrollIntoView = vi.fn()
   // jsdom has no layout: everything counts as visible except what is marked hidden.
@@ -43,17 +45,18 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-it('moves through the steps, skipping missing and hidden targets', () => {
+it('moves through Home and the other pages, skipping missing and hidden targets', () => {
   render('<div class="call-start"></div><div class="next-call" hidden></div><button class="assistant-open"></button>')
-  expect(card().textContent).toContain('1 of 2')
+  expect(card().textContent).toContain('1 of 6')
   expect(card().textContent).toContain('Start a call')
   expect(document.activeElement).toBe(card())
-  click('Next')
-  expect(card().textContent).toContain('2 of 2')
+  for (let i = 0; i < 5; i++) click('Next')
+  expect(onGo.mock.calls.flat()).toEqual(['family', 'history', 'family-time', 'settings', 'home'])
+  expect(card().textContent).toContain('6 of 6')
   expect(card().textContent).toContain('Ask Saath')
   expect(document.activeElement).toBe(card())
   press('ArrowLeft')
-  expect(card().textContent).toContain('1 of 2')
+  expect(card().textContent).toContain('5 of 6')
   press('ArrowRight')
   expect(onDone).not.toHaveBeenCalled()
   click('Done')
@@ -64,7 +67,7 @@ it('skips on Escape and gives focus back', () => {
   page.innerHTML = '<button class="assistant-open"></button>'
   const before = page.querySelector('button')!
   before.focus()
-  act(() => root.render(<Tour onDone={onDone} />))
+  act(() => root.render(<Tour onGo={onGo} onDone={onDone} />))
   press('Escape')
   expect(onDone).toHaveBeenCalledOnce()
   act(() => root.render(null))

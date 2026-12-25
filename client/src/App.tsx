@@ -39,7 +39,7 @@ import { EasyHome } from './screens/EasyHome'
 import { Schedules } from './screens/Schedules'
 import { FamilyTime } from './screens/FamilyTime'
 import { CallAlerts } from './components/CallAlerts'
-import { Tour } from './components/Tour'
+import { Tour, type TourScreen } from './components/Tour'
 import { OutgoingRing } from './components/OutgoingRing'
 import { EasyOffer } from './components/EasyOffer'
 import { applyEasy, loadEasy, saveEasy, type Ring } from './lib/elderApi'
@@ -129,6 +129,8 @@ function clearLostPath() {
 const LEGACY_NOTE = 'Saath now keeps each sign-in safe with its own key. Please sign in again to carry on.'
 const EXPIRED_NOTE = 'Please sign in again.'
 
+const TOUR_VIEWS = new Set<string>(['home', 'family', 'history', 'family-time', 'settings'] satisfies TourScreen[])
+
 export function App() {
   const [user, setUser] = useState<User | null>(() => loadUser())
   // Shown on Welcome: why this browser was signed out.
@@ -158,9 +160,8 @@ export function App() {
   // Easy mode (grandparents): remembered per person on this device for the first paint, then checked with the server.
   const [easy, setEasyNow] = useState(() => loadEasy(loadUser()?.id))
   const [outgoing, setOutgoing] = useState<{ ring: Ring; name: string } | null>(null)
-  // Finishing the guide starts the tour of Home.
+  // Finishing the guide starts the tour.
   const [tour, setTour] = useState(false)
-  const endTour = useCallback(() => setTour(false), [])
   const screenScroll = useRef(0)
   // Screen and page changes cross-fade with the View Transitions API where it exists.
   // Going anywhere in the app also leaves a "page not found" address.
@@ -290,6 +291,12 @@ export function App() {
     setUser(u)
     setSignInNote(null)
   }, [])
+
+  const tourTo = useCallback((name: TourScreen) => setScreen({ name }), [setScreen])
+  const endTour = useCallback(() => {
+    setTour(false)
+    setScreen({ name: 'home' })
+  }, [setScreen])
 
   const signedOut = useCallback(
     (note: string | null) => {
@@ -676,7 +683,7 @@ export function App() {
           onRinging={onRinging}
         />
       )}
-      {tour && user && !easy && view === 'home' && <Tour onDone={endTour} />}
+      {tour && user && !easy && TOUR_VIEWS.has(view) && <Tour onGo={tourTo} onDone={endTour} />}
       {user && outgoing && (
         <OutgoingRing
           key={outgoing.ring.id}

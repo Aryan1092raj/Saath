@@ -15,7 +15,7 @@ export const FAQ: FaqSection[] = [
         id: 'what',
         q: 'What is Saath?',
         a: [
-          'Saath helps two people talk when they speak different languages. You speak yours, they hear theirs, in a voice that sounds like you. Their reply comes back to you the same way.',
+          'Saath helps people talk when they speak different languages. You speak yours, they hear theirs, in a voice that sounds like you. Their reply comes back to you the same way.',
           'It was made for calls with family: a grandparent in Tamil Nadu, a cousin abroad, anyone you wish you could talk to more easily.',
         ],
       },
@@ -49,7 +49,7 @@ export const FAQ: FaqSection[] = [
       {
         id: 'how-many',
         q: 'Can more than two people join a call?',
-        a: ['Not yet. Each call is for two people: you and one other person.'],
+        a: ['Yes, up to eight. Send everyone the same code or link. Each person hears the others in their own language.'],
       },
     ],
   },
@@ -90,7 +90,7 @@ export const FAQ: FaqSection[] = [
         q: 'Is it a live call, like a phone call?',
         a: [
           'By default it works like a walkie-talkie. Hold the button and speak, let go to send. A few seconds later they hear it in their language. Replies play one at a time, so nobody talks over anyone.',
-          'Once both of you are in, you can turn on Live in the call room. Then you just talk: Saath notices when you finish a sentence and sends it on its own. Headphones help, so it does not pick up their voice from your speaker.',
+          'Once someone has joined, you can turn on Live in the call room. Then you just talk: Saath notices when you finish a sentence and sends it on its own. Headphones help, so it does not pick up their voice from your speaker.',
           "Wait until the other person has joined before you start. Saath needs someone to translate for.",
         ],
       },
@@ -176,7 +176,7 @@ export const FAQ: FaqSection[] = [
         id: 'photos',
         q: 'Can I share a photo during a call?',
         a: [
-          'Yes: a recipe, a letter, a notice. Tap Share photo in the call room and pick a photo or a one-page PDF. Saath reads the text in it and shows it in their language, with a button to hear it.',
+          'Yes: a recipe, a letter, a notice. Tap Share photo in the call room and pick a photo or a one-page PDF. Saath reads the text in it and shows it to each person in their language, with a button to hear it.',
         ],
       },
       {
@@ -254,7 +254,7 @@ export const FAQ: FaqSection[] = [
         id: 'who-sees',
         q: 'Who can see my calls?',
         a: [
-          'The two people in a call see its messages, and each of them sees the call memory on Home afterwards. A call holds two people, so once you are both in, nobody else can join. Share the code only with the person you are calling.',
+          'Only the people in a call see its messages, and each of them sees the call memory on Home afterwards. Once a call is full, nobody else can join. Share the code only with the people you are calling.',
           'Every request needs your sign-in key, and the server checks it is yours: nobody can open your calls, notes, letters, wishes, care notes or memory book by guessing a number. Audio and photo links stop working after a few hours.',
         ],
       },
@@ -337,7 +337,7 @@ export const FAQ: FaqSection[] = [
         id: 'bad-code',
         q: 'It says "Couldn\'t open call"',
         a: [
-          'The code is wrong, the call has ended, or it already has two people. Check the code with them, or start a new call from Home.',
+          'The code is wrong, the call has ended, or it is already full. Check the code with them, or start a new call from Home.',
         ],
       },
       {

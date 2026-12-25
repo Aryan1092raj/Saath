@@ -14,17 +14,23 @@ Many families do not share one comfortable language. A grandchild speaks English
 ## What Saath does
 
 - **Translated calls:** You speak your language. Your family hears their language, in your voice if you clone it.
+- **Live mode and video:** You can talk without holding a button. You can also turn on video.
 - **Group calls:** A call can have up to eight people. Each person hears only their own language.
-- **Call memory:** After each call, Saath writes a summary. It also suggests three questions for the next call.
+- **Shared photos:** Saath reads the text in a photo or a one-page PDF. Each person sees it in their language.
+- **Call memory:** After a call, Saath saves a summary. It suggests up to three questions for the next call.
 - **Care notes:** Saath shows a note when a call may contain a health problem, a low mood, a promise or a safety worry.
-- **Letters and wishes:** You speak a letter or choose an occasion. Saath writes the text, translates it and reads it aloud.
-- **Easy mode:** Grandparents get large buttons, large text and calls that ring.
+- **Letters and wishes:** You speak a letter or choose an occasion. Saath writes the text, translates it and reads it aloud. You can seal a letter until a date.
+- **Memory book:** One timeline keeps your calls, notes, letters, photos and wishes. Saath reads a monthly recap aloud.
+- **Planning:** You can plan weekly calls and find a time that is free for everyone.
+- **Ask Saath:** You say what you want. Saath prepares a call, note, letter or plan, and you confirm it.
+- **Voice check:** Saath looks for the Sarvam voice cloning watermark in a clip.
+- **Easy mode:** Grandparents get large buttons and large text. Calls ring while Saath is open on the screen.
 
 ![Home screen with the next planned call](docs/screenshots/home.jpg)
 
 ## Sarvam products used
 
-All calls to Sarvam go through [`backend/app/sarvam/real.py`](backend/app/sarvam/real.py).
+The code that calls Sarvam is in [`backend/app/sarvam/`](backend/app/sarvam/). Ask Saath calls Sarvam 105B from [`backend/app/assistant.py`](backend/app/assistant.py).
 
 | Product | Use in Saath |
 |---|---|
@@ -35,7 +41,7 @@ All calls to Sarvam go through [`backend/app/sarvam/real.py`](backend/app/sarvam
 | Language Identification | Finds the language of a turn or a photo |
 | Bulbul v4 Flash | Speaks the translation when there is no cloned voice |
 | Instant Voice Cloning | Speaks the translation in your voice |
-| Sarvam 105B | Writes call summaries, questions, wishes and monthly recaps |
+| Sarvam 105B | Writes call summaries, questions, wishes and monthly recaps. Also runs Ask Saath |
 | Transliteration | Writes captions in Roman script |
 | Document AI (Sarvam Vision) | Reads a shared photo or a one-page PDF |
 | Sarvam Prism | Gives the probability for each care note |
@@ -82,6 +88,8 @@ If a voice clip fails, the call continues with translated captions.
 
 ## Limits
 
+- A call does not ring if Saath is closed or the phone is locked.
+- If you set a Google Gemini or Groq key, Ask Saath uses that service when Sarvam cannot answer.
 - Care notes can be wrong. They are not medical advice.
 - Saath asks for consent before it clones a voice.
 - The server must run as one process.

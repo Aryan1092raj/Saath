@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Builds Saath here, runs it on the Azure server, then points the Cloudflare Worker at it.
+# The server needs Docker and a /opt/saath folder owned by the SSH user. Data stays in its volume.
+# Usage: SAATH_HOST=<name>.<region>.cloudapp.azure.com deploy/azure/up.sh
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+: "${SAATH_HOST:?set SAATH_HOST to the server address}"
+conf="$HOME/.config/saath"
+remote() { ssh -i "$conf/azure_key" -o "UserKnownHostsFile=$conf/known_hosts" "saath@$SAATH_HOST" "$@"; }
+
+# Only the Worker knows this, so the server refuses visitors who come straight to it.
+SAATH_PROXY_SECRET=$(openssl rand -hex 32)
+tmp=$(mktemp -d)
+trap 'rm -r "$tmp"' EXIT
+printf '{"SAATH_PROXY_SECRET":"%s"}' "$SAATH_PROXY_SECRET" > "$tmp/secrets.json"
+{
+  grep -vE '^(SAATH_PROXY_SECRET|SAATH_DAILY_CALL_CAP|SAATH_HOST)=' .env
+  printf '\nSAATH_PROXY_SECRET=%s\nSAATH_DAILY_CALL_CAP=%s\nSAATH_HOST=%s\n' \
+    "$SAATH_PROXY_SECRET" "${SAATH_DAILY_CALL_CAP:-1000}" "$SAATH_HOST"
+} > "$tmp/.env"
+
+docker compose build
+docker save saath:local | gzip | remote 'gunzip | docker load'
+tar -C "$tmp" -cf - .env -C "$PWD/deploy/azure" docker-compose.yml Caddyfile | remote 'umask 077; tar -C /opt/saath -xf -'
+remote 'cd /opt/saath && docker compose up -d'
+
+ready=""
+for _ in $(seq 40); do
+  if curl -sf -m 5 -H "x-saath-proxy: $SAATH_PROXY_SECRET" "https://$SAATH_HOST/api/ready" >/dev/null; then ready=1; break; fi
+  sleep 2
+done
+[ -n "$ready" ] || { echo "The server did not come up: docker compose logs, in /opt/saath" >&2; exit 1; }
+
+npx --yes wrangler@4 deploy --config deploy/cloudflare/wrangler.jsonc --var "ORIGIN:https://$SAATH_HOST" \
+  --secrets-file "$tmp/secrets.json"

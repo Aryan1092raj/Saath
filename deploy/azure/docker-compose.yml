@@ -1,0 +1,27 @@
+# Runs on the Azure server in /opt/saath. deploy/azure/up.sh copies it there and starts it.
+services:
+  saath:
+    image: saath:local
+    env_file: .env
+    environment:
+      SAATH_DB_PATH: /app/data/saath.db
+      SAATH_AUDIO_DIR: /app/data/audio
+    volumes:
+      - saath-data:/app/data
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    environment:
+      SAATH_HOST: ${SAATH_HOST}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    restart: unless-stopped
+
+volumes:
+  saath-data:
+  caddy-data:

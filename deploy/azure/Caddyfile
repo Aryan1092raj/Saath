@@ -1,0 +1,7 @@
+{$SAATH_HOST} {
+	reverse_proxy saath:8000 {
+		# The Worker puts the visitor's address here. The app refuses requests that did not come
+		# through the Worker, so nobody else can set it.
+		header_up X-Forwarded-For {http.request.header.X-Forwarded-For}
+	}
+}

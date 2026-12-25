@@ -61,7 +61,7 @@ You need two devices, or two browser windows with separate profiles. Use headpho
 
 ## Cost
 
-These are estimates from the Sarvam prices in [`scripts/live_check.py`](scripts/live_check.py).
+These are estimates, not measured bills. One minute of speech costs ₹0.49 for speech to text. About 600 characters of translated speech cost ₹1.20 for the voice. The translation tokens cost much less. The prices are in [`scripts/live_check.py`](scripts/live_check.py).
 
 | Use | Estimated cost |
 |---|---|

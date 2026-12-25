@@ -1,16 +1,20 @@
 #!/usr/bin/env bash
 # Builds Saath here, runs it on the Azure server, then points the Cloudflare Worker at it.
 # The server needs Docker and a /opt/saath folder owned by the SSH user. Data stays in its volume.
-# Usage: SAATH_HOST=<name>.<region>.cloudapp.azure.com deploy/azure/up.sh
+# The server address is ORIGIN in wrangler.jsonc, which Cloudflare also deploys on every push.
+# Usage: deploy/azure/up.sh
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
-: "${SAATH_HOST:?set SAATH_HOST to the server address}"
+SAATH_HOST=$(sed -n 's|.*"ORIGIN": "https://\([^"]*\)".*|\1|p' wrangler.jsonc)
+: "${SAATH_HOST:?wrangler.jsonc has no ORIGIN}"
 conf="$HOME/.config/saath"
 remote() { ssh -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -i "$conf/azure_key" -o "UserKnownHostsFile=$conf/known_hosts" "saath@$SAATH_HOST" "$@"; }
 
 # Only the Worker knows this, so the server refuses visitors who come straight to it.
-SAATH_PROXY_SECRET=$(openssl rand -hex 32)
+# Kept between deploys, so the Worker and the server never disagree while one is updating.
+SAATH_PROXY_SECRET=$(remote "sed -n 's/^SAATH_PROXY_SECRET=//p' /opt/saath/.env 2>/dev/null || true")
+: "${SAATH_PROXY_SECRET:=$(openssl rand -hex 32)}"
 tmp=$(mktemp -d)
 trap 'rm -r "$tmp"' EXIT
 printf '{"SAATH_PROXY_SECRET":"%s"}' "$SAATH_PROXY_SECRET" > "$tmp/secrets.json"
@@ -33,5 +37,5 @@ for _ in $(seq 40); do
 done
 [ -n "$ready" ] || { echo "The server did not come up: docker compose logs, in /opt/saath" >&2; exit 1; }
 
-npx --yes wrangler@4 deploy --config deploy/cloudflare/wrangler.jsonc --var "ORIGIN:https://$SAATH_HOST" \
+npx --yes wrangler@4 deploy --config wrangler.jsonc \
   --secrets-file "$tmp/secrets.json"

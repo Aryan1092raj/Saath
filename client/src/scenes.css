@@ -1,0 +1,1419 @@
+/* 3D scenes and their CSS/SVG fallbacks: language bridge, ribbon band, voice
+   orb, family constellation, summary motes and burst, the spinning voice-note
+   disc, and the pointer tilt for hero panels. Sizes per breakpoint live in
+   layout.css; everything here is the phone-first base. */
+
+/* ---------- language bridge ---------- */
+
+.bridge {
+  margin: 0;
+}
+
+.bridge-stage {
+  position: relative;
+  height: 180px;
+  overflow: hidden;
+}
+
+.bridge-stage canvas,
+.bridge-canvas {
+  position: absolute !important;
+  inset: 0;
+}
+
+.bridge-label {
+  position: absolute;
+  top: var(--s3);
+  width: 50%;
+  text-align: center;
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.25;
+  pointer-events: none;
+}
+
+.bridge-label small {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  font-weight: 500;
+}
+
+.bridge-label.you {
+  left: 0;
+  color: var(--you-ink);
+}
+
+.bridge-label.them {
+  right: 0;
+  color: var(--them-ink);
+}
+
+.bridge-label .cycle {
+  display: inline-block;
+  animation: rise var(--dur-4) var(--ease) both;
+}
+
+.bridge figcaption {
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+
+.bridge-fallback,
+.bridge-fallback svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.bridge-ribbon {
+  animation: ribbon 4s ease-in-out infinite;
+}
+
+.bridge-dot {
+  position: absolute;
+  top: 66%;
+  width: 18%;
+  max-width: 64px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  animation: breathe 3.2s ease-in-out infinite;
+}
+
+.bridge-dot.you {
+  left: 26%;
+  background: radial-gradient(circle at 35% 30%, var(--you-hi) 0, var(--you) 62%);
+}
+
+.bridge-dot.them {
+  left: 74%;
+  background: radial-gradient(circle at 35% 30%, var(--them-hi) 0, var(--them) 62%);
+  animation-delay: 1.6s;
+}
+
+/* ---------- voice orb ---------- */
+
+.orb {
+  position: relative;
+  pointer-events: none;
+}
+
+.orb > div,
+.orb canvas {
+  position: absolute !important;
+  inset: 0;
+}
+
+.orb-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  --orb-level: 0;
+  --oa: var(--you);
+  --ob: var(--you-hi);
+  scale: calc(1 + var(--orb-level) * 0.14);
+}
+
+.orb-fallback.orb-them {
+  --oa: var(--them-lo);
+  --ob: var(--them);
+}
+
+.orb-fallback.orb-m3 {
+  --oa: var(--m3);
+  --ob: var(--m3-hi);
+}
+
+.orb-fallback.orb-m4 {
+  --oa: var(--m4);
+  --ob: var(--m4-hi);
+}
+
+.orb-fallback.orb-m5 {
+  --oa: var(--m5);
+  --ob: var(--m5-hi);
+}
+
+.orb-fallback.orb-m6 {
+  --oa: var(--m6);
+  --ob: var(--m6-hi);
+}
+
+.orb-fallback.orb-m7 {
+  --oa: var(--m7);
+  --ob: var(--m7-hi);
+}
+
+.orb-fallback.orb-m8 {
+  --oa: var(--m8);
+  --ob: var(--m8-hi);
+}
+
+.orb-fallback.orb-idle,
+.orb-fallback.orb-thinking {
+  --oa: var(--you);
+  --ob: var(--them);
+}
+
+.orb-fallback span {
+  width: 58%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, var(--ob), var(--oa) 72%);
+  box-shadow: 0 0 calc(20px + var(--orb-level) * 48px) calc(var(--orb-level) * 12px)
+    color-mix(in srgb, var(--oa) 45%, transparent);
+  transition: box-shadow 0.12s linear;
+  animation: breathe 3.4s ease-in-out infinite;
+}
+
+.orb-fallback.orb-thinking span {
+  background: conic-gradient(from 0deg, var(--you), var(--them), var(--you));
+  animation: spin 2.4s linear infinite;
+}
+
+/* ---------- ribbon band (guide header) ---------- */
+
+.ribbon-band {
+  position: relative;
+  height: 44px;
+  margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 55%, transparent), transparent);
+}
+
+.ribbon-band canvas,
+.band-fallback,
+.band-fallback svg {
+  position: absolute !important;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.band-fallback circle {
+  opacity: 0.28;
+  transition: opacity var(--dur-3) var(--ease);
+}
+
+.band-fallback circle.lit {
+  opacity: 1;
+}
+
+/* ---------- family constellation (home hero) ---------- */
+
+.constellation {
+  position: relative;
+  height: 140px;
+  overflow: hidden;
+}
+
+.constellation canvas,
+.constellation-fallback,
+.constellation-fallback svg {
+  position: absolute !important;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.constellation-fallback svg {
+  overflow: visible;
+}
+
+.cst-ring {
+  fill: none;
+  stroke: var(--them);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 9;
+  opacity: 0.55;
+}
+
+.cst-you {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: breathe 3.4s ease-in-out infinite;
+}
+
+.alone .cst-you {
+  animation-duration: 2.2s;
+}
+
+.cst-thread circle {
+  fill: color-mix(in srgb, var(--you) 55%, var(--them));
+  opacity: 0.7;
+  transition: opacity var(--dur-2);
+}
+
+.cst-thread.hi circle {
+  fill: var(--you);
+  opacity: 1;
+}
+
+.cst-member {
+  cursor: pointer;
+}
+
+.cst-member circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--dur-2) var(--ease-spring);
+  animation: breathe 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -0.4s);
+}
+
+.cst-member.hi circle {
+  transform: scale(1.3);
+  animation: none;
+}
+
+.cst-member text {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 11px;
+  fill: var(--on-accent);
+  pointer-events: none;
+}
+
+.constellation-more {
+  position: absolute;
+  right: var(--s3);
+  bottom: var(--s2);
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  padding: 2px 8px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+}
+
+/* "You speak · They hear" over the top corners of the scene. */
+.hero-labels {
+  position: absolute;
+  inset: var(--s3) var(--s3) auto;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s3);
+  pointer-events: none;
+}
+
+.hero-label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+}
+
+.hero-label small {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  font-weight: 500;
+}
+
+.hero-label.you {
+  color: var(--you-ink);
+}
+
+.hero-label.them {
+  color: var(--them-ink);
+  text-align: right;
+}
+
+.hero-label .cycle {
+  display: inline-block;
+  animation: rise var(--dur-4) var(--ease) both;
+}
+
+/* ---------- summary: motes and the opening burst ---------- */
+
+.motes {
+  position: absolute;
+  inset: -24px -16px -16px;
+  pointer-events: none;
+  z-index: 0;
+  mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+}
+
+.motes canvas {
+  position: absolute !important;
+  inset: 0;
+}
+
+/* The burst needs room to fly; it fades out at the edges instead of being cut. */
+.motes-burst {
+  inset: -48px -16px -40px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, #000 55%, transparent);
+}
+
+.burst-fallback {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+
+.burst-fallback i {
+  position: absolute;
+  width: var(--sz);
+  height: var(--sz);
+  margin: calc(var(--sz) / -2);
+  border-radius: 50%;
+  background: var(--you);
+  opacity: 0;
+  animation: burst 1.3s var(--ease) var(--delay) both;
+}
+
+.burst-fallback i.them {
+  background: var(--them);
+}
+
+/* ---------- voice note disc (CSS 3D) ---------- */
+
+.note-avatar {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+
+.note-avatar .avatar {
+  transition:
+    opacity var(--dur-2),
+    transform var(--dur-3) var(--ease);
+}
+
+.note.playing .note-avatar .avatar {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.note-disc {
+  --disc: var(--them);
+  position: absolute;
+  inset: -6px;
+  perspective: 160px;
+  animation: pop var(--dur-3) var(--ease-spring) both;
+}
+
+.note-disc.mine {
+  --disc: var(--you);
+}
+
+/* a tilted record: halftone grooves, a label in the middle, spinning */
+.note-disc-plate {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 32%, rgba(20, 14, 11, 0.35) 33% 35%, transparent 36%),
+    radial-gradient(circle, color-mix(in srgb, var(--disc) 80%, #fff) 0.9px, transparent 1.3px) 0 0 / 4px 4px,
+    radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--disc) 70%, #fff), var(--disc) 70%);
+  box-shadow:
+    0 6px 14px -6px color-mix(in srgb, var(--disc) 70%, transparent),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  transform: rotateX(38deg);
+  transform-style: preserve-3d;
+  animation: disc-spin 2.4s linear infinite;
+}
+
+.note-disc-label {
+  position: absolute;
+  inset: 38%;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--disc) 40%, var(--bg));
+}
+
+/* a ring of short bars around it, pulsing like a waveform */
+.note-disc-ring i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 6px;
+  margin: -3px -1px;
+  border-radius: 1px;
+  background: var(--disc);
+  transform: rotate(calc(var(--i) * 30deg)) translateY(-24px) scaleY(0.6);
+  transform-origin: center;
+  animation: disc-bar 0.9s var(--ease-in-out) infinite alternate;
+  animation-delay: calc(var(--i) * -0.13s);
+}
+
+/* ---------- pointer tilt for hero panels (hooks/useTilt.ts) ---------- */
+
+.tilt {
+  transform: perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform var(--dur-4) var(--ease);
+  will-change: transform;
+}
+
+/* follow the pointer quickly while it moves, settle slowly when it leaves */
+.tilt[data-tilt='on'] {
+  transition-duration: var(--dur-1);
+}
+
+.tilt-layer {
+  translate: calc(var(--px, 0) * 6px) calc(var(--py, 0) * 5px);
+  transition: translate var(--dur-4) var(--ease);
+}
+
+.tilt-layer-back {
+  translate: calc(var(--px, 0) * -4px) calc(var(--py, 0) * -3px);
+}
+
+.tilt[data-tilt='on'] .tilt-layer {
+  transition-duration: var(--dur-1);
+}
+
+/* ---------- interaction: drag to turn, hover, tap (hooks/useOrbitControl.ts) ---------- */
+
+/* A finger only takes sideways drags; vertical swipes still scroll the page. */
+.bridge-stage,
+.ribbon-band,
+.constellation,
+.orb-stage,
+.ring-wrap.talk-orb {
+  touch-action: pan-y;
+}
+
+.bridge-stage,
+.ribbon-band,
+.constellation:not([data-count='0']) {
+  cursor: grab;
+}
+
+.bridge-stage[data-dragging],
+.ribbon-band[data-dragging],
+.constellation[data-dragging] {
+  cursor: grabbing;
+}
+
+.bridge-stage[data-dragging] .bridge-label,
+.constellation[data-dragging] .hero-labels {
+  opacity: 0.55;
+  transition: opacity var(--dur-2);
+}
+
+.bridge-stage:focus-visible,
+.constellation:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+  border-radius: var(--r-sm);
+}
+
+/* The orbs are real buttons laid over the drawing. The 3D scene writes where
+   it drew them (--hit-*); the SVG fallback's orbs sit at the defaults. */
+.bridge-hit {
+  position: absolute;
+  z-index: 2;
+  left: var(--hit-you-x, 26%);
+  top: var(--hit-you-y, 66%);
+  width: max(var(--tap), var(--hit-size, min(18%, 64px)));
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  --ring: var(--you);
+}
+
+.bridge-hit.them {
+  left: var(--hit-them-x, 74%);
+  top: var(--hit-them-y, 66%);
+  --ring: var(--them);
+}
+
+.bridge-hit::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1.5px dashed transparent;
+  scale: 0.9;
+  transition:
+    border-color var(--dur-2),
+    scale var(--dur-3) var(--ease-spring);
+}
+
+.bridge-hit:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 6px;
+}
+
+@media (hover: hover) {
+  .bridge-hit:hover::after {
+    border-color: color-mix(in srgb, var(--ring) 70%, transparent);
+    scale: 1;
+  }
+
+  .bridge-stage:has(.bridge-hit.you:hover) .bridge-label.you,
+  .bridge-stage:has(.bridge-hit.them:hover) .bridge-label.them {
+    text-shadow: 0 0 18px color-mix(in srgb, currentColor 55%, transparent);
+  }
+}
+
+.bridge-hit:active::after {
+  scale: 1.12;
+  border-style: solid;
+  border-color: var(--ring);
+}
+
+/* Fallback bridge: tilts with the drag, orbs swell on hover, a tap sends a wave. */
+.bridge-fallback {
+  transform: perspective(700px) rotateY(var(--orbit-yaw, 0deg)) rotateX(calc(var(--orbit-pitch, 0deg) * -1));
+}
+
+.bridge-fallback .bridge-dot {
+  transition:
+    transform var(--dur-3) var(--ease-spring),
+    filter var(--dur-2);
+}
+
+.bridge-stage:has(.bridge-hit.you:hover, .bridge-hit.you:focus-visible) .bridge-dot.you,
+.bridge-stage:has(.bridge-hit.them:hover, .bridge-hit.them:focus-visible) .bridge-dot.them {
+  transform: scale(1.14);
+  filter: brightness(1.12) drop-shadow(0 0 14px color-mix(in srgb, var(--you) 55%, transparent));
+}
+
+.bridge-fallback .bridge-ribbon circle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.bridge-fallback[data-wave] .bridge-ribbon circle {
+  animation: wave-dot 0.7s var(--ease) both;
+  animation-delay: calc(var(--t, 0) * 650ms);
+}
+
+.bridge-fallback[data-wave='them'] .bridge-ribbon circle {
+  animation-delay: calc((1 - var(--t, 0)) * 650ms);
+}
+
+.bridge-dot.pulse {
+  animation:
+    orb-pulse 0.6s var(--ease-spring),
+    breathe 3.2s ease-in-out 0.6s infinite;
+}
+
+/* the other orb answers when the wave arrives */
+.bridge-fallback[data-wave='you'] .bridge-dot.them,
+.bridge-fallback[data-wave='them'] .bridge-dot.you {
+  animation:
+    orb-pulse 0.6s var(--ease-spring) 0.65s,
+    breathe 3.2s ease-in-out 1.25s infinite;
+}
+
+@keyframes wave-dot {
+  0%,
+  100% {
+    scale: 1;
+  }
+  35% {
+    scale: 1.9;
+  }
+}
+
+@keyframes orb-pulse {
+  0% {
+    scale: 1;
+  }
+  40% {
+    scale: 1.22;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+/* Voice orb fallback: the highlight turns with a drag, and it brightens on hover. */
+.orb-fallback span {
+  rotate: var(--orbit-yaw, 0deg);
+  transition: filter var(--dur-2);
+}
+
+@media (hover: hover) {
+  .orb-stage:hover .orb-fallback span,
+  .talk-orb:hover .orb-fallback span {
+    filter: brightness(1.1) saturate(1.1);
+  }
+}
+
+/* Constellation tooltip: name and last call, beside the lit member. The 3D
+   scene gives pixel positions (--tip-left/top); the SVG fallback gives
+   viewBox units (--tip-x/y) and the container query units map them. */
+.constellation {
+  container-type: size;
+}
+
+.cst-tip {
+  --k: min(100cqw / 320, 100cqh / 200);
+  position: absolute;
+  z-index: 3;
+  left: var(--tip-left, calc(50cqw + (var(--tip-x, 160) - 160) * var(--k)));
+  top: var(--tip-top, calc(50cqh + (var(--tip-y, 106) - 100) * var(--k)));
+  translate: -50% calc(-100% - 16px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--them) 45%, var(--line));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fs-sm);
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: tip-in var(--dur-2) var(--ease) both;
+}
+
+.cst-tip strong {
+  font-weight: 600;
+  color: var(--them-ink);
+}
+
+.cst-tip span {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--text-2);
+}
+
+.constellation-fallback .cst-tip {
+  position: absolute;
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+/* A member with open care notes: a soft amber ring swells outward now and then.
+   A reminder, not an alarm. */
+.cst-member .cst-care-ring,
+.cst-member.hi .cst-care-ring {
+  fill: none;
+  stroke: #ffb648;
+  stroke-width: 1.5;
+  opacity: 0;
+  transform: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cst-care-pulse 2.6s ease-out infinite;
+  animation-delay: calc(var(--i, 0) * -0.7s);
+  pointer-events: none;
+}
+
+.cst-tip .cst-tip-care {
+  color: var(--them-ink);
+}
+
+@keyframes cst-care-pulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cst-member .cst-care-ring,
+  .cst-member.hi .cst-care-ring {
+    animation: none;
+    opacity: 0.5;
+  }
+}
+
+/* ======================================================================
+   Screen scenes: letter, care lantern, voiceprint, guide vignettes,
+   voice disc, memory capsule, call room depth. Each canvas fills its box;
+   every box has a CSS/SVG fallback drawn with the same Ember shapes.
+   ====================================================================== */
+
+.letter-scene canvas,
+.care-lantern canvas,
+.voiceprint canvas,
+.guide-scene canvas,
+.voice-disc canvas,
+.memory-capsule canvas {
+  position: absolute !important;
+  inset: 0;
+}
+
+/* ---------- loading: one pulsing halftone dot while a scene's chunk arrives ---------- */
+
+.scene-loading {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 3;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--you) 0 0.9px, transparent 1.2px) 0 0 / 3.5px 3.5px;
+  -webkit-mask: radial-gradient(circle, #000 60%, transparent 62%);
+  mask: radial-gradient(circle, #000 60%, transparent 62%);
+  animation: scene-loading 1.1s var(--ease-in-out) infinite alternate;
+}
+
+@keyframes scene-loading {
+  from {
+    opacity: 0.35;
+    scale: 0.7;
+  }
+  to {
+    opacity: 1;
+    scale: 1.15;
+  }
+}
+
+/* ---------- shared: draggable scenes take sideways drags, show focus ---------- */
+
+.letter-scene,
+.care-lantern {
+  position: relative;
+  touch-action: pan-y;
+  cursor: grab;
+  border-radius: var(--r-sm);
+  outline: none;
+}
+
+.letter-scene[data-dragging],
+.care-lantern[data-dragging] {
+  cursor: grabbing;
+}
+
+.letter-scene:focus-visible,
+.care-lantern:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- letters: the sheet and its envelope ---------- */
+
+.letters-head,
+.care-head {
+  display: grid;
+  gap: var(--s3);
+}
+
+.letters-head-copy,
+.care-head-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.letter-scene {
+  height: 150px;
+  transition: scale var(--dur-4) var(--ease);
+}
+
+/* the open sheet is pale: a shadow keeps its edge on a light page */
+.letter-scene canvas {
+  filter: drop-shadow(0 4px 8px rgb(0 0 0 / 28%));
+}
+
+.letter-scene[role='button']:not([data-dragging]) {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .letter-scene[role='button']:hover {
+    scale: 1.06;
+  }
+}
+
+.letter-scene[role='button']:active {
+  scale: 0.97;
+}
+
+.env-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  perspective: 600px;
+}
+
+.env-turn {
+  position: relative;
+  width: 132px;
+  height: 90px;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--orbit-pitch, 0deg) * -1)) rotateY(var(--orbit-yaw, 0deg));
+  transition:
+    transform var(--dur-4) var(--ease),
+    translate 0.8s cubic-bezier(0.55, 0, 0.8, 0.4),
+    scale 0.6s var(--ease),
+    opacity 0.8s var(--ease);
+}
+
+.env-fallback[data-pose='open'] .env-turn {
+  scale: 0.62;
+}
+
+.env-fallback[data-pose='sent'] .env-turn {
+  translate: 180px -110px;
+  scale: 0.35;
+  opacity: 0;
+  transition-delay: 0s, 0.7s, 0.7s, 0.9s;
+}
+
+.env-body {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 4px;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--paper-ink) 14%, transparent) 0.8px, transparent 1.2px) 0 0 / 5px 5px,
+    var(--paper);
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.7);
+}
+
+.env-body i {
+  height: 3px;
+  margin-inline: 16%;
+  border-radius: 2px;
+  background: var(--paper-ink);
+  opacity: 0.55;
+  transform-origin: left;
+  scale: var(--written, 0) 1;
+  transition: scale var(--dur-4) var(--ease);
+}
+
+.env-flap {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--paper-ink) 22%, transparent) 0.8px, transparent 1.3px) 0 0 / 4px 4px,
+    linear-gradient(160deg, color-mix(in srgb, var(--them) 57%, var(--them-hi)), color-mix(in srgb, var(--them) 40%, var(--them-lo)));
+  transition: transform 0.55s var(--ease-in-out);
+}
+
+.env-l {
+  clip-path: polygon(0 0, 52% 50%, 0 100%);
+  transform-origin: left center;
+  transform: translateZ(1px);
+}
+
+.env-r {
+  clip-path: polygon(100% 0, 48% 50%, 100% 100%);
+  transform-origin: right center;
+  transform: translateZ(2px);
+}
+
+.env-b {
+  clip-path: polygon(0 100%, 50% 34%, 100% 100%);
+  transform-origin: center bottom;
+  transform: translateZ(3px);
+}
+
+.env-t {
+  clip-path: polygon(0 0, 100% 0, 50% 72%);
+  transform-origin: center top;
+  transform: translateZ(4px);
+  transition-delay: 0.4s;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--paper-ink) 22%, transparent) 0.8px, transparent 1.3px) 0 0 / 4px 4px,
+    linear-gradient(180deg, var(--them), var(--them-lo));
+}
+
+.env-seal {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--you-mid), var(--you-deep) 70%);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--you-deep) 35%, transparent);
+  transition: opacity var(--dur-2) 0.6s;
+}
+
+/* open: the top flap lifts first, then the sides lie flat outward */
+.env-fallback[data-pose='open'] .env-l {
+  transform: translateZ(1px) scaleX(-1);
+  transition-delay: 0.25s;
+}
+
+.env-fallback[data-pose='open'] .env-r {
+  transform: translateZ(2px) scaleX(-1);
+  transition-delay: 0.25s;
+}
+
+.env-fallback[data-pose='open'] .env-b {
+  transform: translateZ(3px) scaleY(-1);
+  transition-delay: 0.25s;
+}
+
+.env-fallback[data-pose='open'] .env-t {
+  transform: translateZ(4px) scaleY(-1);
+  transition-delay: 0s;
+}
+
+.env-fallback[data-pose='open'] .env-seal {
+  opacity: 0;
+  transition-delay: 0s;
+}
+
+/* ---------- care: the lantern ---------- */
+
+.care-lantern {
+  height: 150px;
+}
+
+.lantern-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  perspective: 500px;
+}
+
+.lantern-fallback svg {
+  width: min(46%, 132px);
+  overflow: visible;
+  transform: rotateX(calc(var(--orbit-pitch, 0deg) * -1)) rotateY(var(--orbit-yaw, 0deg));
+  transition: transform var(--dur-4) var(--ease);
+  filter: drop-shadow(0 0 calc(4px + var(--glow, 0.2) * 26px) color-mix(in srgb, var(--you) calc(var(--glow, 0.2) * 70%), transparent));
+  animation: lantern-breathe var(--breath, 5s) var(--ease-in-out) infinite;
+}
+
+.lantern-heart {
+  fill: color-mix(in srgb, var(--you) calc(35% + var(--glow, 0.2) * 65%), var(--surface));
+}
+
+.lantern-dots {
+  opacity: 0.5;
+}
+
+.lantern-fallback pattern circle {
+  fill: var(--them);
+}
+
+.lantern-spark {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 12px;
+  height: 12px;
+  margin: -6px;
+  background: var(--them);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity var(--dur-3) var(--ease),
+    scale var(--dur-3) var(--ease-spring);
+  transition-delay: calc(var(--i) * 40ms);
+}
+
+.care-lantern:hover .lantern-spark,
+.care-lantern:focus-visible .lantern-spark {
+  opacity: 1;
+  scale: 1;
+  animation: lantern-twinkle 1.4s var(--ease-in-out) calc(var(--i) * -0.3s) infinite alternate;
+}
+
+@keyframes lantern-breathe {
+  0%,
+  100% {
+    scale: 1;
+  }
+  50% {
+    scale: 1.05;
+  }
+}
+
+@keyframes lantern-twinkle {
+  to {
+    scale: 0.55;
+    opacity: 0.55;
+  }
+}
+
+/* ---------- voice setup: the voiceprint ---------- */
+
+.print-wrap .voiceprint {
+  position: absolute;
+  inset: -24px;
+  pointer-events: none;
+}
+
+.print-wrap .talk-btn,
+.print-wrap .ring-center {
+  position: relative;
+  z-index: 2;
+}
+
+.print-wrap.done {
+  width: 156px;
+  height: 156px;
+}
+
+.print-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.print-base {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 0.6;
+  stroke-dasharray: 0.4 2.2;
+  stroke-linecap: round;
+}
+
+.print-shape {
+  fill: color-mix(in srgb, var(--you) 16%, transparent);
+  stroke: var(--you);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+}
+
+.print-dots {
+  opacity: 0;
+}
+
+.print-fallback pattern circle {
+  fill: var(--bg);
+}
+
+.voiceprint[data-state='done'] .print-shape {
+  fill: var(--you);
+  stroke: var(--them);
+}
+
+.voiceprint[data-state='done'] .print-dots {
+  opacity: 0.4;
+}
+
+.voiceprint[data-state='done'] .print-fallback {
+  animation: print-set 0.9s var(--ease-spring) both;
+}
+
+@keyframes print-set {
+  from {
+    scale: 0.86;
+    rotate: -12deg;
+  }
+}
+
+/* ---------- guide: one canvas, a vignette per step ---------- */
+
+/* the art itself (SVG or canvas) stays put; the step's picture and words slide in */
+.guide-stage .guide-step {
+  animation: none;
+}
+
+.guide-in,
+.guide-art-in {
+  animation: guide-in var(--dur-3) var(--ease) both;
+}
+
+.guide-in.from-left,
+.guide-art-in.from-left {
+  animation-name: guide-in-left;
+}
+
+.guide-art-wrap .tilt-layer {
+  width: 100%;
+}
+
+.guide-scene {
+  position: relative;
+  width: 100%;
+  max-width: 300px;
+  height: 190px; /* a set height: with max-height the picture inside kept its full size and was cut off */
+  margin-inline: auto;
+}
+
+.guide-art-in,
+.guide-scene .guide-art {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+@media (max-width: 374px) {
+  .guide-scene {
+    height: 150px;
+  }
+}
+
+@media (min-width: 768px) {
+  .guide-scene {
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .guide-scene {
+    height: 120px;
+    aspect-ratio: auto;
+  }
+}
+
+/* ---------- notes: the playing record ---------- */
+
+.voice-disc {
+  position: absolute;
+  inset: -8px;
+  display: block;
+  pointer-events: none;
+  animation: pop var(--dur-3) var(--ease-spring) both;
+}
+
+.voice-disc .note-disc {
+  inset: 2px;
+}
+
+/* ---------- summary: the memory capsule and the memory rising out of it ---------- */
+
+.memory-capsule {
+  position: relative;
+  height: 132px;
+  margin-block: calc(var(--s2) * -1) 0;
+  pointer-events: none;
+}
+
+.capsule-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.capsule-half,
+.capsule-glow {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+}
+
+.capsule-half {
+  width: 58px;
+  height: 34px;
+  margin-left: -29px;
+  background:
+    radial-gradient(circle, rgba(20, 14, 11, 0.28) 0.8px, transparent 1.2px) 0 0 / 4px 4px,
+    linear-gradient(160deg, var(--you-mid), var(--you));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.capsule-top {
+  margin-top: -36px;
+  border-radius: 29px 29px 6px 6px;
+  border-bottom: 3px solid var(--them);
+  transform-origin: 100% 100%;
+  animation: capsule-open 0.9s var(--ease-spring) var(--open-at, 1.1s) both;
+}
+
+.capsule-bottom {
+  margin-top: 0;
+  border-radius: 6px 6px 29px 29px;
+  background:
+    radial-gradient(circle, rgba(20, 14, 11, 0.24) 0.8px, transparent 1.2px) 0 0 / 4px 4px,
+    linear-gradient(160deg, var(--them), var(--them-lo));
+}
+
+.capsule-glow {
+  width: 64px;
+  height: 64px;
+  margin: -34px 0 0 -32px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--them-hi), color-mix(in srgb, var(--them) 60%, transparent) 40%, transparent 70%);
+  animation: capsule-glow 1.2s var(--ease) var(--open-at, 1.1s) both;
+}
+
+@keyframes capsule-open {
+  to {
+    translate: 14px -30px;
+    rotate: 24deg;
+  }
+}
+
+@keyframes capsule-glow {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+  to {
+    opacity: 0.85;
+    scale: 1;
+    translate: 0 -18px;
+  }
+}
+
+/* starts with CAPSULE.emergeAt in three/depth.ts, so the words rise as the capsule opens */
+.memory-emerge {
+  animation: memory-emerge 0.8s var(--ease) 1.6s both;
+}
+
+@keyframes memory-emerge {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+    scale: 0.97;
+    filter: blur(4px);
+  }
+}
+
+/* ---------- call room: rings while they speak, a code you could pick up ---------- */
+
+.orb-ring {
+  position: absolute;
+  width: 58%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px dotted var(--them);
+  opacity: 0.4;
+  scale: 1.2;
+  pointer-events: none;
+  animation: orb-ring 1.8s var(--ease) infinite;
+}
+
+.orb-ring + .orb-ring {
+  animation-delay: 0.9s;
+}
+
+@keyframes orb-ring {
+  from {
+    opacity: 0.8;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1.55;
+  }
+}
+
+.code-badge {
+  display: inline-block;
+  padding: 0 7px;
+  border-radius: 6px;
+  color: var(--them-ink);
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--them) 22%, transparent) 0.7px, transparent 1.1px) 0 0 / 4px 4px,
+    color-mix(in srgb, var(--them) 10%, var(--surface-2));
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--them) 45%, #000),
+    0 2px 0 color-mix(in srgb, var(--them) 25%, #000);
+  transform: perspective(200px) rotateX(12deg);
+  transition: transform var(--dur-2) var(--ease);
+}
+
+.code-badge:hover {
+  transform: perspective(200px) rotateX(0deg) translateY(-1px);
+}
+
+.code-big.code-tiles {
+  perspective: 600px;
+  letter-spacing: 0;
+}
+
+.code-tile-row {
+  display: inline-flex;
+  gap: 0.16em;
+  transform-style: preserve-3d;
+  user-select: none;
+}
+
+.code-tile {
+  display: inline-grid;
+  place-items: center;
+  width: 1.15em;
+  height: 1.5em;
+  border-radius: 8px;
+  color: var(--them-ink);
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--them) 16%, transparent) 0.9px, transparent 1.3px) 0 0 / 6px 6px,
+    linear-gradient(180deg, var(--surface-2), var(--surface));
+  border: 1px solid var(--line-2);
+  box-shadow:
+    0 2px 0 color-mix(in srgb, var(--you) 55%, #000),
+    0 4px 0 color-mix(in srgb, var(--you) 30%, #000),
+    0 12px 18px -10px rgba(0, 0, 0, 0.7);
+  transform: rotateX(14deg);
+  animation: tile-flip 0.7s var(--ease-spring) calc(var(--i) * 80ms + 0.1s) both;
+}
+
+.code-tile b {
+  font-weight: 700;
+}
+
+@keyframes tile-flip {
+  from {
+    opacity: 0;
+    transform: rotateX(-90deg);
+  }
+}
+
+/* ---------- sizes: tablets and up put the scene beside the heading ---------- */
+
+@media (min-width: 768px) {
+  .letters-head,
+  .care-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--s5);
+  }
+
+  /* the art reaches up beside the Back button, so it adds no empty rows */
+  .letter-scene,
+  .care-lantern {
+    width: 240px;
+    height: 170px;
+    margin-top: -72px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .letter-scene,
+  .care-lantern {
+    height: 120px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lantern-fallback svg,
+  .scene-loading {
+    animation: none;
+  }
+
+  .memory-emerge {
+    animation: none;
+  }
+}

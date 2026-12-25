@@ -5,7 +5,7 @@
 Sarvam Year-End Hackathon · Track: **Call Family More** · Solo build by **Aryan Raj**
 
 - Live app: https://saath.llm-atlas.workers.dev
-- Demo video (100 seconds, with subtitles): https://saath.llm-atlas.workers.dev/demo.mp4
+- Demo video (2 minutes 23 seconds, with subtitles): https://saath.llm-atlas.workers.dev/demo.mp4
 
 ## The problem
 

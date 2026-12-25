@@ -10,7 +10,10 @@ export default {
     // Set as parts, so a path such as //other.example can't choose another host.
     target.pathname = pathname
     target.search = search
-    const upstream = new Request(target, new Request(request, { redirect: 'manual' }))
+    const init = { redirect: 'manual' }
+    // The video keeps one address when it changes, so Cloudflare must ask the server for the current one.
+    if (pathname === '/demo.mp4') init.cache = 'no-cache'
+    const upstream = new Request(target, new Request(request, init))
     // The per-address limits need the visitor's address, not Cloudflare's.
     upstream.headers.set('x-forwarded-for', request.headers.get('cf-connecting-ip') ?? 'unknown')
     // Proves to the server that this came through here, so it can trust that address.

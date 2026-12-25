@@ -23,6 +23,7 @@ class RoomHub:
     def __init__(self) -> None:
         self._rooms: dict[str, dict[int, set[WebSocket]]] = {}
         self._turns: Counter[str] = Counter()
+        self.companions: dict[str, asyncio.Task] = {}  # room code -> Meera's reply under way (app/companion.py)
         self._sends: WeakValueDictionary[tuple, asyncio.Lock] = WeakValueDictionary()
 
     def send_lock(self, code: str, user_id: int, client_key: str) -> asyncio.Lock:

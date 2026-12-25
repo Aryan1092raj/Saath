@@ -74,6 +74,15 @@ class JoinIn(BaseModel):
     user_id: int = Field(gt=0)
 
 
+class CompanionIn(BaseModel):
+    language: str | None = None
+
+    @field_validator("language")
+    @classmethod
+    def _language(cls, v: str | None) -> str | None:
+        return None if v is None else check_language(v)
+
+
 class ReactionIn(BaseModel):
     reaction: Literal["heart", "laugh", "clap", "namaste"]
 

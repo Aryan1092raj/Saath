@@ -102,6 +102,7 @@ def private_routes(w: dict) -> list[tuple[str, str, dict]]:
         ("POST", f"/api/rooms/{code}/turns", {"data": {"user_id": str(a)}}),
         ("POST", f"/api/rooms/{code}/turns/{w['turn']['id']}/translate", {}),
         ("POST", f"/api/rooms/{code}/reactions", {"json": {"reaction": "heart"}}),
+        ("POST", f"/api/rooms/{code}/companion", {"json": {}}),
         ("POST", f"/api/rooms/{code}/end", {}),
         ("GET", f"/api/rooms/{code}/memory", {}),
         ("GET", f"/api/rooms/{code}/shares", {}),

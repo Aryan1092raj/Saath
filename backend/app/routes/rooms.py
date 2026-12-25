@@ -14,6 +14,7 @@ from fastapi.responses import FileResponse
 
 from ..audio import check_wav, read_upload
 from ..care import get_check, run_care_check, start_care_check
+from ..companion import companion_for, companion_ids, heard
 from ..config import LANGUAGES, TURN_MAX_SECONDS, TURN_MIN_SECONDS, Settings, room_max
 from ..db import Database
 from .. import sessions
@@ -24,7 +25,7 @@ from ..errors import ApiError, error_body, not_found
 from ..group import deliver, failed_summary, fan_out_turn, listeners_for, missed_summary, render_for, room_people, turn_view, turns_for_viewer
 from ..live_hub import get_registry
 from ..pipeline import run_turn, write_memory
-from ..schemas import JoinIn, ReactionIn, RoomIn, call_out, user_out
+from ..schemas import CompanionIn, JoinIn, ReactionIn, RoomIn, call_out, user_out
 from ..ws import RoomHub
 
 log = logging.getLogger("saath.rooms")
@@ -82,7 +83,8 @@ def room_state(db: Database, room: dict, hub: RoomHub | None = None, viewer: dic
         who = viewer or host
         state["turns"] = turns_for_viewer(db, room["code"], who) if who else []
     if hub is not None:
-        state["online"] = hub.online(room["code"])
+        # Meera (AI) has no socket: she is there for as long as she has a seat.
+        state["online"] = sorted({*hub.online(room["code"]), *(active & companion_ids(db))})
     return state
 
 
@@ -140,6 +142,33 @@ async def join_room(code: str, body: JoinIn, db: Database = Depends(get_db), hub
     return room_state(db, db.get_room(room["code"]), hub, me)
 
 
+@router.post("/api/rooms/{code}/companion")
+async def invite_companion(code: str, body: CompanionIn, db: Database = Depends(get_db),
+                           hub: RoomHub = Depends(get_hub), settings: Settings = Depends(get_settings),
+                           sarvam=Depends(provider), me: dict = Depends(rate_limited("turns"))):
+    """The host, alone in their call, brings in Meera (AI) to talk to."""
+    room = _room_or_404(db, code)
+    require_member(room, me)
+    if room["host_user_id"] != me["id"]:
+        raise ApiError(403, "forbidden", "Only the person who started the call can do that")
+    language = body.language or ("hi-IN" if me["language"] == "ta-IN" else "ta-IN")
+    if language == me["language"]:
+        raise ApiError(400, "bad_input", "Pick a language other than your own")
+    if room["status"] == "ended":
+        raise ApiError(409, "conflict", "This call has already ended")
+    if set(room["active_ids"]) != {me["id"]}:
+        raise ApiError(409, "conflict", "Meera can only join while you are alone in the call")
+    companion = companion_for(db, language)
+    # Two seats at most, so if someone joins at this very moment only one of them gets in.
+    result = db.join_room(room["code"], companion, 2)
+    if result not in ("joined", "rejoined"):
+        raise ApiError(409, "conflict",
+                       "This call has already ended" if result == "ended" else "Someone just joined your call")
+    await _announce_members(db, hub, room["code"], companion, result)
+    heard(db=db, hub=hub, provider=sarvam, audio_dir=settings.audio_dir, code=room["code"])
+    return room_state(db, db.get_room(room["code"]), hub, me)
+
+
 @router.post("/api/rooms/{code}/leave")
 async def leave_room(code: str, body: JoinIn, request: Request, db: Database = Depends(get_db),
                      hub: RoomHub = Depends(get_hub), me: dict = Depends(current_user)):
@@ -152,7 +181,12 @@ async def leave_room(code: str, body: JoinIn, request: Request, db: Database = D
     if left:
         # A live stream of theirs stops with their seat.
         get_registry(request.app).finish("stopped", code=room["code"], user_id=body.user_id)
-        await _announce_members(db, hub, room["code"], body.user_id, "left")
+        # Meera is the host's company only: she must not stay for whoever joins next.
+        gone = [body.user_id]
+        if body.user_id == room["host_user_id"]:
+            gone += [uid for uid in companion_ids(db) if db.leave_room(room["code"], uid)]
+        for uid in gone:
+            await _announce_members(db, hub, room["code"], uid, "left")
         # The same call open in another tab must stop getting what is said.
         await hub.drop_user(body.user_id, WS_SEAT_LEFT, only_room=room["code"])
     return {"left": left, "room": room_state(db, db.get_room(room["code"]), hub, me)}
@@ -227,6 +261,7 @@ async def create_turn(
                 raise
             languages = {int(u["id"]): u["language"] for u in room_people(db, room).values()}
             await deliver(hub, room["code"], result, user_id, languages)
+            heard(db=db, hub=hub, provider=sarvam, audio_dir=settings.audio_dir, code=room["code"])
             turn = result.view(user_id)
             if result.failures:
                 turn["failed"] = failed_summary(result)

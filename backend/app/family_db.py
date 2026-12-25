@@ -60,7 +60,7 @@ FROM room_people me
 JOIN room_people o ON o.room_code = me.room_code AND o.user_id != me.user_id
 JOIN rooms r ON r.code = me.room_code
 LEFT JOIN calls c ON c.room_code = r.code
-WHERE me.user_id = :me
+WHERE me.user_id = :me AND o.user_id NOT IN (SELECT user_id FROM companions)
 ORDER BY at DESC, r.rowid DESC, o.joined_at, o.user_id
 """
 
@@ -88,7 +88,8 @@ class FamilyStore:
         with self.db.tx() as c:
             row = c.execute(
                 "SELECT 1 FROM room_people a JOIN room_people b ON b.room_code = a.room_code "
-                "WHERE a.user_id = ? AND b.user_id = ? AND a.user_id != b.user_id LIMIT 1",
+                "WHERE a.user_id = ? AND b.user_id = ? AND a.user_id != b.user_id "
+                "AND b.user_id NOT IN (SELECT user_id FROM companions) LIMIT 1",
                 (user_id, other_id),
             ).fetchone()
             return row is not None

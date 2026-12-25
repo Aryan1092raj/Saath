@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING
 
 from starlette.concurrency import run_in_threadpool
 
+from .companion import companion_ids
 from .config import LANGUAGES
 from .sarvam import budget, guard
 from .schemas import user_out
@@ -306,6 +307,12 @@ async def run_care_check(
         if decide is None:
             set_check(db, room_code, "skipped", "unsupported")
             return "skipped"
+        # Notes are about family: Meera's turns go, and the summary with them, as it retells her words.
+        meera = companion_ids(db) & set(users)
+        if meera:
+            turns = [t for t in turns if t["speaker_id"] not in meera]
+            users = {uid: u for uid, u in users.items() if uid not in meera}
+            summary = None
         answers = await run_in_threadpool(decide, build_state(turns, users, summary), build_questions(users))
         if not isinstance(answers, dict) or not any(k in answers for k in KINDS):
             set_check(db, room_code, "failed", "bad_model_output")

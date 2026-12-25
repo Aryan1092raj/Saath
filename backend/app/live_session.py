@@ -19,6 +19,7 @@ import time
 import anyio
 from fastapi import WebSocket
 
+from .companion import heard
 from .errors import ApiError, error_body
 from .live_hub import LiveLimits
 from .group import deliver, listeners_for, room_people
@@ -405,6 +406,7 @@ class LiveConnection:
             self.turns_made += 1
             languages = {uid: u["language"] for uid, u in people.items()}
             await deliver(self.hub, self.room_code, result, self.user_id, languages, mode="live")
+            heard(db=self.db, hub=self.hub, provider=self.provider, audio_dir=self.audio_dir, code=self.room_code)
 
     # ---------- limits ----------
 

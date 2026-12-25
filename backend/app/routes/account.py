@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from .. import sessions
+from ..companion import solo_rooms
 from ..config import Settings
 from ..db import Database, now
 from ..deps import current_user, get_db, get_settings, require_self
@@ -250,6 +251,10 @@ def _files_to_remove(c, audio_dir: Path, user_id: int) -> list[Path]:
     for r in _rows(c, "SELECT audio_path FROM turn_renditions WHERE turn_id IN "
                       "(SELECT id FROM turns WHERE speaker_id = ?)", (user_id,)):
         add(audio_dir, r["audio_path"])
+    for code in solo_rooms(c, user_id):  # Meera's replies to this person
+        for r in _rows(c, "SELECT audio_path FROM turns WHERE room_code = ? UNION SELECT audio_path FROM turn_renditions "
+                          "WHERE turn_id IN (SELECT id FROM turns WHERE room_code = ?)", (code, code)):
+            add(audio_dir, r["audio_path"])
     for r in _rows(c, "SELECT audio_path FROM voice_notes WHERE sender_id = ?", (user_id,)):
         add(audio_dir, r["audio_path"])
     for r in _rows(c, "SELECT audio_path FROM letters WHERE sender_id = ?", (user_id,)):
@@ -304,6 +309,16 @@ def delete_account_rows(db: Database, audio_dir: Path, user_id: int) -> dict:
 
         counts["family_groups"] = delete_family_groups(c, user_id)
         counts["family_times"] = delete_family_times(c, user_id)
+        # Nobody else was in a call with Meera (AI), so there is no one to keep its words for.
+        for code in solo_rooms(c, user_id):
+            run("companion_calls", "UPDATE rooms SET status = 'ended', ended_at = COALESCE(ended_at, ?) WHERE code = ?",
+                (now(), code))
+            c.execute("UPDATE turns SET transcript = '', translation = '', audio_path = NULL WHERE room_code = ?", (code,))
+            c.execute("UPDATE turn_renditions SET translation = '', audio_path = NULL WHERE turn_id IN "
+                      "(SELECT id FROM turns WHERE room_code = ?)", (code,))
+            c.execute("UPDATE roman_captions SET text = '' WHERE turn_id IN (SELECT id FROM turns WHERE room_code = ?)",
+                      (code,))
+            c.execute("UPDATE calls SET summary = '', follow_ups_json = '[]', mood = '' WHERE room_code = ?", (code,))
         # Shared calls stay for the other person: the words stay, the audio in my voice goes.
         run("call_turns_anonymised", "UPDATE turns SET audio_path = NULL WHERE speaker_id = ?", (user_id,))
         c.execute("UPDATE turn_renditions SET audio_path = NULL WHERE turn_id IN "

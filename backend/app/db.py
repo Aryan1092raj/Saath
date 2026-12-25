@@ -172,6 +172,9 @@ class Database:
 
             init_family_groups(c)
             init_family_times(c)
+            from .companion import init_schema as init_companions  # Meera (AI)
+
+            init_companions(c)
 
     @staticmethod
     def _migrate(c: sqlite3.Connection) -> None:

@@ -1,0 +1,72 @@
+/* Google sign-in on the Welcome screen. Uses the theme tokens from styles.css. */
+
+.auth-block {
+  display: grid;
+  gap: var(--s3);
+  margin-bottom: var(--s3);
+}
+
+.gsi {
+  display: grid;
+  gap: var(--s2);
+  justify-items: start;
+}
+
+.gsi-slot {
+  width: 100%;
+  max-width: 400px;
+  min-height: 44px; /* Google's large button, so nothing jumps when it appears */
+  transition: opacity var(--dur-2) ease;
+}
+
+.gsi[data-state='loading'] .gsi-slot,
+.gsi[data-state='failed'] .gsi-slot {
+  display: none;
+}
+
+.gsi-slot.is-busy {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.gsi-note {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.auth-or::before,
+.auth-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line-2);
+}
+
+.auth-who {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.auth-who img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  object-fit: cover;
+}

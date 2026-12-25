@@ -1,0 +1,293 @@
+/* Site-wide bits around the screens: skip link, offline bar, storage notice, 404,
+   the crash page, the privacy and terms pages, and the footer links. */
+
+/* ---------- skip link: hidden until focused ---------- */
+
+.skip-link {
+  position: absolute;
+  top: var(--s2);
+  left: var(--safe-l);
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: var(--r-sm);
+  background: var(--inverse);
+  color: var(--on-inverse);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: none;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* ---------- offline bar ---------- */
+
+.offline-bar p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  padding: 8px var(--safe-r) 8px var(--safe-l);
+  background: var(--them-tint);
+  border-bottom: 1px solid color-mix(in srgb, var(--them) 35%, transparent);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+/* ---------- storage notice: a small card, bottom left, never over the page's buttons for long ---------- */
+
+.storage-notice {
+  position: fixed;
+  z-index: 60;
+  left: var(--safe-l);
+  bottom: calc(var(--s4) + env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: min(540px, calc(100vw - 2 * var(--gutter)));
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s4);
+  border-radius: var(--r);
+  background-color: var(--surface);
+  background-image: radial-gradient(color-mix(in srgb, var(--accent) 22%, transparent) 1px, transparent 1.4px);
+  background-size: 9px 9px;
+  background-position: right -2px top -2px;
+  background-repeat: no-repeat;
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fs-sm);
+  animation: notice-in var(--dur-4) var(--ease) both;
+}
+
+/* The dots sit in one corner only: a fade over the rest of the card. */
+.storage-notice::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(225deg, transparent 0 18%, var(--surface) 46%);
+  pointer-events: none;
+}
+
+.storage-notice > * {
+  position: relative;
+}
+
+/* Phones and easy mode have no spare corner: it sits above the page instead of over its buttons. */
+@media (max-width: 767px) {
+  .storage-notice {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: auto;
+    margin: var(--s3) var(--safe-r) 0 var(--safe-l);
+  }
+}
+
+html[data-easy='1'] .storage-notice {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  width: auto;
+  margin: var(--s3) var(--safe-r) 0 var(--safe-l);
+}
+
+.storage-notice .small {
+  font-size: var(--fs-sm);
+}
+
+.storage-notice-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+  cursor: pointer;
+}
+
+.storage-notice-opt input {
+  margin: 3px 0 0;
+  accent-color: var(--primary);
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.storage-notice-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* ---------- 404 ---------- */
+
+.lost {
+  max-width: 560px;
+  margin: var(--s6) auto;
+  align-items: center;
+  text-align: center;
+  padding: var(--s6) var(--s5);
+}
+
+.lost .empty-art {
+  width: 140px;
+  height: auto;
+}
+
+.lost .eyebrow {
+  justify-content: center;
+}
+
+.lost-path {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--you-ink);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- crash page (ErrorBoundary) ---------- */
+
+.crash {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--s5) var(--safe-r) var(--s5) var(--safe-l);
+  background-image: radial-gradient(color-mix(in srgb, var(--primary) 16%, transparent) 1px, transparent 1.5px);
+  background-size: 14px 14px;
+}
+
+.crash-card {
+  max-width: 520px;
+  align-items: center;
+  text-align: center;
+  padding: var(--s6) var(--s5);
+}
+
+.crash-card .eyebrow {
+  justify-content: center;
+}
+
+.crash-id {
+  padding: 6px 12px;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  border: 1px dashed var(--line-2);
+  user-select: all;
+}
+
+/* ---------- privacy and terms ---------- */
+
+.legal {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.legal-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.legal-draft {
+  padding: 10px var(--s4);
+  border-radius: var(--r-sm);
+  background: var(--them-tint);
+  border: 1px solid color-mix(in srgb, var(--them) 35%, transparent);
+  font-size: var(--fs-sm);
+}
+
+.legal-body {
+  gap: var(--s5);
+  padding: var(--s5);
+  line-height: 1.65;
+  max-width: var(--measure);
+}
+
+.legal-body section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.legal-body ul {
+  padding-left: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.legal-body li::marker {
+  color: var(--primary);
+}
+
+.legal-body p,
+.legal-body li {
+  color: var(--text-2);
+}
+
+.legal-body strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.legal-foot {
+  display: flex;
+  justify-content: flex-start;
+}
+
+/* ---------- footer links ---------- */
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s4);
+}
+
+.footer-links {
+  display: flex;
+  gap: var(--s3);
+}
+
+.footer-links button {
+  background: none;
+  border: 0;
+  padding: 4px 2px;
+  min-height: 32px;
+  color: var(--text-2);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.footer-links button:hover {
+  color: var(--text);
+  text-decoration-color: var(--primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storage-notice {
+    animation: none;
+  }
+}

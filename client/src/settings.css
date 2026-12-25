@@ -1,0 +1,326 @@
+/* Settings and privacy screen, and the sign-in notice on Welcome. */
+
+.settings-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.settings-screen > .page-head {
+  margin-bottom: var(--s2);
+}
+
+.settings-cols {
+  display: grid;
+  gap: var(--s4);
+}
+
+.settings-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  min-width: 0;
+}
+
+@media (min-width: 960px) {
+  .settings-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+/* Fields sit side by side where two fit; the buttons take their own line. */
+.settings-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: var(--s3);
+}
+
+.settings-form > .btn-row {
+  grid-column: 1 / -1;
+}
+
+.settings-delete summary {
+  min-height: var(--tap);
+  display: list-item;
+  align-content: center;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.settings-delete details[open] {
+  display: grid;
+  gap: var(--s3);
+}
+
+.settings-card .card-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.settings-card p {
+  margin: 0;
+}
+
+.settings-select {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-2) 50%),
+    linear-gradient(135deg, var(--text-2) 50%, transparent 50%);
+  background-position:
+    calc(100% - 20px) 50%,
+    calc(100% - 14px) 50%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 40px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s3) 0;
+  border-top: 1px solid var(--line);
+}
+
+.settings-row:first-of-type {
+  border-top: 0;
+}
+
+.settings-row > span,
+.settings-row > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.settings-label {
+  font-weight: 500;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  flex-wrap: wrap;
+}
+
+.settings-screen .small {
+  font-size: var(--fs-sm);
+}
+
+.settings-switch {
+  cursor: pointer;
+}
+
+.settings-switch input[type='checkbox'] {
+  appearance: none;
+  flex: none;
+  width: 46px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+  position: relative;
+  cursor: pointer;
+  transition:
+    background var(--dur-2, 0.2s),
+    border-color var(--dur-2, 0.2s);
+}
+
+.settings-switch input[type='checkbox']::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--text-2);
+  transition: transform var(--dur-2, 0.2s);
+}
+
+.settings-switch input[type='checkbox']:checked {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.settings-switch input[type='checkbox']:checked::after {
+  transform: translateX(18px);
+  background: var(--on-primary);
+}
+
+.settings-switch input[type='checkbox']:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.settings-seg {
+  display: inline-flex;
+  flex: none;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.settings-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-2);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* The themes don't fit beside their label, so they get their own line and wrap on small phones. */
+.settings-themes {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.settings-themes .settings-seg {
+  flex-wrap: wrap;
+  border-radius: 22px;
+}
+
+.settings-themes .settings-seg-btn {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+@media (max-width: 480px) {
+  .settings-themes .settings-seg-btn {
+    flex-basis: 40%; /* two by two */
+  }
+}
+
+.theme-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--dot-a) 50%, var(--dot-b) 50%);
+}
+
+.theme-dot.ember {
+  --dot-a: #ff6a1a;
+  --dot-b: #ffc46b;
+}
+
+.theme-dot.fern {
+  --dot-a: #0b7a52;
+  --dot-b: #93e9c0;
+}
+
+.theme-dot.bloom {
+  --dot-a: #cf2570;
+  --dot-b: #ff9b42;
+}
+
+.theme-dot.dusk {
+  --dot-a: #9277ff;
+  --dot-b: #ff7eb8;
+}
+
+.settings-seg-btn.on {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.settings-seg-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.settings-devices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-devices li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s3) 0;
+  border-top: 1px solid var(--line);
+}
+
+.settings-devices li:first-child {
+  border-top: 0;
+}
+
+.settings-devices li > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.settings-tag {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  padding: 1px 8px;
+  border-radius: 999px;
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.settings-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s3);
+  border-radius: var(--r-sm);
+  background: var(--danger-tint);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+}
+
+.settings-danger-link {
+  color: var(--danger);
+}
+
+.settings-delete {
+  border-color: color-mix(in srgb, var(--danger) 40%, var(--line));
+}
+
+.settings-delete .card-title {
+  color: var(--danger);
+}
+
+.settings-list {
+  margin: 0;
+  padding-left: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--text-2);
+}
+
+.signin-notice {
+  max-width: 560px;
+  margin: 0 auto var(--s4);
+}
+
+@media (max-width: 520px) {
+  .settings-row {
+    align-items: flex-start;
+  }
+
+  .settings-row:has(.settings-seg) {
+    flex-direction: column;
+  }
+}

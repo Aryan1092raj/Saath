@@ -1,0 +1,135 @@
+/* The assistant: a button in the corner that opens a small panel over any page. */
+.assistant-open,
+.assistant {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 30;
+  box-shadow: var(--shadow-pop);
+}
+
+.assistant-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding-inline: 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* On a phone the words would cover the page's own buttons; screen readers still get them. */
+@media (max-width: 599px) {
+  .assistant-open {
+    width: 52px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .assistant-open span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* The footer starts on the left; on a phone it also stops short of the button. */
+@media (max-width: 599px) {
+  .app:has(.assistant-open) .footer {
+    padding-right: 84px;
+  }
+}
+
+.assistant {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  width: min(400px, calc(100vw - 32px));
+  max-height: min(620px, calc(100dvh - 100px));
+  padding: var(--s4);
+  background: var(--surface);
+}
+
+.assistant-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.assistant-head .card-title {
+  margin: 0;
+}
+
+.assistant-log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.assistant-log p {
+  margin: 0;
+}
+
+.assistant-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.assistant-line {
+  max-width: 88%;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  overflow-wrap: anywhere;
+}
+
+.assistant-line.mine {
+  align-self: flex-end;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.assistant-confirm {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s3);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.assistant-confirm textarea {
+  width: 100%;
+  resize: vertical;
+  font: inherit;
+}
+
+.assistant-ask {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.assistant-ask .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.assistant-ask .icon-btn {
+  flex: none;
+}
+
+.assistant-ask .icon-btn.on {
+  background: var(--primary);
+  color: var(--on-primary);
+}

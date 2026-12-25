@@ -1,0 +1,625 @@
+/* Welcome landing: everything under the hero (how it works, languages,
+   features, Sarvam products, closing call to action), plus the hero's scroll
+   cue and sample-bubble replay. Breakpoints for these blocks live here too,
+   since no other sheet styles them; the hero's own sizes are in layout.css. */
+
+.welcome-page {
+  --landing-gap: clamp(72px, 11vh, 128px);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* ---------- hero extras ---------- */
+
+.scroll-cue {
+  display: none;
+  grid-column: 1 / -1;
+  justify-self: center;
+  align-self: end;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--tap);
+  padding: 0 var(--s4);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.scroll-cue svg {
+  animation: cue-bob 1.8s var(--ease-in-out) infinite;
+}
+
+.scroll-cue:hover {
+  border-color: color-mix(in srgb, var(--primary) 60%, var(--line));
+  color: var(--text);
+}
+
+@keyframes cue-bob {
+  0%,
+  100% {
+    translate: 0 -2px;
+  }
+  50% {
+    translate: 0 3px;
+  }
+}
+
+.panel-hint {
+  padding: 0 var(--s4) var(--s3);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  text-align: center;
+}
+
+/* Tapping an orb replays the bubbles: the line appears at once, its
+   translation when the wave of dots reaches the other orb (about 1 s). */
+.hero-scene.played .bubble-mini {
+  animation: rise var(--dur-3) var(--ease) both 0.05s;
+}
+
+.hero-scene.played .bubble-mini.right {
+  animation:
+    rise var(--dur-3) var(--ease) both 0.95s,
+    bubble-glow 1.4s var(--ease) 0.95s;
+  --glow: var(--them);
+}
+
+.bubble-mini.them-said {
+  background: var(--them-tint);
+  border-color: color-mix(in srgb, var(--them) 40%, transparent);
+}
+
+.bubble-mini.right.you-hear {
+  background: var(--you-tint);
+  border-color: color-mix(in srgb, var(--you) 35%, transparent);
+  --glow: var(--you);
+}
+
+.hero-scene.played .bubble-mini.right.you-hear {
+  --glow: var(--you);
+}
+
+@keyframes bubble-glow {
+  from {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--glow, var(--them)) 45%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+/* ---------- landing blocks ---------- */
+
+.landing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--landing-gap);
+  padding: var(--landing-gap) 0 var(--s6);
+}
+
+.landing-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s3);
+  max-width: 46rem;
+  margin: 0 auto var(--s5);
+  text-align: center;
+}
+
+.landing-title.draw-line::after {
+  left: calc(50% - 36px);
+}
+
+.landing-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.625rem, 1.1rem + 2vw, 2.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.landing-title em {
+  font-style: normal;
+  color: var(--you-ink);
+}
+
+.landing-block h3 {
+  margin: 0;
+}
+
+/* one turn, drawn: a voice crosses the translation ring (TurnDiagram.tsx).
+   The three labels sit on the same columns as the step cards below. */
+.turn {
+  margin: 0 0 var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: linear-gradient(180deg, var(--card-hi), transparent 140px), var(--surface);
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+}
+
+.turn-stage {
+  position: relative;
+  height: clamp(150px, 24vw, 260px);
+}
+
+.turn-stage canvas,
+.turn-fallback {
+  position: absolute !important;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.turn-labels {
+  display: grid;
+  /* wide enough for the longest Tamil word on a 360px phone */
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 4px;
+  margin: 0;
+  padding: var(--s3) var(--s2) var(--s4);
+  text-align: center;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.turn-labels dt {
+  margin-bottom: 2px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.turn-labels dd {
+  margin: 0;
+  line-height: 1.35;
+}
+
+.turn-labels .you {
+  color: var(--you-ink);
+}
+
+.turn-labels .them {
+  color: var(--them-ink);
+}
+
+/* how it works: three numbered steps joined by a dotted line */
+.how-steps {
+  display: grid;
+  gap: var(--s4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.how-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s5);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: linear-gradient(180deg, var(--card-hi), transparent 140px), var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+.how-icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--on-primary);
+  background: radial-gradient(circle at 35% 30%, var(--you-hi), var(--you) 70%);
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--you) 14%, transparent),
+    0 12px 30px -10px color-mix(in srgb, var(--you) 70%, transparent);
+}
+
+.how-step:nth-child(2) .how-icon {
+  color: var(--on-accent);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--them-hi) 45%, var(--them)), color-mix(in srgb, var(--you) 50%, var(--them)) 70%);
+}
+
+.how-step:nth-child(3) .how-icon {
+  color: var(--on-accent);
+  background: radial-gradient(circle at 35% 30%, var(--them-hi), var(--them) 70%);
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--them) 16%, transparent),
+    0 12px 30px -10px color-mix(in srgb, var(--them) 70%, transparent);
+}
+
+.how-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.how-num {
+  position: absolute;
+  top: var(--s4);
+  right: var(--s5);
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--line-2);
+}
+
+.how-tag,
+.feature-tag {
+  margin-top: auto;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+/* languages: a slow marquee of native scripts, paused on hover or focus */
+.marquee {
+  display: flex;
+  gap: var(--s3);
+  overflow: hidden;
+  padding: var(--s2) 0;
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+.marquee-track {
+  flex: none;
+  display: flex;
+  gap: var(--s3);
+  min-width: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  animation: marquee 42s linear infinite;
+}
+
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee {
+  to {
+    translate: calc(-100% - var(--s3)) 0;
+  }
+}
+
+.lang-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s2);
+  padding: 10px 20px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  font-size: clamp(1.125rem, 0.95rem + 0.9vw, 1.625rem);
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    border-color var(--dur-2),
+    transform var(--dur-2) var(--ease);
+}
+
+.lang-pill:nth-child(odd) > span {
+  color: var(--them-ink);
+}
+
+.lang-pill:nth-child(3n) > span {
+  color: var(--you-ink);
+}
+
+.lang-pill small {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+@media (hover: hover) {
+  .lang-pill:hover {
+    border-color: color-mix(in srgb, var(--primary) 70%, transparent);
+    transform: translateY(-2px);
+  }
+}
+
+/* features: nine cards with a cursor spotlight and a halftone corner */
+.feature-grid {
+  display: grid;
+  gap: var(--s4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feature {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s5);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: linear-gradient(180deg, var(--card-hi), transparent 140px), var(--surface);
+  box-shadow: var(--card-shadow);
+  transition:
+    transform var(--dur-3) var(--ease),
+    border-color var(--dur-2);
+}
+
+.feature::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--primary) 13%, transparent), transparent 70%);
+  opacity: 0;
+  transition: opacity var(--dur-3);
+  pointer-events: none;
+}
+
+.feature::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 132px;
+  height: 132px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--them) 45%, transparent) 1.4px, transparent 1.9px) 0 0 / 11px 11px;
+  mask-image: radial-gradient(circle at 100% 0, #000 10%, transparent 68%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.feature > * {
+  position: relative;
+}
+
+@media (hover: hover) {
+  .feature:hover {
+    transform: translateY(-3px);
+    border-color: var(--line-2);
+  }
+
+  .feature:hover::before {
+    opacity: 1;
+  }
+}
+
+.feature-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--you-tint);
+  color: var(--you-ink);
+  border: 1px solid color-mix(in srgb, var(--you) 30%, transparent);
+}
+
+.feature:nth-child(even) .feature-icon {
+  background: var(--them-tint);
+  color: var(--them-ink);
+  border-color: color-mix(in srgb, var(--them) 35%, transparent);
+}
+
+.feature-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Sarvam products as text chips (no logos) */
+.sarvam-chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sarvam-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  border: 1px dashed var(--line-2);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  transition: border-color var(--dur-2);
+}
+
+.sarvam-chip strong {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.0625rem;
+  letter-spacing: -0.01em;
+}
+
+.sarvam-chip span {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+@media (hover: hover) {
+  .sarvam-chip:hover {
+    border-style: solid;
+    border-color: color-mix(in srgb, var(--primary) 60%, transparent);
+  }
+}
+
+/* closing call to action */
+.landing .faq-list {
+  max-width: 860px;
+  margin-inline: auto;
+}
+
+.landing-faq-all {
+  display: flex;
+  width: fit-content;
+  margin: var(--s4) auto 0;
+}
+
+.landing-cta {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s4);
+  padding: clamp(40px, 7vw, 88px) var(--s5);
+  text-align: center;
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--line));
+  border-radius: calc(var(--r) * 1.6);
+  background:
+    radial-gradient(ellipse at 50% 125%, color-mix(in srgb, var(--primary) 24%, transparent), transparent 62%),
+    radial-gradient(circle, color-mix(in srgb, var(--them) 20%, transparent) 1.2px, transparent 1.7px) 0 0 / 14px 14px,
+    var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+.landing-cta .lede {
+  margin-inline: auto;
+}
+
+.cta-spark {
+  position: absolute;
+  color: var(--accent);
+  animation: breathe 3.2s ease-in-out infinite;
+}
+
+.cta-spark.a {
+  top: 10%;
+  left: 7%;
+}
+
+.cta-spark.b {
+  right: 13%;
+  bottom: 22%;
+  color: var(--primary);
+  animation-delay: 1.4s;
+}
+
+.btn.btn-lg {
+  min-height: 52px;
+  padding: 0 28px;
+  font-size: 1.0625rem;
+}
+
+/* ---------- breakpoints ---------- */
+
+@media (min-width: 640px) {
+  .feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sarvam-chips {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* nine features in two columns: the last one closes the row */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .feature:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 768px) {
+  .turn {
+    margin-bottom: var(--s5);
+  }
+
+  .turn-labels {
+    /* the same three columns as the steps below */
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s5);
+    padding: var(--s3) 0 var(--s5);
+    font-size: 1.0625rem;
+  }
+
+  .how-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s5);
+  }
+
+  /* dotted halftone line from one step's icon to the next */
+  .how-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--s5) + 26px);
+    left: calc(100% + 4px);
+    width: calc(var(--s5) - 8px);
+    height: 6px;
+    translate: 0 -50%;
+    background: radial-gradient(circle, var(--them) 1.6px, transparent 2px) 0 50% / 8px 6px repeat-x;
+    opacity: 0.8;
+  }
+}
+
+/* Short wide screens show the scroll cue too (the hero fills the window there). */
+@media (min-width: 768px) and (min-height: 600px) {
+  .scroll-cue {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 1024px) {
+  .feature-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .sarvam-chips {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .landing-head {
+    margin-bottom: var(--s6);
+  }
+}
+
+@media (min-width: 1440px) {
+  .sarvam-chips {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .how-step,
+  .feature {
+    padding: var(--s6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    mask-image: none;
+  }
+
+  .marquee-track {
+    flex-wrap: wrap;
+    min-width: 0;
+    flex: 1;
+    animation: none !important;
+  }
+
+  .marquee-track[aria-hidden='true'] {
+    display: none;
+  }
+
+  .scroll-cue svg,
+  .cta-spark {
+    animation: none !important;
+  }
+}

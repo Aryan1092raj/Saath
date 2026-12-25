@@ -1,0 +1,12 @@
+# Saath: the landing page and the help and legal pages are public. Calls, the API and
+# live sockets are not for crawlers. A build with VITE_SITE_URL set adds a Sitemap line
+# and writes sitemap.xml (client/vite.config.ts).
+User-agent: *
+Allow: /$
+Allow: /faq
+Allow: /guide
+Allow: /privacy
+Allow: /terms
+Disallow: /api/
+Disallow: /ws/
+Disallow: /*?room=

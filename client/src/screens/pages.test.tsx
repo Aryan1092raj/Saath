@@ -130,7 +130,7 @@ describe('first-time guide in the app', () => {
     expect(new URL(window.location.href).searchParams.get('room')).toBe('K7PM4Q')
 
     for (let i = 1; i < GUIDE_STEP_COUNT; i++) await act(async () => button('Next')!.click())
-    expect(guideTitle()).toContain('a little memory')
+    expect(guideTitle()).toContain('a whole call')
     await act(async () => button('Start calling')!.click())
     await flush()
 

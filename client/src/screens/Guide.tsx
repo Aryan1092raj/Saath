@@ -167,7 +167,10 @@ function ArtMemory() {
 
 /* ---------- steps ---------- */
 
-type Step = { short: string; title: ReactNode; body: ReactNode; tips?: string[]; art: () => ReactNode; lines: [ReactNode, ReactNode] }
+type Step = { short: string; title: ReactNode; body: ReactNode; tips?: string[] } & (
+  | { art: () => ReactNode; lines: [ReactNode, ReactNode]; video?: undefined }
+  | { video: { src: string; poster: string; label: string } }
+)
 
 const STEPS: Step[] = [
   {
@@ -236,6 +239,16 @@ const STEPS: Step[] = [
     art: ArtMemory,
     lines: ['Your call ends', 'Next time, ask: “How is your knee?”'],
   },
+  {
+    short: 'Watch a demo',
+    title: (
+      <>
+        See <em>a whole call</em>.
+      </>
+    ),
+    body: 'Asha speaks English and her grandmother speaks Tamil. Watch them start a call, talk, and see what Saath keeps for next time. It takes under two minutes and has subtitles.',
+    video: { src: '/demo.mp4', poster: '/demo-poster.jpg', label: 'Demo of a translated call in Saath, with subtitles' },
+  },
 ]
 
 export const GUIDE_STEP_COUNT = STEPS.length
@@ -244,7 +257,8 @@ const SWIPE_PX = 48
 
 function typingInField(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
-  return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
+  // The arrow keys seek inside a focused video.
+  return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT', 'VIDEO'].includes(target.tagName)
 }
 
 /**
@@ -326,7 +340,6 @@ export function Guide({
   }
 
   const s = STEPS[step]
-  const Art = s.art
 
   return (
     <section className="guide" ref={rootRef} aria-labelledby={titleId} aria-roledescription="walkthrough">
@@ -350,22 +363,36 @@ export function Guide({
           onPointerCancel={() => (swipe.current = null)}
         >
           <div className="guide-step">
-            <div className="guide-art-wrap tilt" ref={tilt}>
-              <div className="tilt-layer">
-                <GuideArt step={step}>
-                  <div className={`guide-art-in ${dir > 0 ? 'from-right' : 'from-left'}`} key={step}>
-                    <Art />
-                  </div>
-                </GuideArt>
+            {s.video ? (
+              <video
+                className="guide-video"
+                src={s.video.src}
+                poster={s.video.poster}
+                aria-label={s.video.label}
+                controls
+                playsInline
+                preload="none"
+                // Dragging the video's timeline is not a swipe to another step.
+                onPointerDown={(e) => e.stopPropagation()}
+              />
+            ) : (
+              <div className="guide-art-wrap tilt" ref={tilt}>
+                <div className="tilt-layer">
+                  <GuideArt step={step}>
+                    <div className={`guide-art-in ${dir > 0 ? 'from-right' : 'from-left'}`} key={step}>
+                      {s.art()}
+                    </div>
+                  </GuideArt>
+                </div>
+                <div className="guide-lines" key={step} aria-hidden="true">
+                  {s.lines.map((line, i) => (
+                    <div className="guide-line" key={i}>
+                      {line}
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className="guide-lines" key={step} aria-hidden="true">
-                {s.lines.map((line, i) => (
-                  <div className="guide-line" key={i}>
-                    {line}
-                  </div>
-                ))}
-              </div>
-            </div>
+            )}
             <div className={`guide-copy guide-in ${dir > 0 ? 'from-right' : 'from-left'}`} key={step}>
               <p className="sr-only" aria-live="polite">
                 Step {step + 1} of {STEPS.length}

@@ -437,6 +437,21 @@
   animation: guide-in var(--dur-3) var(--ease) both;
 }
 
+.guide-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface-2);
+}
+
+@media (min-width: 768px) {
+  .guide-stage .guide-step:has(.guide-video) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
 .guide-step.from-left {
   animation-name: guide-in-left;
 }

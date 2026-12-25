@@ -71,7 +71,7 @@ export const FAQ: FaqSection[] = [
           'When you let go of the talk button, your recording goes to the Saath server, which runs it through three Sarvam steps:',
           [
             'Saaras v4 turns your speech into text.',
-            "Sarvam-Translate, or Gemma 4 on Sarvam once you have been talking, puts that text into the other person's language.",
+            "Sarvam-Translate, or DeepSeek V4.1 Flash on Sarvam once you have been talking, puts that text into the other person's language.",
             'Your cloned voice (Instant Voice Cloning) or a standard Bulbul v4 voice speaks it aloud.',
           ],
           'The other person hears the result. Under each message you can see how long each step took.',
@@ -365,7 +365,7 @@ export const FAQ: FaqSection[] = [
           [
             'Saaras v4: speech to text, also live while you talk',
             'Sarvam-Translate: translation',
-            'Gemma 4 on Sarvam: translates later turns using the ones before them',
+            'DeepSeek V4.1 Flash on Sarvam: translates later turns using the ones before them',
             'Language Identification: notices when you switch language',
             'Transliteration: Roman-script captions',
             'Instant Voice Cloning: your own voice',

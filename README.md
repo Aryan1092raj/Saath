@@ -36,7 +36,7 @@ The code that calls Sarvam is in [`backend/app/sarvam/`](backend/app/sarvam/). A
 |---|---|
 | Saaras v4 | Changes speech to text |
 | Sarvam-Translate | Translates calls, notes and letters |
-| Gemma 4 (Token Factory) | Translates later call turns with the earlier turns as context |
+| DeepSeek V4.1 Flash (Token Factory) | Translates later call turns with the earlier turns as context |
 | Mayura | Translates wishes in a selected tone |
 | Language Identification | Finds the language of a turn or a photo |
 | Bulbul v4 Flash | Speaks the translation when there is no cloned voice |
@@ -82,7 +82,7 @@ npm test
 
 ## How it works
 
-The client uses React and Vite. The server uses FastAPI, WebSockets and SQLite. The Sarvam API key stays on the server.
+The client uses React and Vite. The server uses FastAPI, WebSockets and SQLite. The Sarvam API key stays on the server. The live app runs on an Azure server behind a Cloudflare Worker.
 
 If a voice clip fails, the call continues with translated captions.
 

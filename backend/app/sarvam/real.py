@@ -169,6 +169,7 @@ class RealSarvam:
             messages=messages,
             max_tokens=2000,
             temperature=0,
+            reasoning_effort="none",  # reasoning makes a turn about four times slower
             request_options={"timeout_in_seconds": config.CONTEXT_TIMEOUT_S, "max_retries": 0},
         )
         content, finish = _first_choice(res)

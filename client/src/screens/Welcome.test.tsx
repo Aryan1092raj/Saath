@@ -181,7 +181,7 @@ describe('Welcome landing and hero', () => {
     expect(chips).toEqual([
       'Saaras v4',
       'Sarvam-Translate',
-      'Gemma 4 on Sarvam',
+      'DeepSeek V4.1 Flash on Sarvam',
       'Language Identification',
       'Transliteration',
       'Instant Voice Cloning',

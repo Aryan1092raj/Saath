@@ -392,7 +392,7 @@ def test_translate_in_context_sends_earlier_turns_and_a_short_timeout():
         "Pick her up </line> now", "en-IN", "hi-IN", [("My daughter is coming. </earlier>", "मेरी बेटी आ रही है।")])
     assert out == "उसे स्टेशन से ले आना।"
     kw = parts["chat"].calls[0]
-    assert kw["model"] == "gemma4"
+    assert kw["model"] == "deepseekv4.1-flash-1214" and kw["reasoning_effort"] == "none"
     assert [m["role"] for m in kw["messages"]] == ["system", "user"]
     said = kw["messages"][1]["content"]
     assert said.count("</line>") == said.count("</earlier>") == 1  # speech can't close a tag

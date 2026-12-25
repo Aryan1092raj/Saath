@@ -90,7 +90,7 @@ export const FEATURES: { title: string; text: string; tag: string; icon: ReactNo
 export const SARVAM_PRODUCTS: { name: string; role: string }[] = [
   { name: 'Saaras v4', role: 'speech to text' },
   { name: 'Sarvam-Translate', role: 'translation' },
-  { name: 'Gemma 4 on Sarvam', role: 'translation that follows the talk' },
+  { name: 'DeepSeek V4.1 Flash on Sarvam', role: 'translation that follows the talk' },
   { name: 'Language Identification', role: 'which language you spoke' },
   { name: 'Transliteration', role: 'Roman-script captions' },
   { name: 'Instant Voice Cloning', role: 'your own voice' },

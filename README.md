@@ -47,6 +47,34 @@ The code that calls Sarvam is in [`backend/app/sarvam/`](backend/app/sarvam/). A
 | Sarvam Prism | Gives the probability for each care note |
 | Sarvam Dictate | Changes a spoken letter to clean text |
 
+## Test the live app
+
+You need two devices, or two browser windows with separate profiles. Use headphones if both are in one room.
+
+1. Open https://saath.llm-atlas.workers.dev on the first device. Enter a name and select English.
+2. Record your voice, or skip this step. If you skip it, Saath uses a standard voice.
+3. Select **Start a call**. Then select **Share link** and send the link to the second device.
+4. Open the link on the second device. Enter a different name and select Tamil or Hindi.
+5. Hold the large button, speak one sentence, and release it. The second device plays the translation.
+6. Reply from the second device. Then select **End call** to see the call summary.
+7. On the home screen, open **Ask Saath** and type "Write a letter to Nani".
+
+## Cost
+
+These are estimates from the Sarvam prices in [`scripts/live_check.py`](scripts/live_check.py).
+
+| Use | Estimated cost |
+|---|---|
+| One minute of speech for one listener | ₹1.70 |
+| Ten minutes of speech for one listener | ₹17 |
+
+Saath limits its cost in these ways:
+
+- The server stops new Sarvam calls after a daily limit (`SAATH_DAILY_CALL_CAP`).
+- Call translation sends only the last three turns as context, and the model does not use reasoning tokens.
+- Each request has a token limit.
+- In a group call, listeners who share a language share one translation.
+
 ## Setup
 
 You need Docker and a Sarvam API key.

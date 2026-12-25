@@ -1,0 +1,22 @@
+# One command: docker compose up --build
+# Then open http://localhost:8030
+# On a server with a domain, add Caddy for HTTPS:
+#   docker compose -f docker-compose.yml -f deploy/docker-compose.vps.yml up -d --build
+services:
+  saath:
+    build: .
+    image: saath:local
+    ports:
+      - "${SAATH_PORT:-8030}:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SAATH_DB_PATH: /app/data/saath.db
+      SAATH_AUDIO_DIR: /app/data/audio
+    volumes:
+      - saath-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  saath-data:

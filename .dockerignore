@@ -1,0 +1,36 @@
+# Secrets and local state never go into the image
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite3
+*.wav
+*.mp3
+
+# VCS, editors, caches
+.git
+.gitignore
+.DS_Store
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.venv
+**/venv
+
+# Built or installed on the fly inside the image
+**/node_modules
+client/dist
+
+# Not needed at runtime. The image takes only the entrypoint, the demo seed, the env
+# check and the backup/restore scripts from deploy/ and scripts/.
+backend/tests
+docs
+deploy
+!deploy/entrypoint.sh
+scripts
+!scripts/seed_demo.py
+!scripts/check_env.py
+!scripts/backup_db.py
+!scripts/restore_db.py
+backups
+*.md

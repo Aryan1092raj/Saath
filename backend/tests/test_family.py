@@ -153,7 +153,7 @@ def test_streak_endpoint_and_nudges(client, app, monkeypatch):
     me = new_user(client, "Asha", "en-IN")
     nani = new_user(client, "Kamala", "ta-IN")
     papa = new_user(client, "Raj", "hi-IN")
-    didi = new_user(client, "Meera", "bn-IN")
+    didi = new_user(client, "Nila", "bn-IN")
 
     # Nani: last called 16 days ago, with a real memory.
     c1 = joined_room(client, me, nani)

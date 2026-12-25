@@ -7,8 +7,9 @@ import json
 import httpx
 import pytest
 
-from app import assistant, metrics, spend
+from app import assistant, metrics, spend, websearch
 
+from .conftest import new_user
 from .fakes import make_wav
 
 
@@ -146,3 +147,29 @@ def test_typed_letter_is_translated_and_stored(client, room, fake):
         assert client.post("/api/letters", data={**data, "text": text}).status_code == 400
     both = client.post("/api/letters", data=data, files={"audio": ("a.wav", make_wav(2.0), "audio/wav")})
     assert both.status_code == 400
+
+
+def test_calling_nila_works_with_no_family_yet(client, models):
+    asha = new_user(client, "Asha")
+    models["sarvam"] = tool("call_companion")
+    r = client.post("/api/assistant", data={"text": "call nila"}, headers=client.headers_for(asha["id"]))
+    assert r.json()["action"] == {"type": "call_companion"}
+
+
+def test_a_web_question_is_answered_in_words(client, room, models, monkeypatch):
+    models["sarvam"] = tool("search_web", question="weather in Pune, my number is 98765 43210")
+    seen = []
+
+    def groq(request):
+        seen.append(json.loads(request.content))
+        if len(seen) == 1:
+            return httpx.Response(429)
+        return httpx.Response(200, json={"choices": [{"message": {"content": "24 degrees\u30101\u2020L1\u3011 https://x.in now."}}]})
+
+    monkeypatch.setattr(websearch, "transport", httpx.MockTransport(groq))
+    body = ask(client, room, "weather?").json()
+    assert body["action"] is None and body["reply"].startswith("24 degrees") and "http" not in body["reply"]
+    assert [s["model"] for s in seen] == list(websearch.MODELS)
+    assert "98765" not in seen[0]["messages"][-1]["content"]
+    monkeypatch.setattr(websearch, "transport", httpx.MockTransport(lambda r: httpx.Response(500)))
+    assert ask(client, room, "weather?").json()["reply"] == assistant.SEARCH_FAILED

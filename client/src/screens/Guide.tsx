@@ -246,7 +246,7 @@ const STEPS: Step[] = [
         See <em>a whole call</em>.
       </>
     ),
-    body: 'Asha speaks English and her grandmother speaks Tamil. Watch them start a call, talk, and see what Saath keeps for next time. Then Asha talks to Meera, our AI. It takes about two and a half minutes and has subtitles.',
+    body: 'Asha speaks English and her grandmother speaks Tamil. Watch them start a call, talk, and see what Saath keeps for next time. Then Asha talks to Nila, our AI. It takes about two and a half minutes and has subtitles.',
     video: { src: '/demo.mp4', poster: '/demo-poster.jpg', label: 'Demo of a translated call in Saath, with subtitles' },
   },
 ]

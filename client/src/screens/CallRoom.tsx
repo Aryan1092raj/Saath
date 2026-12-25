@@ -176,9 +176,9 @@ export function CallRoom({
   const [maxMembers, setMaxMembers] = useState(2)
   const [seatsLeft, setSeatsLeft] = useState(0)
   const [isHost, setIsHost] = useState(false)
-  // Meera (AI) speaks another language than yours, so the call shows the translation.
-  const [meeraLanguage, setMeeraLanguage] = useState<LangCode>(user.language === 'ta-IN' ? 'hi-IN' : 'ta-IN')
-  const [callingMeera, setCallingMeera] = useState(false)
+  // Nila (AI) speaks another language than yours, so the call shows the translation.
+  const [companionLanguage, setCompanionLanguage] = useState<LangCode>(user.language === 'ta-IN' ? 'hi-IN' : 'ta-IN')
+  const [callingCompanion, setCallingCompanion] = useState(false)
   const [inviteOpen, setInviteOpen] = useState(false)
   const [translatingId, setTranslatingId] = useState<Id | null>(null)
   const [unsent, setUnsent] = useState<UnsentRecording | null>(null)
@@ -869,15 +869,15 @@ export function CallRoom({
     } else void copyLink()
   }
 
-  const talkToMeera = async () => {
-    setCallingMeera(true)
+  const talkToCompanion = async () => {
+    setCallingCompanion(true)
     setError(null)
     try {
-      applyGroup(await groupApi.inviteCompanion(code, meeraLanguage))
+      applyGroup(await groupApi.inviteCompanion(code, companionLanguage))
     } catch (e) {
       setError(describeError(e))
     } finally {
-      setCallingMeera(false)
+      setCallingCompanion(false)
     }
   }
 
@@ -1227,15 +1227,15 @@ export function CallRoom({
                   </button>
                 </div>
                 {isHost && (
-                  <div className="meera">
+                  <div className="companion">
                     <p className="muted">No one free right now?</p>
-                    <div className="meera-row">
+                    <div className="companion-row">
                       <select
                         className="input settings-select"
-                        aria-label="Meera speaks"
-                        value={meeraLanguage}
-                        disabled={callingMeera}
-                        onChange={(e) => isLangCode(e.target.value) && setMeeraLanguage(e.target.value)}
+                        aria-label="Nila speaks"
+                        value={companionLanguage}
+                        disabled={callingCompanion}
+                        onChange={(e) => isLangCode(e.target.value) && setCompanionLanguage(e.target.value)}
                       >
                         {LANGUAGES.filter((l) => l.code !== user.language).map((l) => (
                           <option key={l.code} value={l.code} lang={htmlLang(l.code)}>
@@ -1243,11 +1243,11 @@ export function CallRoom({
                           </option>
                         ))}
                       </select>
-                      <button className="btn btn-ghost" onClick={() => void talkToMeera()} disabled={callingMeera}>
-                        {callingMeera ? 'Calling Meera…' : 'Talk to Meera, our AI'}
+                      <button className="btn btn-ghost" onClick={() => void talkToCompanion()} disabled={callingCompanion}>
+                        {callingCompanion ? 'Calling Nila…' : 'Talk to Nila, our AI'}
                       </button>
                     </div>
-                    <p className="faint">Meera is an AI. She is not a doctor or counsellor.</p>
+                    <p className="faint">Nila is an AI. She is not a doctor or counsellor.</p>
                   </div>
                 )}
               </>

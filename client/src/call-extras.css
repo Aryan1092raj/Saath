@@ -131,8 +131,8 @@ html:not([data-easy='1']) .extras-more .caption-toggle {
   margin-top: var(--s3);
 }
 
-/* Alone and nobody to ring: Meera (AI), below the invite. */
-.meera {
+/* Alone and nobody to ring: Nila (AI), below the invite. */
+.companion {
   align-self: stretch;
   display: flex;
   flex-direction: column;
@@ -141,7 +141,7 @@ html:not([data-easy='1']) .extras-more .caption-toggle {
   margin-top: var(--s2);
 }
 
-.meera-row {
+.companion-row {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -150,7 +150,7 @@ html:not([data-easy='1']) .extras-more .caption-toggle {
   max-width: 460px;
 }
 
-.meera-row > * {
+.companion-row > * {
   flex: 1 1 200px;
 }
 

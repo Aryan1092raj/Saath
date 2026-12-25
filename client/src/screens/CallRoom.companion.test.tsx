@@ -23,7 +23,7 @@ const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 
 const ME: User = { id: 1, name: 'Aryan', language: 'en-IN', voice_id: null }
-const MEERA: User = { id: 9, name: 'Meera (AI)', language: 'hi-IN', voice_id: null }
+const COMPANION: User = { id: 9, name: 'Nila (AI)', language: 'hi-IN', voice_id: null }
 const member = (user: User, role: string) => ({ user, role, active: true, joined_at: '2026-12-25T10:00:00+00:00' })
 
 const alone = (role = 'host') => ({
@@ -40,8 +40,8 @@ const alone = (role = 'host') => ({
 const together = {
   ...alone(),
   status: 'active',
-  users: [ME, MEERA],
-  members: [member(ME, 'host'), member(MEERA, 'member')],
+  users: [ME, COMPANION],
+  members: [member(ME, 'host'), member(COMPANION, 'member')],
   seats_left: 6,
   online: [1, 9],
 }
@@ -89,43 +89,43 @@ async function renderCall() {
   await flush()
 }
 
-describe('Meera (AI) on the waiting screen', () => {
+describe('Nila (AI) on the waiting screen', () => {
   it('joins in the chosen language and shows as here', async () => {
     let answer!: (r: Response) => void
     invite = () => new Promise((r) => (answer = r))
     await renderCall()
-    const select = container.querySelector<HTMLSelectElement>('.meera select')!
+    const select = container.querySelector<HTMLSelectElement>('.companion select')!
     expect(select.value).toBe('ta-IN')
     expect(Array.from(select.options).map((o) => o.value)).not.toContain('en-IN')
-    expect(container.textContent).toContain('Meera is an AI. She is not a doctor or counsellor.')
+    expect(container.textContent).toContain('Nila is an AI. She is not a doctor or counsellor.')
     act(() => {
       select.value = 'hi-IN'
       select.dispatchEvent(new Event('change', { bubbles: true }))
     })
-    await act(async () => button('Talk to Meera')!.click())
-    expect(button('Calling Meera…')!.disabled).toBe(true)
+    await act(async () => button('Talk to Nila')!.click())
+    expect(button('Calling Nila…')!.disabled).toBe(true)
     await act(async () => answer(json(200, together)))
     await flush()
     expect(sent).toEqual([{ language: 'hi-IN' }])
-    expect(container.querySelector('.call-title strong')?.textContent).toBe('You & Meera (AI)')
+    expect(container.querySelector('.call-title strong')?.textContent).toBe('You & Nila (AI)')
     expect(container.textContent).not.toMatch(/offline|reconnecting/i)
-    expect(container.querySelector('.meera')).toBeNull()
-    expect(initials(MEERA.name)).toBe('MA')
+    expect(container.querySelector('.companion')).toBeNull()
+    expect(initials(COMPANION.name)).toBe('MA')
   })
 
   it('shows why she could not join, and can be tried again', async () => {
     invite = async () => json(409, { error: { code: 'conflict', message: 'Someone just joined your call' } })
     await renderCall()
-    await act(async () => button('Talk to Meera')!.click())
+    await act(async () => button('Talk to Nila')!.click())
     await flush()
     expect(container.querySelector('.call-notes')?.textContent).toContain('Someone just joined your call')
-    expect(button('Talk to Meera')!.disabled).toBe(false)
+    expect(button('Talk to Nila')!.disabled).toBe(false)
   })
 
   it('is only offered to the host', async () => {
     room = alone('member')
     await renderCall()
     expect(button('Share link')).toBeTruthy()
-    expect(container.querySelector('.meera')).toBeNull()
+    expect(container.querySelector('.companion')).toBeNull()
   })
 })

@@ -178,8 +178,8 @@ class RealSarvam:
             raise SarvamError("upstream_error", "The context translation was not usable.")
         return out
 
-    def companion_reply(self, messages: list[dict]) -> str:
-        """What Meera (AI) says next, unchecked: app/companion.py decides whether it is fit to speak."""
+    def companion_reply(self, messages: list[dict], tools: list[dict] | None = None) -> tuple[str, str | None]:
+        """What Nila (AI) says next and what she wants to search for, both unchecked: app/companion.py decides."""
         res = _call(
             "companion",
             self._client.chat.completions_v2,
@@ -189,8 +189,17 @@ class RealSarvam:
             temperature=0.6,
             reasoning_effort="none",
             request_options={"timeout_in_seconds": config.COMPANION_TIMEOUT_S, "max_retries": 0},
+            **({"tools": tools, "tool_choice": "auto"} if tools else {}),
         )
-        return _first_choice(res)[0] or ""
+        calls = getattr(res.choices[0].message, "tool_calls", None) if getattr(res, "choices", None) else None
+        if calls:
+            try:
+                query = json.loads(calls[0].function.arguments)["query"]
+            except (ValueError, KeyError, TypeError):
+                query = None
+            if isinstance(query, str) and query.strip():
+                return "", query.strip()
+        return _first_choice(res)[0] or "", None
 
     # ---------- Transliteration ----------
 

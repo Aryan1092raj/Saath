@@ -48,12 +48,12 @@ The code that calls Sarvam is in [`backend/app/sarvam/`](backend/app/sarvam/). A
 | Sarvam 105B | Writes call summaries, questions, wishes and monthly recaps. Also runs Ask Saath |
 | Transliteration | Writes captions in Roman script |
 | Document AI (Sarvam Vision) | Reads a shared photo or a one-page PDF |
-| Sarvam Prism | Gives the probability for each care note, and does the safety checks for Meera |
+| Sarvam Prism | Gives the probability for each care note, and does the safety checks for Nila |
 | Sarvam Dictate | Changes a spoken letter to clean text |
 
 ## Test the live app
 
-**If you are alone:** open the live app, enter a name and select **Start a call**. Then select **Talk to Meera, our AI**. Speak in your language. Meera answers in a different language, and you get the translation.
+**If you are alone:** open the live app, enter a name and select **Start a call**. Then select **Talk to Nila, our AI**. Speak in your language. Nila answers in a different language, and you get the translation.
 
 **With two devices:**
 

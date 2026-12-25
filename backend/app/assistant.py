@@ -16,6 +16,7 @@ import re
 import httpx
 from fastapi.concurrency import run_in_threadpool
 
+from . import websearch
 from .config import LANGUAGES
 from .errors import ApiError
 from .sarvam.config import LLM_MODEL, fake_enabled
@@ -29,6 +30,7 @@ TEXT_MAX_CHARS = 1000
 LETTER_MAX_CHARS = 4000
 NOTE_MAX_CHARS = 500
 TIMEOUT_S = 20.0
+SEARCH_FAILED = "I couldn't look that up just now. Please try again in a minute."
 
 SARVAM_URL = "https://api.sarvam.ai/v2/chat/completions"
 SARVAM_MAX_TOKENS = 4096  # reasoning counts too, and a long letter in an Indian script needs the room
@@ -70,7 +72,13 @@ def _tool(name: str, description: str, **properties) -> dict:
 
 def _tools(people: dict[str, dict]) -> list[dict]:
     tools = [_tool("open_page", "Show a page of the app. " + "; ".join(f"{k}: {v}" for k, v in PAGES.items()),
-                   page={"type": "string", "enum": list(PAGES)})]
+                   page={"type": "string", "enum": list(PAGES)}),
+             _tool("call_companion", "Start a call with Nila, Saath's AI companion.")]
+    if websearch.enabled():
+        tools.append(_tool("search_web", "Look up a fact on the web: weather, news, a match result, a festival date, a "
+                           "recipe, timings.",
+                           question={"type": "string", "description": "The full question, in the user's language, with "
+                                     "no names or private details of family members"}))
     if not people:
         return tools
     person = {"type": "string", "enum": list(people), "description": "Id from the family list"}
@@ -96,6 +104,9 @@ people who use Saath are older or new to apps, so they want the thing done, not 
 You act by calling one tool. The app then opens the page, or shows {name} your draft or plan to confirm. So a \
 sensible guess that is easy to cancel helps more than a question, as long as you know who it is for.
 - "Call Nani", "I want to talk to Papa": call_person.
+- "Call Nila", "talk to the AI", or they are alone and want company: call_companion. Nila is Saath's AI companion, \
+not a family member. People may still call her Meera.
+- A fact from outside Saath, such as weather, news, a score, a festival date or a recipe: search_web, if you have it.
 - "Write to", "letter", or something long or heartfelt: write_letter. "Tell her", "let him know", or one quick \
 thing: send_note.
 - A call that repeats ("every Sunday at 7"): plan_call. Daily is all seven days, weekends are 5 and 6. Take 7 for a \
@@ -125,7 +136,7 @@ fill in. When they ask you to change a draft, call the same tool again with the 
 Answer in words only when you need to ask something, when they ask a question about Saath, or when no tool can do it. \
 Use one or two short sentences of plain text, with no markdown, lists or emoji. If Saath can't do it, say so and \
 name the nearest thing it can do. If you don't know how something in Saath works, open the faq or guide page \
-instead of guessing. For things that have nothing to do with family or Saath, say kindly that you can only help here.
+instead of guessing. For advice about medicine, law or money, say kindly that you can't advise and name who can, such as a doctor.
 Don't say that you have called, sent or planned anything, because that happens only after {name} confirms. If they \
 describe an emergency, tell them to phone local emergency services now, because Saath can't reach them.
 
@@ -159,6 +170,12 @@ def _action(message: dict, people: dict[str, dict]) -> dict | None:
         if args["page"] not in PAGES:
             raise ValueError("unknown page")
         return {"type": name, "page": args["page"]}
+    if name == "call_companion":
+        return {"type": name}
+    if name == "search_web":
+        if not args["question"].strip():
+            raise ValueError("empty question")
+        return {"type": name, "question": args["question"]}
     person = people.get(args.get("person"))
     if not person:
         raise ValueError("unknown person")
@@ -221,6 +238,8 @@ async def ask(*, user: dict, family: list[dict], text: str, history: list[dict])
                 message = res.json()["choices"][0]["message"]
                 action = _action(message, people)
                 reply = (message.get("content") or "").strip()
+                if action and action["type"] == "search_web":  # answered here; the app has nothing to do
+                    reply, action = await websearch.look_up(action["question"]) or SEARCH_FAILED, None
                 if action or reply:
                     return {"reply": reply[:TEXT_MAX_CHARS], "action": action, "provider": name}
                 log.warning("assistant: %s gave an empty answer", name)

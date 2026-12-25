@@ -36,7 +36,7 @@ function serve(extra: Route[] = []) {
     (url) =>
       url.includes('/family')
         ? json(200, {
-            family: [person(2, 'Aryan'), person(3, 'Meera'), person(4, 'Raj', 'Papa'), person(5, 'Asha'), person(6, 'Sita')],
+            family: [person(2, 'Aryan'), person(3, 'Nila'), person(4, 'Raj', 'Papa'), person(5, 'Asha'), person(6, 'Sita')],
           })
         : undefined,
     (url) =>

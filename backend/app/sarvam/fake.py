@@ -32,12 +32,12 @@ class FakeSarvam:
     def translate_in_context(self, text: str, source: str, target: str, earlier: list[tuple[str, str]]) -> str:
         return self.translate(text, source, target)
 
-    def companion_reply(self, messages: list[dict]) -> str:
+    def companion_reply(self, messages: list[dict], tools: list[dict] | None = None) -> tuple[str, str | None]:
         from ..companion import GREETINGS  # a line in the right script for each language
         from ..config import LANGUAGES
 
         wanted = str(messages[-1]["content"]).rsplit("everyday spoken ", 1)[-1]
-        return next(GREETINGS[code] for code, name in LANGUAGES.items() if wanted.startswith(name))
+        return next(GREETINGS[code] for code, name in LANGUAGES.items() if wanted.startswith(name)), None
 
     def transliterate(self, text: str, source: str, target: str) -> str:
         if source == target:

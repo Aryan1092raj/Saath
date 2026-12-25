@@ -36,6 +36,7 @@ class FakeProvider:
             "mood": "happy",
         }
         self.companion_text = "சரி, நான் கேட்கிறேன். இன்று என்ன சாப்பிட்டீர்கள்?"
+        self.companion_query = None
         self.document_text = "# Dal recipe\n\n**2 cups** rice, 1 cup dal.\n\n| Item | Qty |\n|---|---|\n| Salt | 1 tsp |"
 
     def _record(self, method, *args, **kwargs):
@@ -59,9 +60,9 @@ class FakeProvider:
         self._record("translate_in_context", text, source, target, earlier)
         return f"[{target}] {text}"
 
-    def companion_reply(self, messages):
-        self._record("companion_reply", messages)
-        return self.companion_text
+    def companion_reply(self, messages, tools=None):
+        self._record("companion_reply", messages, tools)
+        return self.companion_text, self.companion_query if tools else None
 
     def transliterate(self, text, source, target):
         self._record("transliterate", text, source, target)

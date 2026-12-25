@@ -1,0 +1,10 @@
+{
+  // Cloudflare builds this folder on every push to main. It must deploy the proxy, not the client:
+  // the Azure server serves the client. SAATH_PROXY_SECRET is a Worker secret set by deploy/azure/up.sh.
+  "name": "saath",
+  "main": "../deploy/cloudflare/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": { "ORIGIN": "https://saath-c14d1f.indiasouthcentral.cloudapp.azure.com" }
+}

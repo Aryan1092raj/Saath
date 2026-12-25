@@ -7,7 +7,7 @@ cd "$(dirname "$0")/../.."
 
 : "${SAATH_HOST:?set SAATH_HOST to the server address}"
 conf="$HOME/.config/saath"
-remote() { ssh -i "$conf/azure_key" -o "UserKnownHostsFile=$conf/known_hosts" "saath@$SAATH_HOST" "$@"; }
+remote() { ssh -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -i "$conf/azure_key" -o "UserKnownHostsFile=$conf/known_hosts" "saath@$SAATH_HOST" "$@"; }
 
 # Only the Worker knows this, so the server refuses visitors who come straight to it.
 SAATH_PROXY_SECRET=$(openssl rand -hex 32)

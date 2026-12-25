@@ -178,6 +178,20 @@ class RealSarvam:
             raise SarvamError("upstream_error", "The context translation was not usable.")
         return out
 
+    def companion_reply(self, messages: list[dict]) -> str:
+        """What Meera (AI) says next, unchecked: app/companion.py decides whether it is fit to speak."""
+        res = _call(
+            "companion",
+            self._client.chat.completions_v2,
+            model=config.CONTEXT_MODEL,
+            messages=messages,
+            max_tokens=200,
+            temperature=0.6,
+            reasoning_effort="none",
+            request_options={"timeout_in_seconds": config.COMPANION_TIMEOUT_S, "max_retries": 0},
+        )
+        return _first_choice(res)[0] or ""
+
     # ---------- Transliteration ----------
 
     def transliterate(self, text: str, source: str, target: str) -> str:

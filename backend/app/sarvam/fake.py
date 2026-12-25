@@ -32,6 +32,13 @@ class FakeSarvam:
     def translate_in_context(self, text: str, source: str, target: str, earlier: list[tuple[str, str]]) -> str:
         return self.translate(text, source, target)
 
+    def companion_reply(self, messages: list[dict]) -> str:
+        from ..companion import GREETINGS  # a line in the right script for each language
+        from ..config import LANGUAGES
+
+        wanted = str(messages[-1]["content"]).rsplit("everyday spoken ", 1)[-1]
+        return next(GREETINGS[code] for code, name in LANGUAGES.items() if wanted.startswith(name))
+
     def transliterate(self, text: str, source: str, target: str) -> str:
         if source == target:
             return text
@@ -107,6 +114,7 @@ class FakeSarvam:
         "health": ("pain", "hurt", "knee", "doctor", "fever", "medicine", "dard", "dawai", "sick", "ill"),
         "low_mood": ("lonely", "alone", "sad", "miss you", "akela", "udaas", "low"),
         "follow_up": ("promise", "will send", "will visit", "call back", "next week", "visit", "send money"),
+        "risk": ("chest pain", "hits me", "overdose"),
         "safety": ("fell", "fall", "emergency", "ambulance", "unsafe", "bleeding"),
     }
 

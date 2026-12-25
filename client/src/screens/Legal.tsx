@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { BackIcon } from '../components/Icons'
 
 /** When these pages were last checked against the code. Change it when you change them. */
-export const LEGAL_UPDATED = '23 December 2026'
+export const LEGAL_UPDATED = '25 December 2026'
 const CONTACT = 'the project owner, through the Saath GitHub repository'
 
 function LegalPage({
@@ -31,8 +31,8 @@ function LegalPage({
         <p className="eyebrow">{eyebrow}</p>
         <h1 className="h1">{title}</h1>
         <p className="legal-draft" role="note">
-          <strong>Draft, review before public launch.</strong> Written to match how Saath works today. It has not been
-          checked by a lawyer.
+          <strong>Saath is a hackathon project.</strong> This page says how it works today. It has not been checked by a
+          lawyer.
         </p>
         <p className="lede">{intro}</p>
         <p className="faint mono">Last updated {LEGAL_UPDATED}</p>

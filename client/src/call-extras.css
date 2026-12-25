@@ -318,17 +318,6 @@ html[data-easy='1'] .reactions button {
   }
 }
 
-/* The turtle stands for the words when there is no room for both; screen readers still get them. */
-@media (max-width: 480px) {
-  html[data-easy='1'] .slow-words {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-}
-
 /* Easy mode in the side panel: big words need two rows, or End call is cut off. */
 @media (min-width: 768px) {
   html[data-easy='1'] .call .extras-more {

@@ -129,7 +129,7 @@ describe('privacy and terms', () => {
     window.history.replaceState(null, '', '/privacy')
     await mount(<App />)
     expect(container.querySelector('.legal h1')?.textContent).toBe('Privacy policy')
-    expect(container.textContent).toContain('Draft, review before public launch.')
+    expect(container.textContent).toContain('Saath is a hackathon project.')
     expect(document.title).toBe('Privacy policy · Saath')
 
     await act(async () => visibleButton('Read the terms')!.click())

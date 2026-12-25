@@ -95,9 +95,7 @@ export function CallExtras({
         </div>
         <label className="caption-toggle" title="Play your family's words a little slower">
           <input type="checkbox" checked={slow} onChange={onSlow} />
-          <span>
-            <span aria-hidden="true">🐢</span> <span className="slow-words">Slower voices</span>
-          </span>
+          <span>Slower voices</span>
         </label>
         {children}
       </div>

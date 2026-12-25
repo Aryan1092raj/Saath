@@ -3,13 +3,12 @@ import { describeError, type Id } from '../lib/api'
 import { careApi, percent, type CareNote, type RoomCare } from '../lib/careApi'
 import { htmlLang } from '../lib/languages'
 import { CheckIcon, ShieldIcon } from './Icons'
+import { KindIcon } from './OccasionIcon'
 import '../care.css'
 
 /** How often and how long the summary waits for the care check, which runs after the call ends. */
 export const CARE_POLL_MS = 1500
 export const CARE_POLL_TRIES = 12
-
-const KIND_ICON: Record<string, string> = { health: '🩺', low_mood: '🫶', follow_up: '📌', safety: '⚠️' }
 
 /** One care note: what came up, the line it came from, how sure the model was, and what to do. */
 export function CareNoteCard({
@@ -27,7 +26,7 @@ export function CareNoteCard({
     <li className={`care-note kind-${note.kind}${note.done ? ' done' : ''}`}>
       <div className="care-note-head">
         <span className="care-kind" aria-hidden="true">
-          {KIND_ICON[note.kind] ?? '•'}
+          <KindIcon kind={note.kind} width={18} height={18} />
         </span>
         <div className="care-note-title">
           <span className="care-label mono">

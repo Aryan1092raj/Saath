@@ -363,7 +363,7 @@
   }
 
   .constellation {
-    height: 190px;
+    height: 136px;
   }
 
   .home-signout {
@@ -1066,5 +1066,107 @@
   .topbar-end,
   .topbar-inner {
     gap: var(--s1);
+  }
+}
+
+/* =====================================================================
+   Spacing between blocks, checked on phone, tablet and laptop
+   ===================================================================== */
+
+/* The memory, the care notes and the buttons under them keep the same gap as the cards. */
+.summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s4);
+}
+
+.summary > .actions-row {
+  margin-top: 0;
+}
+
+/* Cards in one row end on the same line. */
+.family-extras,
+.summary-grid {
+  align-items: stretch;
+}
+
+/* The guide has its own Next button in that corner. */
+.app:has(.guide) .assistant-open {
+  display: none;
+}
+
+.book-item-head time {
+  flex: none;
+  white-space: nowrap;
+}
+
+.notes-tab {
+  flex: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 359px) {
+  .notes-tabs {
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 479px) {
+  .notes-tab {
+    padding-inline: var(--s2);
+  }
+}
+
+/* Phones: the page art sits beside the words instead of taking its own row. */
+@media (max-width: 767px) {
+  .letters-head,
+  .care-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s3);
+    align-items: center;
+  }
+
+  .letter-scene,
+  .care-lantern {
+    width: 104px;
+    height: 104px;
+    margin: 0;
+  }
+
+  .guide-scene {
+    height: 160px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  /* Two columns: a third card fills its row instead of leaving a hole. */
+  .family-extras > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Tablet held upright: the guide has the height for a big picture above the words. */
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
+  .guide {
+    align-items: flex-start;
+  }
+
+  .guide-card {
+    max-width: none;
+  }
+
+  .guide-step {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .guide-art-wrap,
+  .guide-scene {
+    max-width: none;
+    width: 100%;
+  }
+
+  .guide-scene {
+    height: 440px;
   }
 }

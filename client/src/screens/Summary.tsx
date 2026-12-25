@@ -55,17 +55,6 @@ export function RecapPlayer({ code, userId }: { code: string; userId: Id }) {
   )
 }
 
-function moodEmoji(mood: string): string {
-  const m = mood.toLowerCase()
-  if (/(happy|joy|cheer|excit|celebrat|fun|laugh)/.test(m)) return '☀️'
-  if (/(warm|love|affection|tender|caring|sweet)/.test(m)) return '🧡'
-  if (/(nostalg|reminisc|memor)/.test(m)) return '📻'
-  if (/(worr|anxious|concern|stress)/.test(m)) return '🌧️'
-  if (/(sad|miss|lonely|low)/.test(m)) return '🌙'
-  if (/(calm|peace|relax|easy)/.test(m)) return '🍃'
-  return '🪔'
-}
-
 const MEMORY_POLL_MS = 1500
 const MEMORY_POLL_TRIES = 40
 
@@ -162,9 +151,7 @@ export function Summary({
             <MemoryCapsule />
             <div className="memory-emerge">
               {summary.mood && (
-                <p className="mood">
-                  <span aria-hidden="true">{moodEmoji(summary.mood)}</span> {summary.mood}
-                </p>
+                <p className="mood">{summary.mood}</p>
               )}
               {summary.summary && <p className="summary-text">{summary.summary}</p>}
             </div>

@@ -55,7 +55,7 @@
   border-radius: 50%;
   background: var(--surface);
   box-shadow: none;
-  font-size: 1rem;
+  color: var(--you-ink);
 }
 
 .care-note-title {

@@ -212,7 +212,7 @@ export function Faq({ onClose, onOpenGuide }: { onClose: () => void; onOpenGuide
           ))}
 
           <div className="faq-foot card">
-            <p className="muted">New here? The guide walks through a call in five short steps.</p>
+            <p className="muted">New here? The guide walks through a call in six short steps.</p>
             <button type="button" className="btn btn-primary btn-sm" onClick={onOpenGuide}>
               Open the guide
             </button>

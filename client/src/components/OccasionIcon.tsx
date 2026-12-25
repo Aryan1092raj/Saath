@@ -136,6 +136,15 @@ const KIND_PATHS: Record<string, ReactNode> = {
     </>
   ),
   wish: PATHS.just_because,
+  health: <path d="M3 12.5h4l2.5-6.5 4.5 12 2.5-5.5H21" />,
+  low_mood: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M8.5 16c.9-1.3 2.1-2 3.5-2s2.6.7 3.5 2M9 9.5v.5M15 9.5v.5" />
+    </>
+  ),
+  follow_up: <path d="M6 21V4M6 4.5h11.5l-2.5 4 2.5 4H6" />,
+  safety: <path d="M12 4l9 16H3zM12 10v4.5M12 17.2v.1" />,
   care: <path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6zM8.5 12l2.5 2.5 4.5-5" />,
 }
 

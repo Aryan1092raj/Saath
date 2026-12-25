@@ -305,3 +305,30 @@ html[data-easy='1'] .reactions button {
     clip-path: inset(50%);
   }
 }
+
+/* Easy mode in the side panel: big words need two rows, or End call is cut off. */
+@media (min-width: 768px) {
+  html[data-easy='1'] .call .extras-more {
+    flex-wrap: wrap;
+  }
+
+  html[data-easy='1'] .call .call-actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  html[data-easy='1'] .call .call-actions .btn-ghost:not(.camera-btn) {
+    flex: 1;
+  }
+
+  html[data-easy='1'] .call .call-actions .btn-danger {
+    flex: 1 0 100%;
+  }
+}
+
+/* A phone on its side has room for the talk button and End call, not the extras too. */
+@media (max-height: 500px) and (orientation: landscape) {
+  html[data-easy='1'] .call .extras-more {
+    display: none;
+  }
+}

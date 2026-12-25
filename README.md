@@ -1,0 +1,88 @@
+# Saath · साथ
+
+**Talk to your family in their language, in your own voice.**
+
+Sarvam Year-End Hackathon · Track: **Call Family More** · Solo build by **Aryan Raj**
+
+- Live app: https://saath.llm-atlas.workers.dev
+- Demo video: _TODO: add link_
+
+## The problem
+
+Many families do not share one comfortable language. A grandchild speaks English and a grandmother speaks Tamil. Their calls become short, and then the calls stop.
+
+## What Saath does
+
+- **Translated calls:** You speak your language. Your family hears their language, in your voice if you clone it.
+- **Group calls:** A call can have up to eight people. Each person hears only their own language.
+- **Call memory:** After each call, Saath writes a summary. It also suggests three questions for the next call.
+- **Care notes:** Saath shows a note when a call may contain a health problem, a low mood, a promise or a safety worry.
+- **Letters and wishes:** You speak a letter or choose an occasion. Saath writes the text, translates it and reads it aloud.
+- **Easy mode:** Grandparents get large buttons, large text and calls that ring.
+
+![Home screen with the next planned call](docs/screenshots/home.jpg)
+
+## Sarvam products used
+
+All calls to Sarvam go through [`backend/app/sarvam/real.py`](backend/app/sarvam/real.py).
+
+| Product | Use in Saath |
+|---|---|
+| Saaras v4 | Changes speech to text |
+| Sarvam-Translate | Translates calls, notes and letters |
+| Gemma 4 (Token Factory) | Translates later call turns with the earlier turns as context |
+| Mayura | Translates wishes in a selected tone |
+| Language Identification | Finds the language of a turn or a photo |
+| Bulbul v4 Flash | Speaks the translation when there is no cloned voice |
+| Instant Voice Cloning | Speaks the translation in your voice |
+| Sarvam 105B | Writes call summaries, questions, wishes and monthly recaps |
+| Transliteration | Writes captions in Roman script |
+| Document AI (Sarvam Vision) | Reads a shared photo or a one-page PDF |
+| Sarvam Prism | Gives the probability for each care note |
+| Sarvam Dictate | Changes a spoken letter to clean text |
+
+## Setup
+
+You need Docker and a Sarvam API key.
+
+1. Copy the settings file: `cp .env.example .env`
+2. Set `SARVAM_API_KEY` in `.env`.
+3. Start Saath: `docker compose up --build`
+4. Open http://localhost:8030.
+
+To try Saath without a key, use the offline mode. This mode has a demo family, sample text and silent audio.
+
+```bash
+docker build -t saath .
+docker run --rm -p 8030:8000 -e SARVAM_FAKE=1 -e SAATH_SEED_DEMO=1 saath
+```
+
+The log prints one line for each demo person. Paste a line in the browser console to open the app as that person.
+
+## Tests
+
+You need Python and Node.js. The tests do not call Sarvam.
+
+```bash
+cd backend
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt
+SARVAM_FAKE=1 .venv/bin/python -m pytest -q
+
+cd ../client
+npm install
+npm test
+```
+
+## How it works
+
+The client uses React and Vite. The server uses FastAPI, WebSockets and SQLite. The Sarvam API key stays on the server.
+
+If a voice clip fails, the call continues with translated captions.
+
+## Limits
+
+- Care notes can be wrong. They are not medical advice.
+- Saath asks for consent before it clones a voice.
+- The server must run as one process.
+- Browsers allow the microphone only on HTTPS or `localhost`.

@@ -1,7 +1,8 @@
 """The Home assistant: one sentence in, one thing to do out.
 
-Gemini reads the request first; Groq takes over when Gemini has no key, fails or answers with
-something unusable. Both speak the same chat completions format. The model only picks an action.
+Sarvam 105B reads the request first, counted under the daily Sarvam call cap. Gemini, then Groq, are
+optional backups for when Sarvam is off, over the cap, fails or answers with something unusable. All
+three speak the same chat completions format. The model only picks an action.
 Nothing happens here: the app opens pages itself and asks before it calls or sends.
 """
 
@@ -13,10 +14,14 @@ import os
 import re
 
 import httpx
+from fastapi.concurrency import run_in_threadpool
 
 from .config import LANGUAGES
 from .errors import ApiError
+from .sarvam.config import LLM_MODEL, fake_enabled
+from .sarvam.errors import SarvamError
 from .sarvam.guard import neutralize
+from .sarvam.real import _call
 
 log = logging.getLogger("saath.assistant")
 
@@ -25,7 +30,10 @@ LETTER_MAX_CHARS = 4000
 NOTE_MAX_CHARS = 500
 TIMEOUT_S = 20.0
 
-# name, URL, key variable, model variable, default model
+SARVAM_URL = "https://api.sarvam.ai/v2/chat/completions"
+SARVAM_MAX_TOKENS = 4096  # reasoning counts too, and a long letter in an Indian script needs the room
+
+# The backups: name, URL, key variable, model variable, default model
 PROVIDERS = (
     ("gemini", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
      "GEMINI_API_KEY", "GEMINI_MODEL", "gemini-3.8-flash"),
@@ -50,7 +58,7 @@ PAGES = {
 
 _HHMM = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 
-transport: httpx.AsyncBaseTransport | None = None  # tests replace the network here
+transport: httpx.MockTransport | None = None  # tests replace the network here
 
 
 def _tool(name: str, description: str, **properties) -> dict:
@@ -171,13 +179,23 @@ def _action(message: dict, people: dict[str, dict]) -> dict | None:
 
 
 def _ready() -> list[tuple[str, str, str, str]]:
-    return [(name, url, key, (os.environ.get(model_var) or "").strip() or model)
-            for name, url, key_var, model_var, model in PROVIDERS
-            if (key := (os.environ.get(key_var) or "").strip())]
+    sarvam_key = "" if fake_enabled() else (os.environ.get("SARVAM_API_KEY") or "").strip()
+    first = [("sarvam", SARVAM_URL, sarvam_key, LLM_MODEL)] if sarvam_key else []
+    return first + [(name, url, key, (os.environ.get(model_var) or "").strip() or model)
+                    for name, url, key_var, model_var, model in PROVIDERS
+                    if (key := (os.environ.get(key_var) or "").strip())]
 
 
 def enabled() -> bool:
     return bool(_ready())
+
+
+def _post_sarvam(url: str, key: str, body: dict) -> httpx.Response:
+    with httpx.Client(timeout=TIMEOUT_S, transport=transport) as http:
+        res = http.post(url, json={**body, "max_tokens": SARVAM_MAX_TOKENS, "reasoning_effort": "low"},
+                        headers={"api-subscription-key": key})
+        res.raise_for_status()
+        return res
 
 
 async def ask(*, user: dict, family: list[dict], text: str, history: list[dict]) -> dict:
@@ -193,8 +211,13 @@ async def ask(*, user: dict, family: list[dict], text: str, history: list[dict])
     async with httpx.AsyncClient(timeout=TIMEOUT_S, transport=transport) as http:
         for name, url, key, model in providers:
             try:
-                res = await http.post(url, json={**body, "model": model}, headers={"Authorization": f"Bearer {key}"})
-                res.raise_for_status()
+                if name == "sarvam":
+                    # _call applies the daily cap, the metrics and the circuit breaker
+                    res = await run_in_threadpool(_call, "assistant", _post_sarvam, url, key, {**body, "model": model})
+                else:
+                    res = await http.post(url, json={**body, "model": model},
+                                          headers={"Authorization": f"Bearer {key}"})
+                    res.raise_for_status()
                 message = res.json()["choices"][0]["message"]
                 action = _action(message, people)
                 reply = (message.get("content") or "").strip()
@@ -203,6 +226,8 @@ async def ask(*, user: dict, family: list[dict], text: str, history: list[dict])
                 log.warning("assistant: %s gave an empty answer", name)
             except httpx.HTTPStatusError as exc:
                 log.warning("assistant: %s answered %d", name, exc.response.status_code)
+            except SarvamError as exc:
+                log.warning("assistant: %s failed (%s)", name, exc.code)
             except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError, AttributeError) as exc:
                 log.warning("assistant: %s failed (%s)", name, type(exc).__name__)
     raise ApiError(502, "upstream_error", "The assistant couldn't answer. Please try again.")

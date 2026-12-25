@@ -62,7 +62,8 @@ export function Privacy({ onClose, onOpenTerms }: { onClose: () => void; onOpenT
         <ul>
           <li>Saath keeps what it needs to run your calls and show your history, and nothing to sell.</li>
           <li>Your speech, text and photos go to Sarvam AI to be written down, translated and spoken.</li>
-          <li>If you use Ask Saath, your request goes to Google Gemini, or to Groq when Gemini can’t answer.</li>
+          <li>If you use Ask Saath, your request goes to Sarvam AI. It goes to Google Gemini or Groq only when Sarvam can’t
+            answer and the person running Saath has set those up.</li>
           <li>There are no ads and no tracking cookies. Usage counts are anonymous, and you can turn them off.</li>
           <li>You can download your data, delete your cloned voice, or delete your account, in Settings.</li>
         </ul>
@@ -113,9 +114,11 @@ export function Privacy({ onClose, onOpenTerms }: { onClose: () => void; onOpenT
             fonts from Google Fonts, which means Google sees your IP address when the page loads.
           </li>
           <li>
-            <strong>Google Gemini and Groq</strong>, only when you use Ask Saath: they receive what you asked, the last
-            few messages with the assistant, the draft you are working on in it, and the names and languages of your family on Saath. They don’t receive your
-            calls or the letters and notes you have sent or received. If you speak, Sarvam writes it down first.
+            <strong>Ask Saath</strong>, only when you use it: Sarvam AI receives what you asked, the last few messages
+            with the assistant, the draft you are working on in it, and your name and language and those of your family
+            on Saath. If you speak, Sarvam writes it down first. <strong>Google Gemini or Groq</strong> receive the same
+            request, but not your recording, only when Sarvam can’t answer and the person running Saath has set those
+            up. Ask Saath doesn’t send any of them your calls or the letters and notes you have sent or received.
           </li>
           <li>
             <strong>Video</strong>, only when someone turns a camera on: the picture goes straight between your devices,

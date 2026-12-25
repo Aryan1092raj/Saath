@@ -10,7 +10,7 @@
 }
 
 .call-extras,
-.extras-side {
+.extras-more {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -51,11 +51,92 @@
   cursor: default;
 }
 
-/* Phones: beside the orb, where the room is free, so the feed keeps its height. */
+/* Easy mode has room for all of it, so it needs no More. */
+html[data-easy='1'] .more-toggle {
+  display: none;
+}
+
+/* Wide screens: Type and More under the orb. The rest opens as a panel over the orb. */
+html:not([data-easy='1']) .talk-row {
+  position: relative;
+}
+
+html:not([data-easy='1']) .type-toggle,
+html:not([data-easy='1']) .more-toggle {
+  min-width: 96px;
+  min-height: 44px;
+  font-size: var(--fs-sm);
+}
+
+html:not([data-easy='1']) .extras-more {
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  bottom: calc(44px + var(--s2));
+  left: 0;
+  flex-flow: column nowrap;
+  align-items: stretch;
+  gap: 0;
+  padding: var(--s2) var(--s4);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+
+html:not([data-easy='1']) .extras-more[data-open='false'] {
+  display: none;
+}
+
+html:not([data-easy='1']) .extras-more .reactions {
+  justify-content: space-around;
+  padding-bottom: var(--s2);
+}
+
+html:not([data-easy='1']) .extras-more .share-bar {
+  flex-flow: column nowrap;
+  align-items: stretch;
+  gap: 0;
+}
+
+/* one quiet list: words on the left, the switch on the right */
+html:not([data-easy='1']) .extras-more .share-btn,
+html:not([data-easy='1']) .extras-more .caption-toggle {
+  justify-content: space-between;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+html:not([data-easy='1']) .extras-more .share-btn {
+  justify-content: flex-start;
+}
+
+html:not([data-easy='1']) .extras-more .share-btn:disabled {
+  color: var(--text-3);
+}
+
+html:not([data-easy='1']) .extras-more .caption-toggle {
+  flex-direction: row-reverse;
+}
+
+.feed-empty .code-tiles + .btn-row {
+  margin-top: var(--s3);
+}
+
+/* Phones: Type, the orb and More in one row, and the panel opens above them. */
 @media (max-width: 767px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
   html:not([data-easy='1']) .talk-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
     gap: 0;
   }
 
@@ -63,28 +144,60 @@
     display: contents;
   }
 
-  html:not([data-easy='1']) .extras-side {
-    order: -1;
+  html:not([data-easy='1']) .orb-stage {
+    grid-area: 1 / 2;
+  }
+
+  html:not([data-easy='1']) .type-toggle,
+  html:not([data-easy='1']) .more-toggle {
+    grid-area: 1 / 1;
+    place-self: center;
+    min-width: 72px;
+    min-height: 48px;
+    padding: 0 12px;
+  }
+
+  html:not([data-easy='1']) .more-toggle {
+    grid-area: 1 / 3;
+  }
+
+  html:not([data-easy='1']) .extras-more {
+    bottom: calc(100% + var(--s2));
+  }
+
+  /* Alone in the room there is nobody to talk to yet, so the invite is the whole screen. */
+  .call[data-waiting] .talk-row,
+  .call[data-waiting] .live-row,
+  .call[data-waiting] .state-chip {
+    display: none;
+  }
+
+  .call[data-waiting] .feed-empty .btn-row {
     flex-direction: column;
+    align-self: stretch;
+  }
+}
+
+/* The invite screen and Invite both show the code, and a narrow header cuts it off. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .call-title .code-part {
+    display: none;
+  }
+}
+
+/* Phones held sideways: the dock is a side column, so the panel opens beside it. */
+@media (max-height: 500px) and (orientation: landscape) {
+  html:not([data-easy='1']) .extras-more {
+    top: 0;
+    right: calc(100% + var(--s2));
+    bottom: auto;
+    left: auto;
+    width: 280px;
   }
 
-  html:not([data-easy='1']) .extras-side .caption-toggle {
-    flex-direction: column;
-    gap: 4px;
-    padding: 4px;
-    border-color: transparent;
-    background: none;
-    text-align: center;
-  }
-
-  html:not([data-easy='1']) .extras-side .type-toggle {
-    padding: 0 8px;
-  }
-
-  html:not([data-easy='1']) .reactions {
-    display: grid;
-    grid-template-columns: 44px 44px;
-    justify-content: center;
+  html:not([data-easy='1']) .call-actions .btn {
+    min-width: 0;
+    padding: 0 10px;
   }
 }
 
@@ -152,7 +265,8 @@ html[data-easy='1'] .talk-row {
   flex-direction: column-reverse;
 }
 
-html[data-easy='1'] .call-extras {
+html[data-easy='1'] .call-extras,
+html[data-easy='1'] .extras-more {
   flex-wrap: nowrap;
 }
 
@@ -160,7 +274,7 @@ html[data-easy='1'] .type-toggle {
   display: none;
 }
 
-html[data-easy='1'] .extras-side .caption-toggle {
+html[data-easy='1'] .extras-more .caption-toggle {
   min-height: 48px;
 }
 

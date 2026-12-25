@@ -1023,7 +1023,7 @@ export function CallRoom({
   }
 
   return (
-    <div className="call" onPointerDownCapture={audioReady ? unlockAgain : undefined}>
+    <div className="call" data-waiting={!partner || undefined} onPointerDownCapture={audioReady ? unlockAgain : undefined}>
       <header className="call-head" inert={behindGate}>
         <h1 className="sr-only">
           {partner ? `Call with ${listNames(others.map((o) => o.name))}` : `Call ${code}, waiting for family`}
@@ -1062,8 +1062,10 @@ export function CallRoom({
                   <span lang={htmlLang(o.language)}>{nativeName(o.language)}</span>
                 </span>
               ))}
-            {' · '}
-            <span className="code-tag code-badge">{code}</span>
+            <span className="code-part">
+              {' · '}
+              <span className="code-tag code-badge">{code}</span>
+            </span>
           </span>
         </div>
         <span className="state-chip" data-mode={orbMode}>
@@ -1131,30 +1133,6 @@ export function CallRoom({
           </Notice>
         )}
 
-        <div className="share-bar">
-          <button
-            type="button"
-            className="btn btn-ghost share-btn"
-            onClick={pickFile}
-            disabled={!partner || sharingMine || ending || remoteEnded}
-            title={partner ? 'Share a photo of a recipe, letter or notice' : 'Share once family has joined'}
-          >
-            <PhotoIcon width={16} height={16} /> {sharingMine ? 'Reading photo…' : 'Share photo'}
-          </button>
-          <input
-            ref={fileRef}
-            className="sr-only"
-            type="file"
-            accept={SHARE_ACCEPT}
-            onChange={onFile}
-            aria-label="Choose a photo or PDF page to share"
-            tabIndex={-1}
-          />
-          <label className="caption-toggle">
-            <input type="checkbox" checked={roman} onChange={toggleRoman} />
-            <span>Roman captions</span>
-          </label>
-        </div>
         {(typing || micOff) && (
           <TypeBox
             language={user.language}
@@ -1224,11 +1202,11 @@ export function CallRoom({
                   </span>
                 </div>
                 <div className="btn-row center">
+                  <button className="btn btn-primary" onClick={shareInvite}>
+                    <ShareIcon /> Share link
+                  </button>
                   <button className="btn btn-ghost" onClick={copyLink}>
                     <CopyIcon /> {copied ? 'Copied' : 'Copy link'}
-                  </button>
-                  <button className="btn btn-ghost" onClick={shareInvite}>
-                    <ShareIcon /> Share
                   </button>
                 </div>
               </>
@@ -1404,7 +1382,32 @@ export function CallRoom({
             onTyping={micOff ? null : () => setTyping((v) => !v)}
             onReact={react}
             disabled={!partner || ending || remoteEnded}
-          />
+          >
+            <div className="share-bar">
+              <button
+                type="button"
+                className="btn btn-ghost share-btn"
+                onClick={pickFile}
+                disabled={!partner || sharingMine || ending || remoteEnded}
+                title={partner ? 'Share a photo of a recipe, letter or notice' : 'Share once family has joined'}
+              >
+                <PhotoIcon width={16} height={16} /> {sharingMine ? 'Reading photo…' : 'Share photo'}
+              </button>
+              <input
+                ref={fileRef}
+                className="sr-only"
+                type="file"
+                accept={SHARE_ACCEPT}
+                onChange={onFile}
+                aria-label="Choose a photo or PDF page to share"
+                tabIndex={-1}
+              />
+              <label className="caption-toggle">
+                <input type="checkbox" checked={roman} onChange={toggleRoman} />
+                <span>Roman captions</span>
+              </label>
+            </div>
+          </CallExtras>
         </div>
         {(myPartial || partnerPartial) && (
           <div className="live-captions" aria-live="polite">

@@ -160,7 +160,7 @@ describe('CallRoom sharing', () => {
     expect(badge?.textContent).toContain('తెలుగు')
     expect(container.querySelector('.roman')).toBeNull()
 
-    const toggle = container.querySelector('.caption-toggle input') as HTMLInputElement
+    const toggle = container.querySelector('.share-bar .caption-toggle input') as HTMLInputElement
     await act(async () => {
       toggle.click()
     })

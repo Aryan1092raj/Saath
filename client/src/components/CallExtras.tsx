@@ -1,3 +1,4 @@
+import { useRef, useState, type ReactNode } from 'react'
 import { REACTIONS, type Id, type Reaction } from '../lib/api'
 import type { Tone } from '../lib/group'
 import { htmlLang, nativeName, type LangCode } from '../lib/languages'
@@ -28,7 +29,10 @@ const FACE: Record<Reaction, { glyph: string; label: string }> = {
   namaste: { glyph: '🙏', label: 'a namaste' },
 }
 
-/** Slower voices, typing and one-tap reactions, around the talk button. Easy mode leaves typing out. */
+/**
+ * Typing, slower voices, reactions and (as children) the photo and caption controls, around the talk button.
+ * Everything but typing waits behind More. Easy mode shows it all, through CSS.
+ */
 export function CallExtras({
   slow,
   onSlow,
@@ -36,6 +40,7 @@ export function CallExtras({
   onTyping,
   onReact,
   disabled,
+  children,
 }: {
   slow: boolean
   onSlow: () => void
@@ -44,28 +49,57 @@ export function CallExtras({
   onTyping: (() => void) | null
   onReact: (r: Reaction) => void
   disabled: boolean
+  children?: ReactNode
 }) {
+  const [open, setOpen] = useState(false)
+  const moreRef = useRef<HTMLButtonElement>(null)
   return (
-    <div className="call-extras">
-      <div className="extras-side">
+    <div
+      className="call-extras"
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape' || !open) return
+        setOpen(false)
+        moreRef.current?.focus()
+      }}
+    >
+      {onTyping && (
+        <button type="button" className="btn btn-ghost type-toggle" aria-expanded={typing} onClick={onTyping}>
+          {typing ? 'Hide typing' : 'Type'}
+        </button>
+      )}
+      <button
+        ref={moreRef}
+        type="button"
+        className="btn btn-ghost more-toggle"
+        aria-expanded={open}
+        aria-controls="call-more"
+        onClick={() => setOpen((v) => !v)}
+      >
+        {open ? 'Close' : 'More'}
+      </button>
+      <div
+        id="call-more"
+        className="extras-more"
+        data-open={open}
+        // Sharing or reacting is done in one tap; the switches leave the panel open.
+        onClick={(e) => {
+          if ((e.target as Element).closest('button')) setOpen(false)
+        }}
+      >
+        <div className="reactions" role="group" aria-label="Send a reaction">
+          {REACTIONS.map((r) => (
+            <button key={r} type="button" aria-label={`Send ${FACE[r].label}`} disabled={disabled} onClick={() => onReact(r)}>
+              {FACE[r].glyph}
+            </button>
+          ))}
+        </div>
         <label className="caption-toggle" title="Play your family's words a little slower">
           <input type="checkbox" checked={slow} onChange={onSlow} />
           <span>
             <span aria-hidden="true">🐢</span> <span className="slow-words">Slower voices</span>
           </span>
         </label>
-        {onTyping && (
-          <button type="button" className="btn btn-ghost type-toggle" aria-expanded={typing} onClick={onTyping}>
-            {typing ? 'Hide typing' : 'Type instead'}
-          </button>
-        )}
-      </div>
-      <div className="reactions" role="group" aria-label="Send a reaction">
-        {REACTIONS.map((r) => (
-          <button key={r} type="button" aria-label={`Send ${FACE[r].label}`} disabled={disabled} onClick={() => onReact(r)}>
-            {FACE[r].glyph}
-          </button>
-        ))}
+        {children}
       </div>
     </div>
   )

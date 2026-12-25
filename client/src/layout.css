@@ -749,86 +749,6 @@
   .notes-screen:has(.notes-new) {
     grid-template-columns: 300px minmax(0, 1fr);
   }
-
-  /* call room in three columns: orb panel | conversation | share and captions */
-  .call {
-    grid-template-columns: minmax(320px, 360px) minmax(0, 1fr) minmax(260px, 300px);
-    grid-template-rows: auto auto minmax(0, 1fr);
-    grid-template-areas:
-      'head head head'
-      'stage video rail'
-      'stage feed rail';
-  }
-
-  .call-notes {
-    grid-area: rail;
-    align-self: start;
-    display: flex;
-    flex-direction: column;
-    gap: var(--s3);
-    padding: var(--pad);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--r);
-    box-shadow: var(--card-shadow);
-    max-height: 100%;
-    overflow-y: auto;
-  }
-
-  .call-notes .people-strip {
-    flex-wrap: wrap;
-  }
-
-  .call-notes > .notice,
-  .starters {
-    margin-bottom: 0;
-  }
-
-  /* the rail is one quiet list: icon or words on the left, the switch on the right */
-  .share-bar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    margin: 0;
-  }
-
-  .share-bar .share-btn,
-  .share-bar .caption-toggle,
-  .call-notes .starters {
-    min-height: 52px;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    color: var(--text);
-  }
-
-  .share-bar .share-btn {
-    justify-content: flex-start;
-  }
-
-  .share-bar .share-btn:disabled {
-    color: var(--text-3);
-  }
-
-  .share-bar .caption-toggle {
-    flex-direction: row-reverse;
-    justify-content: space-between;
-    border-top: 1px solid var(--line);
-  }
-
-  .call-notes .starters {
-    margin-top: calc(-1 * var(--s3));
-    border-top: 1px solid var(--line);
-  }
-
-  .call-notes .starters summary {
-    min-height: 52px;
-    color: var(--text);
-  }
 }
 
 /* =====================================================================
@@ -864,7 +784,7 @@
   }
 
   .call {
-    grid-template-columns: minmax(360px, 420px) minmax(0, 1fr) minmax(300px, 340px);
+    grid-template-columns: minmax(360px, 420px) minmax(0, 1fr);
   }
 }
 

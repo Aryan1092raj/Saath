@@ -176,7 +176,7 @@ export const FAQ: FaqSection[] = [
         id: 'photos',
         q: 'Can I share a photo during a call?',
         a: [
-          'Yes: a recipe, a letter, a notice. Tap Share photo in the call room and pick a photo or a one-page PDF. Saath reads the text in it and shows it to each person in their language, with a button to hear it.',
+          'Yes: a recipe, a letter, a notice. In the call room, tap More, then Share photo, and pick a photo or a one-page PDF. Saath reads the text in it and shows it to each person in their language, with a button to hear it.',
         ],
       },
       {

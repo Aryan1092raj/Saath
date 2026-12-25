@@ -1,0 +1,139 @@
+/* Sealed letters, typed notes and memory-book search. */
+
+.extra-chip {
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.extra-chip:hover {
+  background: var(--you-tint);
+}
+
+.extra-chip:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.extra-chip[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--you-tint);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 28%, transparent);
+}
+
+.extra-chip:disabled {
+  color: var(--text-3);
+  cursor: not-allowed;
+}
+
+/* ---- when a letter opens ---- */
+.open-on {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.open-on legend {
+  padding: 0 0 var(--s2);
+  font-weight: 600;
+}
+
+.open-on p {
+  margin: 0;
+}
+
+.open-on-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.open-on-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+}
+
+.open-on-date .input {
+  width: auto;
+  max-width: 100%;
+}
+
+/* ---- a letter waiting for its day ---- */
+.sealed-letter {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.sealed-letter svg {
+  flex: none;
+  color: var(--them-ink);
+}
+
+.sealed-wax {
+  fill: var(--primary);
+  stroke: none;
+}
+
+/* ---- typed note ---- */
+.type-note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.type-note textarea {
+  min-height: 120px;
+  padding: var(--s3) 14px;
+  color: inherit;
+  font-family: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.type-note-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.note-mode {
+  display: block;
+  min-height: 44px;
+  margin: var(--s3) auto 0;
+}
+
+/* ---- memory book search ---- */
+.book-search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  margin-bottom: var(--s4);
+}
+
+.book-found {
+  margin: 0;
+}
+
+.book-found:empty {
+  display: none;
+}
+
+html[data-easy='1'] .extra-chip {
+  min-height: 56px;
+  font-size: 1rem;
+}

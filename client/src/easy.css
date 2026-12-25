@@ -1,0 +1,874 @@
+/*
+ * Easy mode for grandparents, plus the ringing, reminder and planned-call pieces.
+ *
+ * Easy mode is `html[data-easy='1']`: bigger root text, full-contrast secondary text,
+ * no animations, no decorative layers. The call screen is restyled from here only
+ * (its markup belongs to the call screen): a huge hold button with its label in the
+ * person's language (--easy-hold, set by applyEasy), big captions, a big red End.
+ */
+
+/* ---------- easy mode: the whole app ---------- */
+
+html[data-easy='1'] {
+  font-size: 22px; /* every rem-based size grows with it; body text is 22px or more */
+  --text-2: var(--text);
+  --text-3: var(--text);
+  --tap: 64px;
+  --fs-sm: 1rem;
+  --fs-xs: 0.9rem;
+}
+
+html[data-easy='1'] *,
+html[data-easy='1'] *::before,
+html[data-easy='1'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* The bigger root text leaves no room for the tagline beside the links. */
+html[data-easy='1'] .brand small {
+  display: none;
+}
+
+/* a little shorter than the bar, so it doesn't touch the top of the screen */
+html[data-easy='1'] .topbar .icon-btn {
+  width: 52px;
+  height: 52px;
+}
+
+html[data-easy='1'] .topnav-link {
+  padding-inline: 6px;
+  font-size: 0.75rem;
+  letter-spacing: 0;
+}
+
+@media (max-width: 479px) {
+  html[data-easy='1'] .topbar-inner,
+  html[data-easy='1'] .topbar-end {
+    gap: 4px;
+  }
+
+  html[data-easy='1'] .brand .mark {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* Fewer places to get lost: App.tsx leaves only the help links in the header. */
+html[data-easy='1'] .backdrop,
+html[data-easy='1'] .fx-cursor,
+html[data-easy='1'] .shimmer::after {
+  display: none !important;
+}
+
+html[data-easy='1'] .btn {
+  min-height: var(--tap);
+  font-size: 1rem;
+  padding-inline: 22px;
+}
+
+html[data-easy='1'] :focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* ---------- easy mode: the call screen (class names from CallRoom/HoldToTalk) ---------- */
+
+html[data-easy='1'] .orb-stage > .orb,
+html[data-easy='1'] .talk .glow,
+html[data-easy='1'] .timings,
+html[data-easy='1'] .share-bar,
+html[data-easy='1'] .live-tip,
+html[data-easy='1'] .live-row,
+html[data-easy='1'] .state-chip::before {
+  display: none !important;
+}
+
+html[data-easy='1'] .talk-dock {
+  --orb: min(86vw, 28dvh);
+}
+
+html[data-easy='1'] .orb-stage {
+  width: min(86vw, 420px, 100% - 12px);
+  height: min(86vw, 28dvh, 560px);
+}
+
+html[data-easy='1'] .talk {
+  --talk: min(86vw, 28dvh, 560px);
+  width: 100%;
+  height: 100%;
+}
+
+html[data-easy='1'] .talk-btn {
+  width: 100%;
+  height: 100%;
+  border-radius: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--on-primary);
+  background: var(--primary);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 30%, transparent);
+}
+
+html[data-easy='1'] .talk-btn svg {
+  width: 64px;
+  height: 64px;
+}
+
+html[data-easy='1'] .talk-btn::after {
+  content: var(--easy-hold, 'Hold to talk');
+  font-family: var(--font-body);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+  padding-inline: 16px;
+  text-align: center;
+}
+
+html[data-easy='1'] .talk-btn[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+html[data-easy='1'] .bubble .translation,
+html[data-easy='1'] .live-caption {
+  font-size: 1.35rem;
+  line-height: 1.45;
+}
+
+html[data-easy='1'] .bubble .original,
+html[data-easy='1'] .roman {
+  font-size: 1rem;
+}
+
+html[data-easy='1'] .call-actions .btn-danger {
+  min-height: 72px;
+  min-width: 0;
+  flex: 1;
+  padding-inline: 8px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+}
+
+html[data-easy='1'][data-theme='dark'] .call-actions .btn-danger {
+  background: #c0262c; /* white text 5.9:1 */
+  border-color: #c0262c;
+}
+
+html[data-easy='1'] .call-actions .btn-danger svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* ---------- EasyHome ---------- */
+
+.easy-home {
+  max-width: 880px;
+  margin-inline: auto;
+  padding-block: var(--s5) var(--s6);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  font-size: max(1rem, 22px);
+  line-height: 1.45;
+}
+
+.easy-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+
+.easy-hello {
+  margin: 0;
+  font-size: 1.2rem;
+  color: var(--text);
+}
+
+.easy-name {
+  margin: 0;
+  font-family: var(--font-display), var(--font-body);
+  font-size: max(2.2rem, 44px);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.easy-label {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.easy-muted {
+  margin: 0;
+  color: var(--text);
+  opacity: 0.85;
+}
+
+.easy-next {
+  background: var(--them-tint);
+  border: 2px solid var(--them);
+  border-radius: 20px;
+  padding: 18px 22px;
+}
+
+.easy-next-line {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.easy-tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 640px) {
+  .easy-tiles:not([data-count='1']) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.easy-tile {
+  width: 100%;
+  min-height: 210px;
+  border: 3px solid transparent;
+  border-radius: 28px;
+  padding: 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  cursor: pointer;
+  font: inherit;
+  color: var(--on-primary);
+  background: var(--primary);
+  box-shadow: var(--card-shadow);
+  text-align: center;
+}
+
+.easy-tile:hover:not(:disabled) {
+  border-color: var(--text);
+}
+
+.easy-tile:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.easy-tile[aria-busy='true'] {
+  opacity: 1;
+  outline: 4px solid var(--text);
+}
+
+/* Four soft tones, all with dark text at 6.5:1 or better. */
+.easy-tile.tone-a {
+  background: var(--tile-a);
+  color: #140e0b;
+}
+.easy-tile.tone-b {
+  background: var(--accent);
+  color: #140e0b;
+}
+.easy-tile.tone-c {
+  background: #9fd8b0;
+  color: #140e0b;
+}
+.easy-tile.tone-d {
+  background: #f2a7a0;
+  color: #140e0b;
+}
+
+.easy-avatar {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 2.2rem;
+  font-weight: 800;
+  background: rgba(20, 14, 11, 0.85);
+  color: #fbf1e8;
+}
+
+.easy-tile-name {
+  font-size: max(2rem, 40px);
+  font-weight: 800;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.easy-tile-action {
+  display: inline-flex;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  padding: 8px 18px;
+  border-radius: 28px;
+  background: rgba(20, 14, 11, 0.12);
+}
+
+.easy-tile-action svg {
+  flex: none;
+}
+
+.easy-note-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.easy-note {
+  width: 100%;
+  min-height: 88px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 18px;
+  border-radius: 22px;
+  border: 2px solid var(--line-2);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.easy-note.unread {
+  border-color: var(--primary);
+}
+
+.easy-note[aria-pressed='true'] {
+  background: var(--you-tint);
+}
+
+.easy-note-icon {
+  flex: none;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.easy-note-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.easy-note-words {
+  font-size: 1rem;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.easy-join-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.easy-code {
+  flex: 1 1 220px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 72px;
+  font-size: 1.6rem;
+  font-family: var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding-inline: 18px;
+  border-radius: 18px;
+  border: 2px solid var(--field-line);
+  background: var(--field);
+  color: var(--text);
+}
+
+.easy-join-btn,
+.easy-small-btn {
+  min-height: 72px;
+  padding-inline: 28px;
+  border-radius: 18px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  border: 2px solid var(--text);
+  background: var(--inverse);
+  color: var(--on-inverse);
+}
+
+.easy-join-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.easy-small-btn {
+  min-height: 64px;
+  background: transparent;
+  color: var(--text);
+  justify-self: start;
+}
+
+.easy-error {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-radius: 18px;
+  background: var(--danger-tint, var(--surface));
+  border: 2px solid var(--danger);
+}
+
+.easy-error p {
+  margin: 0;
+}
+
+/* ---------- incoming call (both modes) ---------- */
+
+.incoming {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background: var(--scrim);
+  backdrop-filter: blur(10px);
+}
+
+.incoming-card {
+  width: min(100%, 520px);
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 36px 24px 28px;
+  border-radius: 32px;
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow-pop);
+  text-align: center;
+}
+
+.incoming-avatar {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  display: grid;
+  place-items: center;
+}
+
+.incoming-initials {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 48px;
+  font-weight: 800;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.incoming-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid var(--accent);
+  animation: incoming-pulse 2.2s ease-out infinite;
+}
+
+.incoming-pulse.two {
+  animation-delay: 1.1s;
+}
+
+@keyframes incoming-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .incoming-pulse {
+    animation: none;
+    opacity: 0.35;
+  }
+}
+
+.incoming-title {
+  margin: 0;
+  font-size: clamp(28px, 6vw, 40px);
+  line-height: 1.15;
+}
+
+.incoming-lang {
+  margin: 0;
+  font-size: 20px;
+  color: var(--text-2);
+}
+
+.incoming-left {
+  margin: 0;
+  min-height: 1.2em;
+  color: var(--text-3);
+}
+
+.incoming-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.incoming-btn {
+  min-height: 120px;
+  border-radius: 26px;
+  border: 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  font: inherit;
+  font-size: 24px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.incoming-btn.accept {
+  background: #187a42; /* white text 5.4:1 */
+  color: #fff;
+}
+
+.incoming-btn.decline {
+  background: #b3261e; /* white text 6.5:1 */
+  color: #fff;
+}
+
+.incoming-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.incoming-btn:focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: 4px;
+}
+
+html[data-easy='1'] .incoming-btn {
+  min-height: 160px;
+  font-size: 30px;
+}
+
+/* ---------- reminders and the outgoing ring banner ---------- */
+
+.call-alerts {
+  position: fixed;
+  z-index: 900;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: min(420px, calc(100vw - 32px));
+  display: grid;
+  gap: 12px;
+}
+
+.reminder-card {
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 2px solid var(--them);
+  box-shadow: var(--shadow-pop);
+  display: grid;
+  gap: 10px;
+}
+
+.reminder-card p {
+  margin: 0;
+}
+
+.reminder-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.reminder-starters {
+  margin: 0;
+  padding-inline-start: 1.2em;
+  color: var(--text-2);
+}
+
+.outgoing-ring {
+  position: fixed;
+  z-index: 950;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 18px;
+  border-radius: 999px;
+  background: var(--inverse);
+  color: var(--on-inverse);
+  box-shadow: var(--shadow-pop);
+  font-weight: 600;
+}
+
+.outgoing-ring > span:not(.outgoing-dot) {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.outgoing-dot {
+  flex: none;
+}
+
+.outgoing-ring .btn {
+  flex: none;
+  height: auto;
+  max-width: 50%;
+  white-space: normal;
+  color: inherit;
+  background: transparent;
+  border-color: currentColor;
+}
+
+.outgoing-ring.declined,
+.outgoing-ring.missed {
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--danger);
+}
+
+.outgoing-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--success);
+  animation: incoming-pulse 1.6s ease-out infinite;
+}
+
+html[data-easy='1'] .outgoing-ring {
+  font-size: 1rem;
+  padding: 12px 12px 12px 20px;
+  border-radius: 24px;
+}
+
+/* Long words in Tamil or Malayalam need the full width, so the button goes below. */
+@media (max-width: 479px) {
+  html[data-easy='1'] .outgoing-ring {
+    flex-wrap: wrap;
+    width: calc(100vw - 24px);
+  }
+
+  html[data-easy='1'] .outgoing-ring .btn {
+    flex: 1 0 100%;
+    max-width: none;
+  }
+}
+
+/* Short phones: the message list gives way first, so End call stays on screen. */
+@media (max-height: 780px) {
+  html[data-easy='1'] .talk-dock {
+    --orb: min(86vw, 22dvh);
+  }
+
+  html[data-easy='1'] .orb-stage {
+    height: 22dvh;
+  }
+
+  html[data-easy='1'] .talk-btn svg {
+    width: 40px;
+    height: 40px;
+  }
+
+  html[data-easy='1'] .feed {
+    min-height: 60px;
+  }
+}
+
+/* ---------- Home: next planned call ---------- */
+
+/* one row: the plan, then its button; missed calls and errors take a row each */
+.next-call {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.next-call > * {
+  flex: 1 0 100%;
+}
+
+.next-call > .next-call-line {
+  flex: 1 1 240px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.next-call-missed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--you-tint);
+}
+
+.next-call > .next-call-plan {
+  flex: 0 1 auto;
+}
+
+.next-call-line svg {
+  flex: none;
+}
+
+/* ---------- planned calls screen ---------- */
+
+.plans-screen {
+  max-width: 760px;
+  margin-inline: auto;
+  display: grid;
+  gap: var(--s5);
+}
+
+.plan-days {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.plan-days legend {
+  padding: 0;
+  margin-bottom: var(--s2);
+}
+
+.plan-day-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.plan-day {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding-inline: 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--field-line);
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.plan-day.on {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+  font-weight: 700;
+}
+
+.plan-time {
+  max-width: 180px;
+}
+
+.plan-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s3);
+}
+
+.plan-row {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.plan-row:last-child {
+  border-bottom: 0;
+}
+
+.plan-main {
+  display: grid;
+  gap: 2px;
+}
+
+.plan-missed {
+  color: var(--danger);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.plan-shared-title {
+  margin: var(--s4) 0 var(--s2);
+}
+
+/* ---------- onboarding offer and settings ---------- */
+
+.easy-offer {
+  max-width: 760px;
+  margin: 0 auto var(--s4);
+  padding: var(--s4);
+  border-radius: var(--r);
+  border: 1.5px solid var(--them);
+  background: var(--them-tint);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.easy-offer p {
+  margin: 0;
+  flex: 1 1 280px;
+}
+
+.settings-error {
+  margin: 0;
+  color: var(--danger);
+}

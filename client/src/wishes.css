@@ -1,0 +1,801 @@
+/* Voice wishes and the family memory book, in the Ember theme. */
+
+.wishes-screen,
+.book-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* ---------- shared bits ---------- */
+
+.chip-btn.active,
+.letter-to-chip.active {
+  border-color: var(--primary);
+  background: var(--you-tint);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 28%, transparent);
+}
+
+.upcoming-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.upcoming-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s2) 0;
+  min-height: var(--tap);
+}
+
+.upcoming-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.upcoming-list li > span:first-of-type {
+  flex: 1;
+  min-width: 0;
+}
+
+.upcoming-list svg {
+  color: var(--them-ink);
+  flex: none;
+}
+
+.wished {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--success);
+  font-size: var(--fs-sm);
+}
+
+/* ---------- Home card ---------- */
+
+.wishes-entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%),
+    var(--surface);
+}
+
+.wishes-entry-book {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: auto;
+}
+
+/* ---------- composing ---------- */
+
+.wish-compose,
+.wish-dates > .card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.wish-form,
+.wish-what,
+.wish-how {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+  min-width: 0;
+}
+
+.wish-dates {
+  display: grid;
+  gap: var(--s4);
+}
+
+/* laptops: who and what on the left, how it should sound on the right */
+@media (min-width: 1000px) {
+  .wish-form {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: stretch;
+  }
+
+  .wish-how {
+    padding: var(--s4);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--surface-2);
+  }
+
+  .wish-how .tone-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wish-how > .btn-block {
+    margin-top: auto;
+  }
+
+  .wish-dates {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.wish-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.wish-step legend,
+.wish-step > label.h2 {
+  margin-bottom: var(--s3);
+  padding: 0;
+}
+
+.wish-soon,
+.wish-drafts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s3);
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+}
+
+.wish-soon-chip {
+  padding: 6px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--surface);
+  min-height: 40px;
+}
+
+.wish-soon-chip svg {
+  color: var(--them-ink);
+}
+
+.wish-drafts ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.wish-drafts li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+
+.occasion-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* 12 occasions: 2, 3, 4 or 6 across leaves no gap */
+  gap: var(--s2);
+}
+
+@media (min-width: 400px) {
+  .occasion-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 600px) {
+  .occasion-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.occasion-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s2);
+  min-height: 88px;
+  padding: var(--s3);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--dur-2) var(--ease),
+    border-color var(--dur-2),
+    background var(--dur-2);
+}
+
+.occasion-card svg {
+  color: var(--them-ink);
+  transition: transform var(--dur-3) var(--ease-spring);
+}
+
+.occasion-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-2);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
+}
+
+.occasion-card:hover svg {
+  transform: scale(1.12) rotate(-4deg);
+}
+
+.occasion-card.active {
+  border-color: var(--primary);
+  background: var(--you-tint);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 30%, transparent);
+}
+
+.occasion-card.active svg {
+  color: var(--you-ink);
+}
+
+.occasion-card:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.occasion-name {
+  font-weight: 600;
+  font-size: var(--fs-sm);
+}
+
+.occasion-soon {
+  position: absolute;
+  top: var(--s2);
+  right: var(--s2);
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: var(--fs-xs);
+}
+
+.tone-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s2);
+}
+
+.tone-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: var(--tap);
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tone-btn .faint {
+  font-size: var(--fs-xs);
+}
+
+.tone-btn.active {
+  border-color: var(--primary);
+  background: var(--you-tint);
+}
+
+.tone-row.compact .tone-btn {
+  align-items: center;
+  text-align: center;
+  font-size: var(--fs-sm);
+}
+
+.wish-preview,
+.wish-edit,
+.wish-sent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.wish-preview-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.wish-preview-head .h2 {
+  margin: 0;
+  flex: 1;
+}
+
+.wish-textarea {
+  min-height: 110px;
+  padding: var(--s3) 14px;
+  line-height: 1.5;
+  resize: vertical;
+  font: inherit;
+}
+
+.wish-edit-theirs summary {
+  cursor: pointer;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  margin-bottom: var(--s2);
+}
+
+.wish-sent {
+  align-items: center;
+  text-align: center;
+}
+
+.wish-sent .wish-card {
+  width: 100%;
+  text-align: left;
+}
+
+.wish-sent-mark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--success-tint);
+  color: var(--success);
+  animation: wish-pop var(--dur-4) var(--ease-spring) both;
+}
+
+/* ---------- the festive card ---------- */
+
+.wish-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.wish-card {
+  --glow: var(--accent);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s5) var(--s4) var(--s4);
+  border: 1px solid color-mix(in srgb, var(--glow) 38%, var(--line));
+  border-radius: calc(var(--r) + 4px);
+  background:
+    radial-gradient(90% 70% at 85% -10%, color-mix(in srgb, var(--glow) 20%, transparent), transparent 65%),
+    radial-gradient(60% 50% at 0% 110%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 70%),
+    var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+/* A row of halftone dots along the top edge, like the rest of Ember. */
+.wish-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 10px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--glow) 55%, transparent) 1.2px, transparent 1.6px) 0 0 / 10px 10px;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.wish-card-glow {
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--glow) 35%, transparent), transparent 70%);
+  filter: blur(6px);
+  pointer-events: none;
+  animation: wish-breathe 5s var(--ease-in-out) infinite alternate;
+}
+
+.wish-card.occasion-diwali,
+.wish-card.occasion-lohri,
+.wish-card.occasion-durga_puja {
+  --glow: var(--primary);
+}
+
+.wish-card.occasion-eid,
+.wish-card.occasion-christmas {
+  --glow: var(--success);
+}
+
+.wish-card.unread {
+  border-color: var(--primary);
+}
+
+.wish-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.wish-card-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--glow) 16%, var(--surface-2));
+  color: var(--glow);
+}
+
+.wish-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.wish-card-line {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.wish-card-text {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.wish-card-other summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+
+.wish-card-other p {
+  margin: var(--s2) 0 0;
+  color: var(--text-2);
+  line-height: 1.55;
+}
+
+.wish-voice {
+  align-self: center;
+  font-size: var(--fs-xs);
+}
+
+/* ---------- dates ---------- */
+
+.dates-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.dates-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: var(--s3);
+  padding: var(--s3) 0;
+}
+
+.dates-row + .dates-row {
+  border-top: 1px solid var(--line);
+}
+
+.dates-who {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  grid-column: 1 / -1;
+  min-height: var(--tap);
+}
+
+.dates-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--fs-sm);
+}
+
+.dates-field .input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.dates-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--fs-sm);
+}
+
+@media (max-width: 620px) {
+  .dates-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tone-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- memory book ---------- */
+
+.book-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.book-filter .chip-btn {
+  padding: 4px 12px 4px 4px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--surface);
+  min-height: 40px;
+}
+
+.book-filter .chip-btn:first-child {
+  padding-left: 12px;
+}
+
+.book-filter .avatar {
+  width: 30px;
+  height: 30px;
+  font-size: var(--fs-xs);
+}
+
+.book-month {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.book-month-head {
+  position: sticky;
+  /* under the top bar, which grows by the notch on phones */
+  top: calc(var(--bar) + env(safe-area-inset-top) + 4px);
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s3);
+  padding: var(--s2) 0;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.book-month-head .h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+}
+
+.book-recap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s4);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+  border-radius: var(--r);
+  background:
+    radial-gradient(80% 90% at 0% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
+    var(--surface);
+}
+
+.book-recap.empty {
+  padding: 0;
+  border: 0;
+  background: none;
+  align-items: flex-start;
+}
+
+/* The month name makes this label long; on a small phone in easy mode it needs two lines. */
+.book-recap .btn {
+  max-width: 100%;
+  white-space: normal;
+}
+
+.book-recap p {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.book-recap .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.book-timeline {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 var(--s5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+/* The thread that ties the month together. */
+.book-timeline::before {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(var(--primary), var(--accent) 60%, transparent);
+  opacity: 0.55;
+}
+
+.book-timeline > li {
+  position: relative;
+}
+
+.book-timeline > li::before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--s5) + 4px);
+  top: 18px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: var(--bg);
+}
+
+.book-item {
+  display: flex;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: linear-gradient(var(--card-hi), var(--card-hi)), var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+.book-item-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--them-tint);
+  color: var(--them-ink);
+}
+
+.book-item.kind-call .book-item-icon,
+.book-item.kind-letter .book-item-icon {
+  background: var(--you-tint);
+  color: var(--you-ink);
+}
+
+.book-item.kind-care .book-item-icon {
+  background: var(--success-tint);
+  color: var(--success);
+}
+
+.book-item-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s2);
+  min-width: 0;
+  flex: 1;
+}
+
+.book-item-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2);
+  width: 100%;
+}
+
+.book-item-title {
+  margin: 0;
+  font-size: var(--fs-h2);
+  font-weight: 600;
+}
+
+.book-item-text {
+  margin: 0;
+  color: var(--text-2);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.book-item-text.care {
+  color: var(--text);
+}
+
+.book-card-line {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  color: var(--them-ink);
+}
+
+.book-follow {
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+.book-thumb {
+  display: block;
+  width: 120px;
+  height: 90px;
+  border-radius: var(--r-sm);
+  object-fit: cover;
+  border: 1px solid var(--line);
+}
+
+.book-thumb.placeholder {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--accent) 30%, transparent) 1px, transparent 1.5px) 0 0 / 8px 8px,
+    var(--surface-2);
+  color: var(--them-ink);
+}
+
+/* ---------- motion ---------- */
+
+@keyframes wish-pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes wish-breathe {
+  from {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wish-card-glow,
+  .wish-sent-mark {
+    animation: none;
+  }
+  .occasion-card,
+  .occasion-card svg {
+    transition: none;
+  }
+  .occasion-card:hover,
+  .occasion-card:hover svg {
+    transform: none;
+  }
+}

@@ -1,0 +1,436 @@
+/* Care notes (Sarvam Prism) and voice letters (Sarvam Dictate). Ember variables from styles.css. */
+
+/* ---- care notes ---- */
+.care-card .h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.care-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.care-note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s3);
+  border: 1px solid color-mix(in srgb, var(--them) 45%, transparent);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  transition: opacity var(--dur-2, 0.2s) var(--ease), transform var(--dur-2, 0.2s) var(--ease);
+}
+
+.care-note.kind-low_mood { border-color: color-mix(in srgb, var(--you) 45%, transparent); }
+.care-note.kind-follow_up { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.care-note.kind-safety { border-color: color-mix(in srgb, var(--danger) 45%, transparent); background: var(--danger-tint); }
+
+.care-note.done {
+  opacity: 0.6;
+}
+
+.care-note.done strong {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.care-note-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+}
+
+.care-kind {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: none;
+  font-size: 1rem;
+}
+
+.care-note-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.35;
+}
+
+.care-label {
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-3);
+}
+
+.care-prob {
+  flex: none;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+}
+
+.care-meter {
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.care-meter i {
+  display: block;
+  height: 100%;
+  width: calc(var(--p, 0) * 100%);
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--you), var(--them));
+  transform-origin: left;
+  animation: care-fill 0.9s var(--ease) both;
+}
+
+@keyframes care-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.care-quote {
+  margin: 0;
+  padding: var(--s2) var(--s3);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  font-style: italic;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.care-suggestion {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.care-note .btn {
+  align-self: flex-start;
+}
+
+.care-pending {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.care-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--line-2);
+  border-top-color: var(--primary);
+  animation: care-spin 0.9s linear infinite;
+}
+
+@keyframes care-spin {
+  to { transform: rotate(360deg); }
+}
+
+.care-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--fs-sm);
+}
+
+.care-failed {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.care-screen,
+.letters-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  width: 100%;
+  margin: 0 auto;
+}
+
+.care-count {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.care-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.care-group-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.care-group-head .h2 {
+  margin: 0;
+}
+
+/* ---- summary links ---- */
+.summary-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+/* A long name wraps inside the button. */
+.summary-more .btn {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* ---- letters ---- */
+.letter-list {
+  list-style: none;
+  margin: 0;
+  padding: var(--s2) var(--s3);
+}
+
+.letter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s3) 0;
+}
+
+.letter + .letter {
+  border-top: 1px solid var(--line);
+}
+
+.letter-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.letter-head:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: var(--r-sm);
+}
+
+.letter-who {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.letter.unread .letter-preview {
+  font-weight: 600;
+}
+
+.letter-preview {
+  margin: 0;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.letter-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  animation: letter-open 0.35s var(--ease) both;
+}
+
+@keyframes letter-open {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* A sheet of writing paper: faint ruled lines and a warm margin. */
+.letter-paper {
+  position: relative;
+  padding: var(--s4) var(--s4) var(--s4) calc(var(--s4) + 14px);
+  border-radius: var(--r-sm);
+  background:
+    linear-gradient(90deg, transparent calc(var(--s4) + 4px), color-mix(in srgb, var(--them) 35%, transparent) calc(var(--s4) + 4px), transparent calc(var(--s4) + 6px)),
+    repeating-linear-gradient(transparent 0 1.7rem, var(--line) 1.7rem calc(1.7rem + 1px)),
+    var(--surface-2);
+  box-shadow: none;
+  font-size: 1.0625rem;
+  line-height: 1.7rem;
+  overflow-wrap: anywhere;
+}
+
+.letter-paper p {
+  margin: 0 0 1.7rem;
+}
+
+.letter-paper p:last-child {
+  margin-bottom: 0;
+}
+
+.letter-original summary {
+  cursor: pointer;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.letter-original div {
+  margin-top: var(--s2);
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.letter-original p {
+  margin: 0 0 var(--s2);
+}
+
+.letter-note {
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+.letter-write {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.letter-write .h2 {
+  margin: 0;
+}
+
+.letter-to {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.letter-to-chip {
+  padding: 6px 14px 6px 6px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--surface-2);
+  min-height: 44px;
+}
+
+.letter-write-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+
+.letter-write-head p {
+  margin: 0;
+}
+
+.letter-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s3) 0;
+  text-align: center;
+}
+
+.letter-ring {
+  position: relative;
+  width: 168px;
+  height: 168px;
+  display: grid;
+  place-items: center;
+}
+
+.letter-ring svg.ring {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.letter-rec {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: var(--primary);
+  color: var(--on-primary);
+  cursor: pointer;
+  box-shadow: 0 0 0 calc(var(--level, 0) * 18px) color-mix(in srgb, var(--primary) 25%, transparent), var(--shadow-pop);
+  transition: box-shadow 0.12s linear, transform 0.2s var(--ease);
+}
+
+.letter-rec svg {
+  width: 36px;
+  height: 36px;
+}
+
+.letter-rec:hover {
+  transform: scale(1.03);
+}
+
+.letter-rec:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.letter-rec.on {
+  background: var(--danger);
+}
+
+.letter-clock {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.letter-review,
+.letter-sent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.letter-review p {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .care-meter i,
+  .letter-body,
+  .care-spinner {
+    animation: none;
+  }
+  .letter-rec {
+    transition: none;
+  }
+}
+
+/* ---- top bar: the Letters and Care links share the bar with Guide and FAQ ---- */

@@ -58,7 +58,7 @@ export function useVideo(socket: RefObject<RoomSocket | null>, others: User[], o
     setStarting(true)
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { max: 24 } },
+        video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 720 }, frameRate: { max: 24 } },
       })
       await ready.current
       if (!open.current) {

@@ -172,7 +172,10 @@ class Database:
 
             init_family_groups(c)
             init_family_times(c)
-            from .companion import init_schema as init_companions  # Meera (AI)
+            from .family_chat import init_schema as init_family_chat  # family links and chats
+
+            init_family_chat(c)
+            from .companion import init_schema as init_companions  # Nila (AI)
 
             init_companions(c)
 

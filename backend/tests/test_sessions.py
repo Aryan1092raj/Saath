@@ -49,7 +49,9 @@ def world(client, app):
     assert client.post("/api/family-times", headers=client.headers_for(asha["id"]), json=poll_for(ravi)).json()["id"] == 1
     assert client.post("/api/family-groups", headers=client.headers_for(asha["id"]),
                        json={"name": "G", "member_ids": [ravi["id"]]}).json()["id"] == 1
-    return {"asha": asha, "ravi": ravi, "zed": zed, "code": code, "turn": turn, "share": share, "note": note,
+    chat = client.post("/api/chats", headers=client.headers_for(asha["id"]),
+                       json={"name": "Home", "member_ids": [ravi["id"]]}).json()["id"]
+    return {"chat": chat, "asha": asha, "ravi": ravi, "zed": zed, "code": code, "turn": turn, "share": share, "note": note,
             "letter_id": letter_id, "wish_id": wish_id, "care_id": care_id}
 
 
@@ -151,6 +153,15 @@ def private_routes(w: dict) -> list[tuple[str, str, dict]]:
         ("POST", "/api/family-groups", {"json": {"name": "G", "member_ids": [w["ravi"]["id"]]}}),
         ("PUT", "/api/family-groups/1", {"json": {"name": "G", "member_ids": [w["ravi"]["id"]]}}),
         ("DELETE", "/api/family-groups/1", {}),
+        ("GET", "/api/family-invite", {}),
+        ("GET", "/api/family-invite/nocode", {}),
+        ("POST", "/api/family-invite/nocode", {}),
+        ("GET", "/api/chats", {}),
+        ("POST", "/api/chats", {"json": {"name": "G", "member_ids": [w["ravi"]["id"]]}}),
+        ("GET", f"/api/chats/{w['chat']}", {}),
+        ("POST", f"/api/chats/{w['chat']}/members", {"json": {"member_ids": [w["ravi"]["id"]]}}),
+        ("POST", f"/api/chats/{w['chat']}/messages", {"json": {"text": "hi", "client_key": "key-12345"}}),
+        ("POST", f"/api/chats/{w['chat']}/leave", {}),
         ("GET", "/api/family-times", {}),
         ("POST", "/api/family-times", {"json": poll_for(w["ravi"])}),
         ("GET", "/api/family-times/1", {}),
@@ -215,7 +226,8 @@ def test_cross_user_access_is_refused(client, world):
     for method, path, kw in private_routes(world):
         if path.startswith("/api/auth/"):
             continue  # these act on Zed's own session
-        if (method, path) in (("GET", "/api/family-times"), ("GET", "/api/family-groups")):
+        if (method, path) in (("GET", "/api/family-times"), ("GET", "/api/family-groups"),
+                              ("GET", "/api/family-invite"), ("GET", "/api/chats")):
             continue  # Zed's own lists; their own test files check they leave out other people's
         if path in ("/api/ice-servers", "/api/assistant", "/api/voice-check"):
             continue  # these name no one else's things; test_assistant.py covers whose family is used

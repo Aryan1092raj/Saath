@@ -201,6 +201,13 @@ def build_export(db: Database, user_id: int) -> dict:
                  "tz_offset": r["tz_offset"], "note": r["note"]}
                 for r in _rows(c, "SELECT * FROM call_schedules WHERE owner_id = ?", (user_id,))
             ],
+            "family_links": [name(r["other_id"]) for r in _rows(
+                c, "SELECT other_id FROM family_links WHERE user_id = ? ORDER BY other_id", (user_id,))],
+            "chat_messages": [
+                {"chat": r["name"], "text": r["text"], "at": r["created_at"]}
+                for r in _rows(c, "SELECT m.*, c.name FROM chat_messages m JOIN chats c ON c.id = m.chat_id "
+                                  "WHERE m.sender_id = ? ORDER BY m.id", (user_id,))
+            ],
             "family_groups": [
                 {"name": g["name"], "people": [name(u) for u in g["member_ids"]]} for g in groups_of(c, user_id)
             ],
@@ -251,7 +258,7 @@ def _files_to_remove(c, audio_dir: Path, user_id: int) -> list[Path]:
     for r in _rows(c, "SELECT audio_path FROM turn_renditions WHERE turn_id IN "
                       "(SELECT id FROM turns WHERE speaker_id = ?)", (user_id,)):
         add(audio_dir, r["audio_path"])
-    for code in solo_rooms(c, user_id):  # Meera's replies to this person
+    for code in solo_rooms(c, user_id):  # Nila's replies to this person
         for r in _rows(c, "SELECT audio_path FROM turns WHERE room_code = ? UNION SELECT audio_path FROM turn_renditions "
                           "WHERE turn_id IN (SELECT id FROM turns WHERE room_code = ?)", (code, code)):
             add(audio_dir, r["audio_path"])
@@ -308,8 +315,11 @@ def delete_account_rows(db: Database, audio_dir: Path, user_id: int) -> dict:
         from ..family_times import delete_user_rows as delete_family_times
 
         counts["family_groups"] = delete_family_groups(c, user_id)
+        from ..family_chat import delete_user_rows as delete_chats  # family links and chats
+
+        counts["chat_messages"] = delete_chats(c, user_id)
         counts["family_times"] = delete_family_times(c, user_id)
-        # Nobody else was in a call with Meera (AI), so there is no one to keep its words for.
+        # Nobody else was in a call with Nila (AI), so there is no one to keep its words for.
         for code in solo_rooms(c, user_id):
             run("companion_calls", "UPDATE rooms SET status = 'ended', ended_at = COALESCE(ended_at, ?) WHERE code = ?",
                 (now(), code))

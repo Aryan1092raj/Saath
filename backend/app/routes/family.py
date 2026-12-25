@@ -74,7 +74,7 @@ def _user_or_404(db: Database, user_id: int) -> dict:
 
 
 def build_family(db: Database, store: FamilyStore, user_id: int, tz: int) -> list[dict]:
-    """Everyone this user has shared a room with, most recent call first."""
+    """Everyone this user has shared a room with, most recent call first, then those only linked."""
     today = local_date(utc_now(), tz)
     nicknames = store.nicknames(user_id)
     unread = store.unread_counts(user_id)
@@ -106,6 +106,23 @@ def build_family(db: Database, store: FamilyStore, user_id: int, tz: int) -> lis
         if not entry["starters"] and row["fallback"] is False and row["follow_ups"]:
             entry["starters"] = list(row["follow_ups"])
             entry["last_summary"] = row["summary"]
+    linked = [i for i in store.linked(user_id) if i not in people]
+    users = store.users_by_id(linked)
+    for other_id in linked:
+        other = users.get(other_id)
+        if other:
+            people[other_id] = {
+                "user": user_out(other),
+                "nickname": nicknames.get(other_id),
+                "display_name": nicknames.get(other_id) or other["name"],
+                "last_call_at": None,
+                "days_since_last_call": None,
+                "call_count": 0,
+                "last_room_code": None,
+                "last_summary": None,
+                "starters": [],
+                "unread_notes": unread.get(other_id, 0),
+            }
     return list(people.values())
 
 
@@ -124,7 +141,7 @@ def set_nickname(user_id: int, other_id: int, body: NicknameIn, db: Database = D
     other = _user_or_404(db, other_id)
     store = FamilyStore(db)
     if other_id == user_id or not store.is_family(user_id, other_id):
-        raise ApiError(403, "not_family", "You can only name people you have called")
+        raise ApiError(403, "not_family", "You can only name people in your family list")
     store.set_nickname(user_id, other_id, body.nickname, now())
     return {
         "user": user_out(other),

@@ -84,13 +84,20 @@ class FamilyStore:
                 out.append(d)
             return out
 
+    def linked(self, user_id: int) -> list[int]:
+        """People connected by a family link, newest first."""
+        with self.db.tx() as c:
+            return [int(r["other_id"]) for r in c.execute(
+                "SELECT other_id FROM family_links WHERE user_id = ? ORDER BY created_at DESC, other_id", (user_id,))]
+
     def is_family(self, user_id: int, other_id: int) -> bool:
         with self.db.tx() as c:
             row = c.execute(
                 "SELECT 1 FROM room_people a JOIN room_people b ON b.room_code = a.room_code "
                 "WHERE a.user_id = ? AND b.user_id = ? AND a.user_id != b.user_id "
-                "AND b.user_id NOT IN (SELECT user_id FROM companions) LIMIT 1",
-                (user_id, other_id),
+                "AND b.user_id NOT IN (SELECT user_id FROM companions) "
+                "UNION ALL SELECT 1 FROM family_links WHERE user_id = ? AND other_id = ? LIMIT 1",
+                (user_id, other_id, user_id, other_id),
             ).fetchone()
             return row is not None
 

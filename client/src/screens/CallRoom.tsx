@@ -17,7 +17,7 @@ import {
 } from '../lib/api'
 import { TONES, listNames, mergeOrder, toneFor, type Tone } from '../lib/group'
 import { ParticipantStrip } from '../components/ParticipantStrip'
-import { htmlLang, nativeName } from '../lib/languages'
+import { LANGUAGES, htmlLang, isLangCode, nativeName, type LangCode } from '../lib/languages'
 import { useVideo } from '../hooks/useVideo'
 import { VideoStage } from '../components/VideoStage'
 import { RoomSocket, roomSocketUrl, type RoomEvent, type SocketStatus } from '../lib/ws'
@@ -175,6 +175,10 @@ export function CallRoom({
   const [seated, setSeated] = useState<Record<string, boolean>>({})
   const [maxMembers, setMaxMembers] = useState(2)
   const [seatsLeft, setSeatsLeft] = useState(0)
+  const [isHost, setIsHost] = useState(false)
+  // Meera (AI) speaks another language than yours, so the call shows the translation.
+  const [meeraLanguage, setMeeraLanguage] = useState<LangCode>(user.language === 'ta-IN' ? 'hi-IN' : 'ta-IN')
+  const [callingMeera, setCallingMeera] = useState(false)
   const [inviteOpen, setInviteOpen] = useState(false)
   const [translatingId, setTranslatingId] = useState<Id | null>(null)
   const [unsent, setUnsent] = useState<UnsentRecording | null>(null)
@@ -260,7 +264,8 @@ export function CallRoom({
     })
     setMaxMembers(room.maxMembers)
     setSeatsLeft(room.seatsLeft)
-  }, [])
+    setIsHost(room.members.some((m) => m.role === 'host' && same(m.user.id, user.id)))
+  }, [user.id])
   const applyRoom = useCallback(
     (raw: unknown) => {
       if (raw && typeof raw === 'object') applyGroup(normaliseGroup(raw, code))
@@ -864,6 +869,18 @@ export function CallRoom({
     } else void copyLink()
   }
 
+  const talkToMeera = async () => {
+    setCallingMeera(true)
+    setError(null)
+    try {
+      applyGroup(await groupApi.inviteCompanion(code, meeraLanguage))
+    } catch (e) {
+      setError(describeError(e))
+    } finally {
+      setCallingMeera(false)
+    }
+  }
+
   // One level source for the orb: your mic while you hold (or in live mode), otherwise whatever is playing.
   const getLevel = useCallback(() => {
     if (recordingRef.current) return micLevel.current
@@ -1209,6 +1226,30 @@ export function CallRoom({
                     <CopyIcon /> {copied ? 'Copied' : 'Copy link'}
                   </button>
                 </div>
+                {isHost && (
+                  <div className="meera">
+                    <p className="muted">No one free right now?</p>
+                    <div className="meera-row">
+                      <select
+                        className="input settings-select"
+                        aria-label="Meera speaks"
+                        value={meeraLanguage}
+                        disabled={callingMeera}
+                        onChange={(e) => isLangCode(e.target.value) && setMeeraLanguage(e.target.value)}
+                      >
+                        {LANGUAGES.filter((l) => l.code !== user.language).map((l) => (
+                          <option key={l.code} value={l.code} lang={htmlLang(l.code)}>
+                            {l.native === l.english ? l.english : `${l.native} · ${l.english}`}
+                          </option>
+                        ))}
+                      </select>
+                      <button className="btn btn-ghost" onClick={() => void talkToMeera()} disabled={callingMeera}>
+                        {callingMeera ? 'Calling Meera…' : 'Talk to Meera, our AI'}
+                      </button>
+                    </div>
+                    <p className="faint">Meera is an AI. She is not a doctor or counsellor.</p>
+                  </div>
+                )}
               </>
             )}
           </div>

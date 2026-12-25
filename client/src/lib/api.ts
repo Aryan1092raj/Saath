@@ -401,6 +401,10 @@ export const groupApi = {
   join: async (code: string, userId: Id) =>
     normaliseGroup(await request<unknown>(`/rooms/${encodeURIComponent(code)}/join`, json({ user_id: userId })), code),
 
+  /** Alone in your own call: bring in Meera (AI), who speaks `language`. */
+  inviteCompanion: async (code: string, language: LangCode) =>
+    normaliseGroup(await request<unknown>(`/rooms/${encodeURIComponent(code)}/companion`, json({ language })), code),
+
   /** Give up your seat; the call goes on for the others. */
   leave: (code: string, userId: Id) =>
     request<{ left: boolean }>(`/rooms/${encodeURIComponent(code)}/leave`, json({ user_id: userId })),

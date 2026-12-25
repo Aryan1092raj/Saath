@@ -105,7 +105,8 @@ export function Privacy({ onClose, onOpenTerms }: { onClose: () => void; onOpenT
             <strong>Sarvam AI</strong> (a company based in India) receives, through the Saath server: each recording you
             send in a call, note or letter, to turn it into text; that text, to translate it; the words to speak, to
             make audio; your voice sample, once; a call’s words when it ends, to write the call memory and care notes;
-            photos you share, to read them; and what you ask for in a wish. Sarvam handles this under its own terms and
+            photos you share, to read them; what you ask for in a wish; and, in a call with Meera (our AI), the last few
+            messages, to write her answer and check whether you may be in danger. Sarvam handles this under its own terms and
             privacy policy. Your browser never talks to Sarvam directly.
           </li>
           <li>
@@ -183,7 +184,8 @@ export function Privacy({ onClose, onOpenTerms }: { onClose: () => void; onOpenT
             consent and cloned voice (Saath asks Sarvam to delete it too), the notes, letters, wishes and photos you sent
             with their audio, your recaps, the nicknames and dates you saved, care notes about you, the audio of what you
             said in calls, and every sign-in. Calls you shared stay in the other person’s history as text, with your
-            name shown as “Deleted user”, so their history still makes sense.
+            name shown as “Deleted user”, so their history still makes sense. The words of calls you had only with Meera
+            (our AI) are erased.
           </li>
           <li>
             <strong>Sign out</strong> one device or every device, in Settings. “Start over” on Home only signs this

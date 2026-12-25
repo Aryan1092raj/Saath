@@ -47,6 +47,14 @@ export const FAQ: FaqSection[] = [
         ],
       },
       {
+        id: 'alone',
+        q: 'Can I try Saath alone?',
+        a: [
+          'Yes. Start a call and tap Talk to Meera, our AI. Pick the language she speaks, then talk in yours: she listens and answers, translated both ways like any call.',
+          'Meera is an AI, not a person, a doctor or a counsellor. She stops after about 30 replies. In an emergency in India, call 112.',
+        ],
+      },
+      {
         id: 'how-many',
         q: 'Can more than two people join a call?',
         a: ['Yes, up to eight. Send everyone the same code or link. Each person hears the others in their own language.'],

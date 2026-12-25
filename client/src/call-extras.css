@@ -131,6 +131,29 @@ html:not([data-easy='1']) .extras-more .caption-toggle {
   margin-top: var(--s3);
 }
 
+/* Alone and nobody to ring: Meera (AI), below the invite. */
+.meera {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+
+.meera-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s2);
+  width: 100%;
+  max-width: 460px;
+}
+
+.meera-row > * {
+  flex: 1 1 200px;
+}
+
 /* Phones: Type, the orb and More in one row, and the panel opens above them. */
 @media (max-width: 767px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
   html:not([data-easy='1']) .talk-row {

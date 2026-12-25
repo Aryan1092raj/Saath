@@ -48,10 +48,14 @@ The code that calls Sarvam is in [`backend/app/sarvam/`](backend/app/sarvam/). A
 | Sarvam 105B | Writes call summaries, questions, wishes and monthly recaps. Also runs Ask Saath |
 | Transliteration | Writes captions in Roman script |
 | Document AI (Sarvam Vision) | Reads a shared photo or a one-page PDF |
-| Sarvam Prism | Gives the probability for each care note |
+| Sarvam Prism | Gives the probability for each care note, and does the safety checks for Meera |
 | Sarvam Dictate | Changes a spoken letter to clean text |
 
 ## Test the live app
+
+**If you are alone:** open the live app, enter a name and select **Start a call**. Then select **Talk to Meera, our AI**. Speak in your language. Meera answers in a different language, and you get the translation.
+
+**With two devices:**
 
 You need two devices, or two browser windows with separate profiles. Use headphones if both are in one room.
 
@@ -65,19 +69,35 @@ You need two devices, or two browser windows with separate profiles. Use headpho
 
 ## Cost
 
-These are estimates, not measured bills. One minute of speech costs ₹0.49 for speech to text. About 600 characters of translated speech cost ₹1.20 for the voice. The translation tokens cost much less. The prices are in [`scripts/live_check.py`](scripts/live_check.py).
+We translated the same 24 turns with eight settings. A model that is not in the test (GPT-OSS 120B) gave each translation a score from 1 to 5. The cost comes from the tokens that Sarvam reported and the list prices.
 
-| Use | Estimated cost |
-|---|---|
-| One minute of speech for one listener | ₹1.70 |
-| Ten minutes of speech for one listener | ₹17 |
+| Setting | Cost for 1,000 turns | Median time | Score |
+|---|---|---|---|
+| Sarvam 105B, last 3 turns, no reasoning | ₹1.95 | 0.26 s | 3.75 |
+| DeepSeek V4.1 Flash, no context | ₹3.47 | 1.29 s | 4.00 |
+| **DeepSeek V4.1 Flash, last 3 turns, no reasoning (in use)** | **₹3.82** | **0.63 s** | **4.21** |
+| DeepSeek V4.1 Flash, full call as context | ₹4.65 | 1.64 s | 4.00 |
+| GLM 5.3 Flash, last 3 turns, low reasoning | ₹8.31 | 1.07 s | 3.92 |
+| Gemma 4, last 3 turns, no reasoning | ₹9.97 | 0.36 s | 3.79 |
+| DeepSeek V4.1 Flash, last 3 turns, default reasoning | ₹17.27 | 2.32 s | 3.96 |
+| Sarvam-Translate, one line at a time | ₹99.42 | 1.17 s | 2.83 |
 
-Saath limits its cost in these ways:
+What the test shows about our choices:
 
-- The server stops new Sarvam calls after a daily limit (`SAATH_DAILY_CALL_CAP`).
-- Call translation sends only the last three turns as context, and the model does not use reasoning tokens.
-- Each request has a token limit.
+- **Model:** DeepSeek V4.1 Flash costs 62% less than Gemma 4.
+- **Reasoning off:** This costs 78% less than the default setting, and the score did not go down.
+- **Three turns of context:** This costs 18% less than the full call. In a longer call, the difference is larger.
+- **Chat model, not a line translator:** This costs 96% less than Sarvam-Translate.
+
+Sarvam 105B is cheaper and faster. We use DeepSeek because it had the best score. This is one small run, so small differences in score or time are not proof. The test is in [`backend/evals/cost.py`](backend/evals/cost.py) and the results are in [`backend/evals/cost_results.json`](backend/evals/cost_results.json).
+
+Translation is now a small part of the cost. At list prices, a turn of 5 seconds and 50 characters costs about ₹0.04 for speech to text, ₹0.004 for translation and ₹0.10 for the voice.
+
+Saath also limits its cost in these ways:
+
 - In a group call, listeners who share a language share one translation.
+- Each request has a token limit.
+- The server stops new Sarvam calls after a daily limit (`SAATH_DAILY_CALL_CAP`).
 
 ## Setup
 

@@ -1,0 +1,171 @@
+import { useEffect, useMemo, useState } from 'react'
+import { api, describeError, type User } from '../lib/api'
+import { careApi, type UserCare } from '../lib/careApi'
+import { familyApi, type FamilyMember, type NoteTarget, type Streak } from '../lib/familyApi'
+import { wishesApi, type Upcoming } from '../lib/wishesApi'
+import { carePeople } from '../components/CareDot'
+import { FamilyCircle, NudgeList } from '../components/Family'
+import { SparkIcon } from '../components/Icons'
+import { Notice } from '../components/Notice'
+import { SkeletonList } from '../components/Skeleton'
+import { WishesEntry } from '../components/WishesEntry'
+import { prefersReducedMotion } from '../three/support'
+import type { WishPreset } from './Wishes'
+import '../family.css'
+
+/** Everyone you call: the family circle, who to call next, wishes coming up and things to ask. */
+export function FamilyPage({
+  user,
+  focusId = null,
+  onEnterCall,
+  onHome,
+  onRecordNote,
+  onOpenCare,
+  onOpenWishes,
+  onOpenMemoryBook,
+}: {
+  user: User
+  /** Someone picked on Home: their card is lit up and scrolled to. */
+  focusId?: string | null
+  onEnterCall: (code: string) => void
+  onHome: () => void
+  onRecordNote: (to: NoteTarget) => void
+  onOpenCare: () => void
+  onOpenWishes: (preset?: WishPreset) => void
+  onOpenMemoryBook: () => void
+}) {
+  const [family, setFamily] = useState<FamilyMember[] | null>(null)
+  const [familyError, setFamilyError] = useState<string | null>(null)
+  // Bumped by "Try again" to load a failed list once more.
+  const [familyTry, setFamilyTry] = useState(0)
+  const [streak, setStreak] = useState<Streak | null>(null)
+  const [care, setCare] = useState<UserCare | null>(null)
+  const [upcoming, setUpcoming] = useState<Upcoming[]>([])
+  const [starters, setStarters] = useState<string[]>([])
+  const [callingId, setCallingId] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const careByPerson = useMemo(() => carePeople(care), [care])
+
+  useEffect(() => {
+    let alive = true
+    setFamilyError(null)
+    familyApi.family(user.id).then(
+      (f) => alive && setFamily(f),
+      (err) => alive && setFamilyError(describeError(err)),
+    )
+    return () => {
+      alive = false
+    }
+  }, [user.id, familyTry])
+
+  // The rest is extra: a part that can't load just doesn't show.
+  useEffect(() => {
+    let alive = true
+    const ignore = () => undefined
+    familyApi.streak(user.id).then((s) => alive && setStreak(s), ignore)
+    careApi.forUser(user.id).then((c) => alive && setCare(c), ignore)
+    wishesApi.upcoming(user.id).then((u) => alive && setUpcoming(u), ignore)
+    api.nextCall(user.id).then((s) => alive && setStarters(s), ignore)
+    return () => {
+      alive = false
+    }
+  }, [user.id])
+
+  const loaded = family !== null
+  useEffect(() => {
+    if (!loaded || !focusId) return
+    const card = document.getElementById(`member-${focusId}`)
+    card?.scrollIntoView?.({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' })
+    card?.querySelector<HTMLButtonElement>('.family-actions button')?.focus({ preventScroll: true })
+  }, [loaded, focusId])
+
+  /** One tap: open a room and go in; the call screen shows the code to send them. */
+  const call = async (who: { user: User }) => {
+    setCallingId(String(who.user.id))
+    setError(null)
+    try {
+      const { code } = await api.createRoom(user.id)
+      onEnterCall(code)
+    } catch (err) {
+      setError(describeError(err))
+      setCallingId(null)
+    }
+  }
+
+  const rename = async (m: FamilyMember, nickname: string) => {
+    try {
+      const saved = await familyApi.setNickname(user.id, m.user.id, nickname)
+      setFamily((list) =>
+        (list ?? []).map((f) =>
+          f.user.id === m.user.id
+            ? { ...f, nickname: saved.nickname, displayName: saved.displayName || saved.nickname || f.user.name }
+            : f,
+        ),
+      )
+    } catch (err) {
+      setError(describeError(err))
+      throw err
+    }
+  }
+
+  const note = (who: NoteTarget) => onRecordNote({ user: who.user, displayName: who.displayName })
+
+  return (
+    <div className="family-screen">
+      <header className="page-head">
+        <h1 className="h1">Family</h1>
+        <p className="muted">Everyone you call on Saath, and what to talk about next.</p>
+      </header>
+
+      {error && <Notice onClose={() => setError(null)}>{error}</Notice>}
+
+      <div className="home-family">
+        {family ? (
+          <FamilyCircle
+            family={family}
+            busyId={callingId}
+            onCall={call}
+            onNote={note}
+            onRename={rename}
+            highlightId={focusId}
+            onStart={onHome}
+            care={careByPerson}
+            onOpenCare={onOpenCare}
+          />
+        ) : (
+          <section className="card" aria-label="Your family">
+            {familyError ? (
+              <Notice onRetry={() => setFamilyTry((n) => n + 1)}>Your family list didn't load. {familyError}</Notice>
+            ) : (
+              <SkeletonList rows={2} avatar label="Loading your family…" />
+            )}
+          </section>
+        )}
+      </div>
+
+      <div className="family-extras">
+        {streak && streak.nudges.length > 0 && (
+          <NudgeList nudges={streak.nudges} busy={callingId !== null} onCall={call} onNote={note} />
+        )}
+        <WishesEntry upcoming={upcoming} onWish={onOpenWishes} onOpenBook={onOpenMemoryBook} />
+        {starters.length > 0 && (
+          <section className="card" aria-labelledby="starters-title">
+            <div className="card-title">
+              <SparkIcon width={18} height={18} className="tint-them" />
+              <h2 className="h2" id="starters-title">
+                Talk about next time
+              </h2>
+            </div>
+            <div className="chips">
+              {starters.map((s, i) => (
+                <span className="chip" key={i}>
+                  {s}
+                </span>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+  )
+}

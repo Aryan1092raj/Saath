@@ -1,0 +1,34 @@
+# Render Blueprint for Saath on the free plan: no persistent disk.
+# Users, calls and audio are lost on every restart, redeploy or idle spin-down
+# (after 15 minutes without traffic). SAATH_SEED_DEMO=1 re-creates the demo family
+# on each fresh start, so the app never opens empty.
+#
+# Dashboard: New > Blueprint > pick the repo > Blueprint path: deploy/render.free.yaml
+services:
+  - type: web
+    name: saath
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: SAATH_SEED_DEMO
+        value: "1"
+      - key: SAATH_DB_PATH
+        value: /app/data/saath.db
+      - key: SAATH_AUDIO_DIR
+        value: /app/data/audio
+      - key: BULBUL_MODEL
+        value: bulbul:v4-flash
+      - key: BULBUL_SPEAKER
+        value: aparna_hi_customer
+      - key: SAATH_LIVE_MAX_S
+        value: "600"

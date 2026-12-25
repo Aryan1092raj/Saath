@@ -1,0 +1,37 @@
+# Render Blueprint for Saath, with a persistent disk (needs a paid instance type).
+# For the free plan use deploy/render.free.yaml instead (no disk; data resets on restart).
+#
+# Dashboard: New > Blueprint > pick the repo > Blueprint path: deploy/render.yaml
+# Render then asks for every variable marked "sync: false" (the key, Google client id).
+services:
+  - type: web
+    name: saath
+    runtime: docker
+    plan: starter               # a disk needs a paid instance; "starter" is the smallest
+    region: singapore           # closest Render region to India
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit   # every push to main redeploys
+    disk:
+      name: saath-data
+      mountPath: /app/data      # SQLite database and generated audio
+      sizeGB: 1                 # can grow later, never shrink
+    envVars:
+      - key: SARVAM_API_KEY
+        sync: false             # secret: typed once in the dashboard, never in git
+      - key: GOOGLE_CLIENT_ID
+        sync: false             # optional; leave empty to hide Google sign-in
+      - key: SAATH_SEED_DEMO
+        value: "1"              # seeds the demo family once, only while the database is empty
+      - key: SAATH_DB_PATH
+        value: /app/data/saath.db
+      - key: SAATH_AUDIO_DIR
+        value: /app/data/audio
+      - key: BULBUL_MODEL
+        value: bulbul:v4-flash
+      - key: BULBUL_SPEAKER
+        value: aparna_hi_customer
+      - key: SAATH_LIVE_MAX_S
+        value: "600"            # hard cap on one live session, protects credit

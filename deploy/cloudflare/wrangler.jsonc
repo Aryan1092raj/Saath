@@ -1,0 +1,9 @@
+{
+  "name": "saath",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  // up.sh replaces this with the tunnel's address on each deploy.
+  "vars": { "ORIGIN": "http://127.0.0.1:8030" }
+}

@@ -1,0 +1,9 @@
+# Caddy in front of Saath on a VPS: automatic HTTPS (Let's Encrypt) and WebSocket
+# proxying with no extra config. Set SAATH_DOMAIN in .env to a domain whose DNS
+# A/AAAA record points at this server, with ports 80 and 443 open.
+# Cache headers come from the app itself (backend/app/web.py): /assets/ for a year,
+# index.html revalidated, API no-store. Caddy passes them through unchanged.
+{$SAATH_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy saath:8000
+}

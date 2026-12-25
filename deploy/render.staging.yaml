@@ -1,0 +1,44 @@
+# Render Blueprint for a Saath STAGING service. Same image as deploy/render.yaml, its own
+# name, disk and key, demo data on, and it follows the `staging` branch, so a change can be
+# tried there before it is merged to main (which auto-deploys production).
+#
+# Dashboard: New > Blueprint > pick the repo > Blueprint path: deploy/render.staging.yaml
+# Use a separate Sarvam key for staging if you can, so its spend shows up on its own.
+services:
+  - type: web
+    name: saath-staging
+    runtime: docker
+    plan: starter               # a disk needs a paid instance
+    region: singapore
+    branch: staging
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit   # every push to the staging branch redeploys staging
+    disk:
+      name: saath-staging-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: SARVAM_API_KEY
+        sync: false             # secret: typed once in the dashboard, never in git
+      - key: GOOGLE_CLIENT_ID
+        sync: false             # optional; add the staging URL to the OAuth client's origins
+      - key: SAATH_SEED_DEMO
+        value: "1"              # demo family on an empty database
+      - key: SAATH_DB_PATH
+        value: /app/data/saath.db
+      - key: SAATH_AUDIO_DIR
+        value: /app/data/audio
+      - key: BULBUL_MODEL
+        value: bulbul:v4-flash
+      - key: BULBUL_SPEAKER
+        value: aparna_hi_customer
+      - key: SAATH_LIVE_MAX_S
+        value: "300"            # shorter live sessions on staging
+      - key: SAATH_DAILY_CALL_CAP
+        value: "300"            # staging should never spend much
+      - key: SAATH_LOG_FORMAT
+        value: json
+      - key: SAATH_METRICS_TOKEN
+        generateValue: true     # Render makes a random value; read it in the dashboard

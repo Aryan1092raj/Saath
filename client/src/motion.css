@@ -1,0 +1,497 @@
+/* Motion system. Durations and easings are tokens in styles.css (--dur-*,
+   --ease*). Rules of thumb: animate only transform, translate, scale and
+   opacity; entrances use translate/scale so `transform` stays free for hover
+   and tilt; everything collapses to an instant change under
+   prefers-reduced-motion (bottom of this file). */
+
+/* ---------- entrances ---------- */
+
+.rise {
+  animation: rise var(--dur-4) var(--ease) both;
+  animation-delay: var(--d, 0s);
+}
+
+/* Screens slide in a little. Where the browser has View Transitions
+   (html.vt-on, hooks/viewTransition.ts) it animates the swap instead. */
+.screen {
+  animation: screen-in var(--dur-3) var(--ease) both;
+}
+
+/* The call room fades only: a moving .screen would briefly become the
+   containing block for its fixed "Join with audio" dialog. */
+.shell-call .screen {
+  animation-name: fade;
+}
+
+.vt-on .screen {
+  animation: none;
+}
+
+::view-transition-old(root) {
+  animation: vt-out var(--dur-2) var(--ease-in-out) both;
+}
+
+::view-transition-new(root) {
+  animation: vt-in var(--dur-3) var(--ease) both;
+}
+
+/* The bar and the backdrop stay put while the page underneath changes. */
+.topbar {
+  view-transition-name: topbar;
+}
+
+.backdrop {
+  view-transition-name: backdrop;
+}
+
+::view-transition-group(topbar),
+::view-transition-group(backdrop) {
+  animation: none;
+}
+
+/* scroll reveal (hooks/useReveal.ts): blocks wait hidden until they enter the
+   viewport. Only active under html.reveal-on, which the script sets when it can
+   actually reveal them. Blocks with their own entrance (.rise) replay it. */
+.reveal-on [data-rv='wait'] {
+  opacity: 0;
+  animation: none;
+}
+
+.reveal-on [data-rv='in']:not(.rise) {
+  animation: reveal var(--dur-4) var(--ease) both;
+  animation-delay: var(--rv-d, 0s);
+}
+
+.reveal-on .rise[data-rv='in'] {
+  animation-duration: var(--dur-4);
+  animation-delay: calc(var(--d, 0s) + var(--rv-d, 0s));
+}
+
+/* Lists stagger by position, so a family grid or a note list fans in. */
+.family-grid > li,
+.note-list > li,
+.nudge-list > li,
+.followups > li {
+  animation: rise var(--dur-4) var(--ease) both;
+}
+
+.family-grid > li:nth-child(2),
+.note-list > li:nth-child(2),
+.nudge-list > li:nth-child(2),
+.followups > li:nth-child(2) {
+  animation-delay: calc(var(--stagger) * 1);
+}
+
+.family-grid > li:nth-child(3),
+.note-list > li:nth-child(3),
+.nudge-list > li:nth-child(3),
+.followups > li:nth-child(3) {
+  animation-delay: calc(var(--stagger) * 2);
+}
+
+.family-grid > li:nth-child(4),
+.note-list > li:nth-child(4),
+.followups > li:nth-child(4) {
+  animation-delay: calc(var(--stagger) * 3);
+}
+
+.family-grid > li:nth-child(n + 5),
+.note-list > li:nth-child(n + 5),
+.followups > li:nth-child(n + 5) {
+  animation-delay: calc(var(--stagger) * 4);
+}
+
+/* Streak week dots light up one after another. */
+.streak-week {
+  animation: dot-in var(--dur-3) var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * 40ms + 200ms);
+}
+
+/* ---------- micro-interactions ---------- */
+
+.btn,
+.chip-btn,
+.notes-entry,
+.lang-btn,
+.icon-btn,
+.notes-tab,
+.topnav-link,
+.caption-toggle {
+  transition:
+    background-color var(--dur-2),
+    border-color var(--dur-2),
+    color var(--dur-2),
+    box-shadow var(--dur-2),
+    transform var(--dur-2) var(--ease),
+    opacity var(--dur-2);
+}
+
+/* Lift on hover only where hover exists, so taps don't leave things raised. */
+@media (hover: hover) {
+  .btn:hover:not(:disabled),
+  .chip-btn:hover,
+  .notes-entry:hover,
+  .lang-btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    box-shadow:
+      0 10px 24px -10px color-mix(in srgb, var(--primary) 80%, transparent);
+  }
+
+  .chip:not(.chip-btn):hover {
+    border-color: color-mix(in srgb, var(--them) 50%, var(--line-2));
+  }
+
+  .family-member:hover,
+  .family-member.is-hi {
+    transform: translateY(-2px);
+  }
+}
+
+.btn:active:not(:disabled),
+.chip-btn:active,
+.notes-entry:active,
+.lang-btn:active,
+.icon-btn:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: var(--dur-1);
+}
+
+.family-member {
+  transition:
+    transform var(--dur-3) var(--ease),
+    border-color var(--dur-2),
+    box-shadow var(--dur-2);
+}
+
+/* lit up from the constellation (or pointed at) */
+.family-member.is-hi {
+  border-color: color-mix(in srgb, var(--them) 60%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--them) 45%, transparent), 0 10px 26px -16px var(--them);
+}
+
+/* Unread counts and the streak number pop in. */
+.unread-badge,
+.unread-dot,
+.streak-flame {
+  animation: badge-pop var(--dur-4) var(--ease-spring) both;
+}
+
+.streak-badge.on .streak-flame {
+  animation:
+    badge-pop var(--dur-4) var(--ease-spring) both,
+    glow 2.8s ease-in-out 0.8s infinite;
+}
+
+/* Notices slide in from above with a small settle. */
+.notice {
+  animation: notice-in var(--dur-3) var(--ease-spring) both;
+}
+
+/* Recording: two rings ripple out from the hold button. */
+.talk.recording::before,
+.talk.recording::after {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  pointer-events: none;
+  animation: ripple 1.6s var(--ease) infinite;
+}
+
+.talk.recording::before {
+  animation-delay: 0.8s;
+}
+
+/* ---------- loading skeletons ---------- */
+
+.skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  opacity: calc(1 - var(--i, 0) * 0.22);
+}
+
+.skeleton-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skeleton {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--surface-2);
+  border-radius: 6px;
+}
+
+.skeleton-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.skeleton-line {
+  height: 10px;
+  width: 78%;
+}
+
+.skeleton-line.short {
+  width: 46%;
+}
+
+/* the shimmer is a moving highlight, so only transform animates */
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 8%, transparent), transparent);
+  transform: translateX(-100%);
+  animation: shimmer 1.3s var(--ease-in-out) infinite;
+}
+
+/* ---------- keyframes ---------- */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+    scale: 0.97;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+    scale: none;
+  }
+}
+
+@keyframes badge-pop {
+  0% {
+    opacity: 0;
+    scale: 0.4;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes dot-in {
+  from {
+    opacity: 0;
+    scale: 0;
+  }
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 0%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--primary) 22%, transparent);
+  }
+}
+
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes blink {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    scale: 1;
+  }
+  50% {
+    scale: 1.05;
+  }
+}
+
+@keyframes ribbon {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes ripple {
+  from {
+    scale: 1;
+    opacity: 0.8;
+  }
+  to {
+    scale: 1.5;
+    opacity: 0;
+  }
+}
+
+@keyframes ping {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+
+@keyframes burst {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(0) scale(0.4);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(var(--dist)) scale(0.8);
+  }
+}
+
+@keyframes disc-spin {
+  from {
+    transform: rotateX(38deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(38deg) rotateZ(360deg);
+  }
+}
+
+@keyframes disc-bar {
+  to {
+    transform: rotate(calc(var(--i) * 30deg)) translateY(-24px) scaleY(1.5);
+  }
+}
+
+.breathe {
+  animation: breathe 2.6s ease-in-out infinite;
+}
+
+/* ---------- reduced motion and print ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001s !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.001s !important;
+    scroll-behavior: auto !important;
+  }
+
+  [data-rv] {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+
+  .tilt,
+  .tilt-layer {
+    transform: none !important;
+    translate: none !important;
+  }
+
+  /* decorative loops stop entirely rather than freezing mid-move */
+  .burst-fallback,
+  .skeleton::after,
+  .talk.recording::before {
+    display: none;
+  }
+}
+
+@media print {
+  [data-rv] {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+}

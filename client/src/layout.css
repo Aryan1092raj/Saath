@@ -1,0 +1,1150 @@
+/* Layout: every rule that depends on the screen lives here, mobile first.
+   Component files (styles, pages, family, share, auth, scenes) hold only the
+   phone base. Loaded last, so it wins ties.
+
+   small phone 320–374 · phone ≥375 · large phone ≥480 · tablet ≥768
+   · laptop ≥1024 · desktop ≥1440 · wide ≥1920
+   plus: short landscape (≤500px tall), coarse pointers, hover.
+   The QA table in client/README.md lists what each screen does at each size. */
+
+/* =====================================================================
+   Phone base adjustments (below 480)
+   ===================================================================== */
+
+/* Home on phones and tablets: one column in a useful order. The two column
+   wrappers step aside (display: contents) so their blocks can be reordered;
+   the hero sits right under the greeting, compact. */
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.home-main,
+.home-side {
+  display: contents;
+}
+
+.home-head {
+  order: 0;
+  margin-bottom: 0;
+}
+.home-hero {
+  order: 1;
+}
+.home > .home-main > .notice {
+  order: 2;
+}
+.call-card {
+  order: 3;
+}
+.home-plans,
+.home-nudges {
+  order: 4;
+}
+.home-more {
+  order: 6;
+  grid-column: 1 / -1;
+}
+.home-more ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 768px) {
+  .home-more ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.home-more button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  padding: var(--s3);
+  color: var(--text);
+  text-align: left;
+  background: var(--surface-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+.home-more button:hover {
+  border-color: var(--line-2);
+}
+.home-more svg {
+  width: 24px;
+  height: 24px;
+  margin-bottom: var(--s1);
+  color: var(--you-ink);
+}
+.home-signout {
+  order: 8;
+}
+
+/* On a phone the way to call comes straight after the greeting. */
+@media (max-width: 767px) {
+  .call-card {
+    order: 1;
+  }
+  .home-plans {
+    order: 2;
+  }
+  .home-hero {
+    order: 5;
+  }
+}
+
+/* The call room's hold-to-talk dock: the orb shrinks with the phone. */
+.talk-dock {
+  --orb: 156px;
+}
+
+/* Family circle: columns follow the card's own width (1 → 2 → 3 → 4),
+   never more columns than people. */
+.family-card {
+  container: family / inline-size;
+}
+
+.family-grid {
+  --cols: 1;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+}
+
+@container family (min-width: 420px) {
+  .family-grid:not([data-count='1']) {
+    --cols: 2;
+  }
+}
+
+@container family (min-width: 660px) {
+  .family-grid[data-count='3'],
+  .family-grid[data-count='4'] {
+    --cols: 3;
+  }
+}
+
+@container family (min-width: 880px) {
+  .family-grid[data-count='4'] {
+    --cols: 4;
+  }
+}
+
+/* Room to spare (one person, or two on a wide card): the name on the left, the buttons on the right. */
+@container family (min-width: 560px) {
+  .family-grid[data-count='1'] .family-member {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s1) var(--s4);
+    padding: var(--s4);
+  }
+
+  .family-grid[data-count='1'] .family-member > :nth-child(n + 3) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+@container family (min-width: 1100px) {
+  .family-grid[data-count='2'] .family-member {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s1) var(--s4);
+    padding: var(--s4);
+  }
+
+  .family-grid[data-count='2'] .family-member > :nth-child(n + 3) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+/* Feed bubbles keep a readable line however wide the feed gets. */
+.feed {
+  container: feed / inline-size;
+}
+
+@container feed (min-width: 640px) {
+  .bubble,
+  .share-card {
+    max-width: min(78%, 68ch);
+  }
+}
+
+@media (max-width: 374px) {
+  :root {
+    --gutter: 12px;
+    --pad: 14px;
+  }
+
+  .topbar-end {
+    gap: var(--s2);
+  }
+
+  .topnav-link {
+    padding: 0 7px;
+    letter-spacing: 0.04em;
+  }
+
+  .btn {
+    padding: 0 14px;
+  }
+
+  .code-big {
+    font-size: 1.875rem;
+    letter-spacing: 0.12em;
+  }
+
+  .welcome-hero .bridge-stage {
+    height: 150px;
+  }
+
+  .guide-art-wrap {
+    max-height: 150px;
+  }
+
+  .ring-wrap {
+    width: 152px;
+    height: 152px;
+  }
+}
+
+@media (max-width: 479px) {
+  .input-row {
+    flex-direction: column;
+  }
+
+  .streak-badge,
+  .notes-entry {
+    flex: 1 1 100%;
+  }
+
+  .notes-entry {
+    justify-content: center;
+  }
+
+  .streak-weeks {
+    display: none;
+  }
+
+  .share-body {
+    grid-template-columns: 56px 1fr;
+  }
+
+  .share-thumb {
+    width: 56px;
+    height: 56px;
+  }
+
+  /* button rows share the width instead of leaving ragged gaps */
+  .call-start .btn-row > .btn,
+  .record-review .btn-row > .btn,
+  .record-sent .btn-row > .btn {
+    flex: 1 1 auto;
+  }
+
+  .actions-row .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* =====================================================================
+   Phone ≥375
+   ===================================================================== */
+
+@media (min-width: 375px) {
+  .talk-dock {
+    --orb: 184px;
+  }
+
+  .constellation {
+    height: 156px;
+  }
+}
+
+/* =====================================================================
+   Large phone / small tablet ≥480
+   ===================================================================== */
+
+@media (min-width: 480px) {
+  .lang-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .talk-dock {
+    --orb: 200px;
+  }
+
+  .constellation {
+    height: 176px;
+  }
+
+  .welcome-hero .bridge-stage {
+    height: 190px;
+  }
+}
+
+/* =====================================================================
+   Tablet ≥768 (portrait and landscape)
+   ===================================================================== */
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 20px;
+    --pad: 20px;
+  }
+
+  .shell {
+    padding-top: var(--s5);
+  }
+
+  .actions-row .btn {
+    flex: 0 0 auto;
+  }
+
+  .lang-btn {
+    min-height: 64px;
+  }
+
+  /* welcome: copy and hero side by side */
+  .welcome {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: var(--s5);
+  }
+
+  .welcome-hero .bridge-stage {
+    height: 220px;
+  }
+
+  .lang-step {
+    grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+    gap: var(--s6);
+  }
+
+  .voice-grid,
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* home: greeting and hero share the first row, everything else full width */
+  .home {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--s5);
+    row-gap: var(--s4);
+    align-items: start;
+  }
+
+  .home > .home-main > *,
+  .home > .home-side > * {
+    grid-column: 1 / -1;
+  }
+
+  .home > .home-main > .home-head {
+    grid-column: 1;
+    /* level with the voice card: greeting at its top edge, streak at its bottom */
+    align-self: stretch;
+    margin-bottom: 0;
+  }
+
+  .home > .home-main > .home-head .family-strip {
+    margin-top: auto;
+  }
+
+  .home > .home-side > .home-hero {
+    grid-column: 2;
+  }
+
+  .constellation {
+    height: 190px;
+  }
+
+  .home-signout {
+    justify-self: center;
+  }
+
+  /* call room, tablet portrait: one column, bigger orb */
+  .talk-dock {
+    --orb: 220px;
+  }
+
+  /* guide: art beside the words */
+  .guide-card {
+    --pad: var(--s5);
+  }
+
+  .guide-step {
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: var(--s5);
+    align-items: center;
+    /* about the tallest step, so the buttons don't jump between steps */
+    min-height: 272px;
+  }
+
+  .guide-art-wrap {
+    max-height: none;
+    aspect-ratio: 4 / 3;
+  }
+
+  .guide-art {
+    max-width: 300px;
+  }
+
+  /* centre the card below the bar, nudged a little above middle */
+  .guide {
+    align-items: center;
+    padding-bottom: 4vh;
+  }
+
+  .ribbon-band {
+    height: 52px;
+  }
+
+  .faq-head-row {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s5);
+  }
+
+  .faq-search {
+    width: 380px;
+    flex: none;
+  }
+
+  .notes-screen,
+  .record-note {
+    max-width: 760px;
+  }
+}
+
+/* Short laptop screens: keep the whole guide card above the fold. */
+@media (min-width: 768px) and (max-height: 700px) {
+  .guide-step {
+    min-height: 0;
+  }
+}
+
+/* Welcome hero fills the first screen (below the bar), content centred, the
+   "How it works" cue at the bottom edge; the landing scrolls in below. */
+@media (min-width: 768px) and (min-height: 600px) {
+  .welcome {
+    /* capped, so a tall tablet doesn't leave the hero floating in empty space */
+    min-height: min(860px, calc(100dvh - var(--bar) - env(safe-area-inset-top) - var(--s5) - var(--s4)));
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-content: stretch;
+    row-gap: var(--s4);
+  }
+}
+
+/* Call room in two columns: orb panel | conversation. Laptops, and tablets
+   or big phones held sideways when there is enough height. */
+@media (min-width: 1024px), (min-width: 768px) and (orientation: landscape) and (min-height: 501px) {
+  .call {
+    display: grid;
+    grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-areas:
+      'head head'
+      'stage notes'
+      'stage video'
+      'stage feed';
+    column-gap: var(--s5);
+    padding-bottom: var(--s4);
+  }
+
+  .call-head {
+    grid-area: head;
+  }
+
+  .call-notes {
+    grid-area: notes;
+  }
+
+  .feed {
+    grid-area: feed;
+    min-height: 0;
+    padding: var(--s4);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--card-shadow);
+  }
+
+  .talk-dock {
+    --orb: clamp(180px, calc(100dvh - 360px), 300px);
+    grid-area: stage;
+    justify-content: center;
+    gap: var(--s2);
+    padding: var(--pad);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--surface);
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+  }
+
+  .call-actions {
+    margin-top: var(--s3);
+  }
+}
+
+/* =====================================================================
+   Laptop ≥1024
+   ===================================================================== */
+
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 24px;
+  }
+
+  .shell {
+    padding-bottom: var(--s4);
+  }
+
+  .lang-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .welcome {
+    gap: var(--s6);
+  }
+
+  /* the bridge grows with the window's height too, so tall laptops fill up */
+  .welcome-hero .bridge-stage {
+    height: clamp(240px, 36dvh, 380px);
+  }
+
+  .welcome .display {
+    font-size: clamp(2.75rem, 1.2rem + 2.6vw, 3.75rem);
+  }
+
+  .voice-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+
+  .voice .lede {
+    max-width: 48em;
+  }
+
+  /* home: two real columns again, each a stack */
+  .home {
+    grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr);
+    column-gap: var(--s5);
+  }
+
+  .home-main,
+  .home-side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s4);
+    min-width: 0;
+  }
+
+  .home > .home-main > *,
+  .home > .home-side > * {
+    grid-column: auto;
+    order: 0;
+  }
+
+  .home > .home-main > .home-head {
+    align-self: stretch;
+    margin-bottom: var(--s2);
+  }
+
+  .home > .home-main > .home-head .family-strip {
+    margin-top: var(--s3);
+  }
+
+  /* the voice card grows so both columns end on the same line */
+  .home > .home-side {
+    align-self: stretch;
+  }
+
+  .home > .home-side > .home-hero {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .home-hero .constellation {
+    flex: 1 0 auto;
+  }
+
+  .constellation {
+    height: 210px;
+  }
+
+  .home-signout {
+    align-self: center;
+  }
+
+  /* notes: who to send to on the left, the inbox on the right */
+  .notes-screen:has(.notes-new) {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    grid-template-areas:
+      'back back'
+      'head head'
+      'notice notice'
+      'rail tabs'
+      'rail list';
+    grid-template-rows: auto auto auto auto 1fr;
+    column-gap: var(--s5);
+    row-gap: var(--s3);
+    align-items: start;
+  }
+
+  .notes-screen:has(.notes-new) > .back {
+    grid-area: back;
+  }
+
+  .notes-screen:has(.notes-new) > .page-head {
+    grid-area: head;
+    margin-bottom: 0;
+  }
+
+  .notes-screen:has(.notes-new) > .notice {
+    grid-area: notice;
+  }
+
+  .notes-screen:has(.notes-new) > .notes-new {
+    grid-area: rail;
+    position: sticky;
+    top: calc(var(--bar) + var(--s4));
+  }
+
+  .notes-screen:has(.notes-new) > .notes-tabs {
+    grid-area: tabs;
+  }
+
+  .notes-screen:has(.notes-new) > .notes-list-card {
+    grid-area: list;
+  }
+
+  .notes-new .chips {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .notes-new .chip-btn {
+    justify-content: flex-start;
+  }
+
+  .faq-layout {
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: var(--s6);
+    align-items: start;
+  }
+
+  .faq-nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s3);
+    position: sticky;
+    top: calc(var(--bar) + var(--s4));
+  }
+
+  .faq-nav ul {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .faq-nav li button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2);
+    padding: 7px 10px;
+    background: none;
+    border: 0;
+    border-radius: var(--r-sm);
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      color var(--dur-2),
+      background var(--dur-2);
+  }
+
+  .faq-nav li button:hover {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+
+  .faq-nav .faint {
+    font-size: var(--fs-xs);
+  }
+
+  .faq-guide-btn {
+    align-self: flex-start;
+  }
+}
+
+/* =====================================================================
+   Desktop ≥1440: use the width for side panels, not longer lines
+   ===================================================================== */
+
+@media (min-width: 1440px) {
+  :root {
+    --gutter: 28px;
+    --content: 1560px;
+  }
+
+  .welcome {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 56px;
+  }
+
+  .welcome-hero .bridge-stage {
+    height: clamp(300px, 46dvh, 500px);
+  }
+
+  .welcome .display {
+    font-size: clamp(3.5rem, 1.6rem + 2.4vw, 4.5rem);
+  }
+
+  .welcome-main .lede {
+    font-size: 1.1875rem;
+    max-width: 34em;
+  }
+
+  .home {
+    grid-template-columns: minmax(0, 1.6fr) minmax(360px, 1fr);
+    column-gap: var(--s6);
+  }
+
+  .constellation {
+    height: 250px;
+  }
+
+  .summary-grid {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+
+  .guide-card {
+    max-width: 880px;
+  }
+
+  .guide-step {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+
+  .faq-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .notes-screen:has(.notes-new) {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+
+  /* call room in three columns: orb panel | conversation | share and captions */
+  .call {
+    grid-template-columns: minmax(320px, 360px) minmax(0, 1fr) minmax(260px, 300px);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      'head head head'
+      'stage video rail'
+      'stage feed rail';
+  }
+
+  .call-notes {
+    grid-area: rail;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s3);
+    padding: var(--pad);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--card-shadow);
+    max-height: 100%;
+    overflow-y: auto;
+  }
+
+  .call-notes .people-strip {
+    flex-wrap: wrap;
+  }
+
+  .call-notes > .notice,
+  .starters {
+    margin-bottom: 0;
+  }
+
+  /* the rail is one quiet list: icon or words on the left, the switch on the right */
+  .share-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    margin: 0;
+  }
+
+  .share-bar .share-btn,
+  .share-bar .caption-toggle,
+  .call-notes .starters {
+    min-height: 52px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .share-bar .share-btn {
+    justify-content: flex-start;
+  }
+
+  .share-bar .share-btn:disabled {
+    color: var(--text-3);
+  }
+
+  .share-bar .caption-toggle {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    border-top: 1px solid var(--line);
+  }
+
+  .call-notes .starters {
+    margin-top: calc(-1 * var(--s3));
+    border-top: 1px solid var(--line);
+  }
+
+  .call-notes .starters summary {
+    min-height: 52px;
+    color: var(--text);
+  }
+}
+
+/* =====================================================================
+   Wide ≥1920
+   ===================================================================== */
+
+@media (min-width: 1920px) {
+  html {
+    font-size: 17px;
+  }
+
+  :root {
+    --gutter: 32px;
+    --content: 1800px;
+  }
+
+  .home {
+    grid-template-columns: minmax(0, 1.8fr) minmax(400px, 1fr);
+  }
+
+  .constellation {
+    height: 290px;
+  }
+
+  .lang-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .summary {
+    width: 100%;
+    max-width: 1320px;
+    margin-inline: auto;
+  }
+
+  .call {
+    grid-template-columns: minmax(360px, 420px) minmax(0, 1fr) minmax(300px, 340px);
+  }
+}
+
+/* =====================================================================
+   Short screens
+   ===================================================================== */
+
+/* Portrait phones with little height: a smaller orb keeps the feed usable. */
+@media (max-height: 720px) and (max-width: 1023px) and (orientation: portrait) {
+  .talk-dock {
+    --orb: 150px;
+  }
+}
+
+/* Phones held sideways (≤500px tall): everything gets shorter, the call room
+   puts the hold button in a narrow right column so a thumb reaches it. */
+@media (max-height: 500px) and (orientation: landscape) {
+  :root {
+    --bar: 48px;
+  }
+
+  .shell {
+    padding-top: var(--s3);
+    padding-bottom: var(--s3);
+  }
+
+  .page-head {
+    margin-bottom: var(--s3);
+  }
+
+  .welcome {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    gap: var(--s4);
+    align-items: start;
+  }
+
+  .welcome-hero .bridge-stage {
+    height: 130px;
+  }
+
+  .welcome-hero .hero-scene {
+    display: none;
+  }
+
+  .constellation {
+    height: 120px;
+  }
+
+  .guide-step {
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: var(--s4);
+    align-items: center;
+    min-height: 0;
+  }
+
+  .guide-art-wrap {
+    max-height: 130px;
+  }
+
+  .ribbon-band {
+    display: none;
+  }
+
+  .ring-wrap {
+    width: 132px;
+    height: 132px;
+  }
+
+  .summary-head {
+    margin-bottom: var(--s3);
+  }
+
+  .call {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(210px, 32%);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-areas:
+      'head head'
+      'notes dock'
+      'video dock'
+      'feed dock';
+    column-gap: var(--s3);
+    padding-bottom: 0;
+  }
+
+  .call-head {
+    grid-area: head;
+    height: 44px;
+    margin-bottom: var(--s1);
+  }
+
+  .call-notes {
+    grid-area: notes;
+  }
+
+  .feed {
+    grid-area: feed;
+    min-height: 0;
+  }
+
+  .talk-dock {
+    --orb: 112px;
+    grid-area: dock;
+    justify-content: center;
+    padding: 0 0 var(--s2) var(--s3);
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+
+  .talk-hint {
+    font-size: var(--fs-xs);
+  }
+
+  .call-actions {
+    margin-top: var(--s1);
+  }
+
+  .gate .card {
+    padding: var(--s4);
+    gap: var(--s2);
+  }
+
+  .gate .gate-orb {
+    width: 72px;
+    height: 72px;
+  }
+}
+
+/* =====================================================================
+   Input modes
+   ===================================================================== */
+
+@media (pointer: coarse) {
+  :root {
+    --tap: 48px;
+  }
+
+  /* bigger hit areas on touch without making the bar taller */
+  .topnav-link {
+    position: relative;
+  }
+
+  .topnav-link::after {
+    content: '';
+    position: absolute;
+    inset: -8px -2px;
+  }
+
+  .bubble .replay,
+  .share-card .replay {
+    min-height: 44px;
+  }
+
+  .caption-toggle,
+  .notes-tab,
+  .chip-btn,
+  .notes-entry {
+    min-height: 44px;
+  }
+
+  /* small text controls get a full-size hit area on touch */
+  .guide-skip,
+  .faq-head .back,
+  .faq-tools .btn-link {
+    min-height: 44px;
+  }
+
+  .guide-dot {
+    width: 36px;
+    height: 44px;
+  }
+
+  .guide-dot[aria-current='step'] {
+    width: 44px;
+  }
+
+  .notice button {
+    min-width: 44px;
+    min-height: 44px;
+    margin: -10px -4px -10px 0;
+  }
+}
+
+/* Guide on laptops: the whole page width, a big stage on the left and named steps below. */
+@media (min-width: 1024px) and (min-height: 501px) {
+  .guide {
+    align-items: stretch;
+    padding-bottom: 0;
+  }
+
+  .guide-card {
+    max-width: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .guide-stage,
+  .guide-stage .guide-step {
+    flex: 1;
+    display: grid;
+  }
+
+  .guide-step {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--s6);
+  }
+
+  .guide-art-wrap {
+    aspect-ratio: auto;
+    align-self: stretch;
+    align-content: center;
+  }
+
+  .guide-scene {
+    max-width: none;
+    /* 520px: the nav bar, footer and the rest of the card, so the buttons stay on screen */
+    height: clamp(200px, calc(100dvh - 520px), 560px);
+    aspect-ratio: auto;
+  }
+
+  .guide-lines {
+    padding: 0 var(--s5) var(--s5);
+  }
+
+  .guide-line {
+    font-size: 1.0625rem;
+  }
+
+  .guide-title {
+    font-size: var(--fs-display);
+  }
+
+  .guide-body,
+  .guide-tips {
+    max-width: 60ch;
+    font-size: 1.0625rem;
+  }
+
+  .guide-dots {
+    gap: var(--s2);
+  }
+
+  .guide-dot,
+  .guide-dot[aria-current='step'] {
+    width: auto;
+    height: var(--tap);
+    padding-inline: 14px;
+    border-radius: 999px;
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+  }
+
+  .guide-dot::before {
+    display: none;
+  }
+
+  .guide-dot span {
+    display: inline;
+  }
+
+  .guide-dot:hover {
+    color: var(--text);
+  }
+
+  .guide-dot[aria-current='step'] {
+    background: var(--you-tint);
+    color: var(--you-ink);
+    font-weight: 600;
+  }
+}
+
+/* The smallest phones (320px): keep every navbar button on the screen. */
+@media (max-width: 350px) {
+  .brand {
+    gap: 6px;
+    padding-inline-end: 0;
+  }
+
+  .topbar-end,
+  .topbar-inner {
+    gap: var(--s1);
+  }
+}

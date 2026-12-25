@@ -1,0 +1,494 @@
+/* Global pointer and page effects (hooks/installFx.ts). Everything here is
+   decorative: aria-hidden, pointer-events: none, animates transform and
+   opacity only, and is off with prefers-reduced-motion (the pointer group is
+   never even mounted there, or on touch screens). Focus rings are untouched. */
+
+:root {
+  --cursor-ring: rgba(251, 241, 232, 0.62);
+  --cursor-fill: color-mix(in srgb, var(--primary) 14%, transparent);
+  --glare: rgba(255, 228, 196, 0.16);
+}
+
+:root[data-theme='light'] {
+  --cursor-ring: rgba(20, 14, 11, 0.5);
+  --cursor-fill: color-mix(in srgb, var(--primary) 12%, transparent);
+  --glare: rgba(255, 255, 255, 0.7);
+}
+
+/* ---------- cursor ---------- */
+
+/* The system cursor goes away only once the custom one has seen the mouse,
+   and comes back over text fields, selects and iframes (.fx-native). */
+html.fx-cursor-on:not(.fx-native),
+html.fx-cursor-on:not(.fx-native) * {
+  cursor: none !important;
+}
+
+.fx-cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  transition: opacity var(--dur-2) var(--ease);
+}
+
+.fx-cursor[data-hidden],
+.fx-native .fx-cursor {
+  opacity: 0;
+}
+
+.fx-dot,
+.fx-ring,
+.fx-trail i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.fx-dot {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--bg) 70%, transparent);
+  transition: opacity var(--dur-1);
+}
+
+.fx-ring {
+  width: 0;
+  height: 0;
+}
+
+.fx-ring-shape {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--cursor-ring);
+  display: grid;
+  place-items: center;
+  transition:
+    scale var(--dur-3) var(--ease-spring),
+    background-color var(--dur-2),
+    border-color var(--dur-2),
+    opacity var(--dur-2);
+}
+
+.fx-ring-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -50%) scale(0.6);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--on-primary);
+  opacity: 0;
+  transition:
+    opacity var(--dur-2),
+    transform var(--dur-3) var(--ease-spring);
+  white-space: nowrap;
+}
+
+/* over links and buttons: a little bigger, lightly filled */
+.fx-cursor[data-mode='hover'] .fx-ring-shape {
+  scale: 1.45;
+  background-color: var(--cursor-fill);
+  border-color: color-mix(in srgb, var(--primary) 70%, transparent);
+}
+
+/* over a scene that has a verb: a solid Ember disc with the word */
+.fx-cursor[data-kind='disc'][data-mode='label'] .fx-ring-shape {
+  scale: 1.9;
+  background-color: color-mix(in srgb, var(--primary) 88%, transparent);
+  border-color: transparent;
+}
+
+.fx-cursor[data-kind='disc'][data-mode='label'] .fx-ring-label {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+}
+
+.fx-cursor[data-kind='disc'][data-mode='label'] .fx-dot {
+  opacity: 0;
+}
+
+/* over a button with a verb: the hover ring plus a small tag beside the pointer,
+   so the button's own text stays readable */
+.fx-cursor[data-kind='tag'][data-mode='label'] .fx-ring-shape {
+  scale: 1.45;
+  background-color: var(--cursor-fill);
+  border-color: color-mix(in srgb, var(--primary) 70%, transparent);
+}
+
+.fx-cursor[data-kind='tag'] .fx-ring-label {
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.6);
+  transform: translate(22px, 18px) scale(0.6);
+  transform-origin: 0 0;
+}
+
+.fx-cursor[data-kind='tag'][data-mode='label'] .fx-ring-label {
+  opacity: 1;
+  transform: translate(22px, 18px);
+}
+
+.fx-cursor[data-mode='disabled'] .fx-ring-shape {
+  scale: 0.8;
+  opacity: 0.45;
+  border-style: dashed;
+}
+
+/* over the solid primary button the ring would vanish into it: use the button's ink */
+.fx-cursor[data-on-primary] .fx-ring-shape {
+  border-color: color-mix(in srgb, var(--on-primary) 55%, transparent);
+  background-color: color-mix(in srgb, var(--on-primary) 10%, transparent);
+}
+
+.fx-cursor[data-pressed] .fx-ring-shape {
+  scale: 0.78;
+}
+
+.fx-cursor[data-pressed][data-kind='disc'][data-mode='label'] .fx-ring-shape {
+  scale: 1.6;
+}
+
+/* the halftone trail: smaller and fainter toward the tail, faded by speed in JS */
+.fx-trail i {
+  --sz: calc(5px - var(--i) * 0.55px);
+  width: var(--sz);
+  height: var(--sz);
+  margin: calc(var(--sz) / -2) 0 0 calc(var(--sz) / -2);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--primary) calc(100% - var(--i) * 9%), var(--accent));
+  opacity: 0;
+}
+
+/* ---------- card tilt and its highlight ---------- */
+
+html.fx-on [data-tilt-fx] {
+  /* JS moves transform on a spring; a CSS transition on top would only add lag */
+  transition:
+    border-color var(--dur-2),
+    box-shadow var(--dur-2),
+    background-color var(--dur-2) !important;
+  will-change: transform;
+}
+
+/* doubled class: beats card rules like `.feature > * { position: relative }` */
+.fx-glare.fx-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+}
+
+.fx-glare > i {
+  position: absolute;
+  top: -160px;
+  left: -160px;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--glare), transparent 62%);
+  will-change: transform;
+}
+
+:root[data-theme='light'] .fx-glare {
+  mix-blend-mode: soft-light;
+}
+
+/* ---------- click burst ---------- */
+
+.fx-burst {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 2147482000;
+  pointer-events: none;
+}
+
+.fx-burst i {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: fx-burst 300ms var(--ease) both;
+}
+
+.fx-burst i:nth-child(even) {
+  background: var(--primary);
+}
+
+@keyframes fx-burst {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateX(4px) scale(var(--s));
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(var(--dist)) scale(calc(var(--s) * 0.4));
+  }
+}
+
+/* ---------- scroll progress and back to top ---------- */
+
+.fx-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-3);
+}
+
+.fx-progress[data-show='on'] {
+  opacity: 1;
+}
+
+.fx-progress span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--primary) 60%, transparent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  will-change: transform;
+}
+
+.fx-top {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 40;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--primary) 45%, var(--line-2));
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--you-ink);
+  box-shadow: var(--shadow-pop);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition:
+    opacity var(--dur-3) var(--ease),
+    scale var(--dur-3) var(--ease-spring),
+    visibility 0s linear 0s,
+    background-color var(--dur-2),
+    border-color var(--dur-2);
+}
+
+.fx-top[data-show='off'] {
+  opacity: 0;
+  scale: 0.6;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-2) var(--ease),
+    scale var(--dur-2) var(--ease),
+    visibility 0s linear var(--dur-2);
+}
+
+@media (hover: hover) {
+  .fx-top:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--on-primary);
+  }
+}
+
+.fx-top:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* ---------- split headline (components/SplitText.tsx) ---------- */
+
+.split-word {
+  display: inline-block;
+  white-space: nowrap;
+  perspective: 520px;
+}
+
+.split-ch {
+  display: inline-block;
+  transform-origin: 50% 85%;
+  animation: split-in 680ms var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * 18ms + 160ms);
+}
+
+.split-static .split-ch {
+  animation: none;
+}
+
+@keyframes split-in {
+  from {
+    opacity: 0;
+    translate: 0 0.42em;
+    rotate: x -72deg;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+    rotate: none;
+  }
+}
+
+/* highlighted words: a light sweep runs across them on hover */
+.shimmer {
+  position: relative;
+  white-space: nowrap;
+}
+
+.shimmer::after {
+  content: attr(data-text);
+  content: attr(data-text) / ''; /* decorative copy: keep it out of the accessible name */
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  background: linear-gradient(100deg, transparent 35%, rgba(255, 248, 238, 0.95) 50%, transparent 65%) no-repeat;
+  background-size: 260% 100%;
+  background-position: 130% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .shimmer:hover::after {
+    animation: shimmer-text 1s var(--ease-in-out);
+  }
+}
+
+/* The sweep is one short run of background-position on a few glyphs: the only
+   non-compositor animation here, and only while hovered. */
+@keyframes shimmer-text {
+  from {
+    opacity: 1;
+    background-position: 130% 0;
+  }
+  to {
+    opacity: 1;
+    background-position: -30% 0;
+  }
+}
+
+/* ---------- headings that draw their underline when revealed ---------- */
+
+.draw-line {
+  position: relative;
+  padding-bottom: 0.32em;
+}
+
+.draw-line::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(100%, 72px);
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  transform-origin: 0 50%;
+}
+
+/* Hidden until the block is revealed; without the reveal script it simply shows. */
+.reveal-on [data-rv='wait'] .draw-line::after,
+.reveal-on .draw-line[data-rv='wait']::after {
+  transform: scaleX(0);
+}
+
+.reveal-on [data-rv='in'] .draw-line::after,
+.reveal-on .draw-line[data-rv='in']::after {
+  animation: draw-line 760ms var(--ease) both;
+  animation-delay: calc(var(--rv-d, 0s) + 220ms);
+}
+
+@keyframes draw-line {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ---------- reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-burst,
+  .fx-cursor,
+  .fx-glare {
+    display: none;
+  }
+
+  .split-ch {
+    animation: none !important;
+  }
+
+  .draw-line::after {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .fx-progress span {
+    will-change: auto;
+  }
+}
+
+/* View transitions: the cursor and page chrome stay put while the page swaps */
+.fx-cursor {
+  view-transition-name: fx-cursor;
+}
+
+.fx-top {
+  view-transition-name: fx-top;
+}
+
+::view-transition-group(fx-cursor),
+::view-transition-group(fx-top),
+::view-transition-new(fx-cursor),
+::view-transition-new(fx-top) {
+  animation: none;
+}
+
+::view-transition-old(fx-cursor),
+::view-transition-old(fx-top) {
+  display: none;
+}
+
+@media print {
+  .fx-progress,
+  .fx-top,
+  .fx-cursor {
+    display: none !important;
+  }
+}
+
+/* small mono section titles get a shorter, thinner line */
+.faq-section-title.draw-line::after {
+  width: 32px;
+  height: 2px;
+}

@@ -1,0 +1,200 @@
+/* Live mode: the hands-free switch, interim captions and the headphones tip. */
+
+.live-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  flex-wrap: wrap;
+  min-height: 44px;
+}
+
+.live-switch {
+  --track: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px 0 8px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease),
+    background-color var(--dur-2) var(--ease);
+}
+
+.live-switch:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.live-switch:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.live-knob {
+  position: relative;
+  width: var(--track);
+  height: 20px;
+  border-radius: 999px;
+  background: var(--line-2);
+  transition: background-color var(--dur-2) var(--ease);
+}
+
+.live-knob::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--text-3);
+  transition:
+    translate var(--dur-2) var(--ease-spring),
+    background-color var(--dur-2) var(--ease);
+}
+
+.live-switch.on {
+  color: var(--you-ink);
+  border-color: color-mix(in srgb, var(--you) 55%, transparent);
+  background: color-mix(in srgb, var(--you) 10%, transparent);
+}
+
+.live-switch.on .live-knob {
+  background: color-mix(in srgb, var(--you) 45%, transparent);
+}
+
+.live-switch.on .live-knob::before {
+  translate: calc(var(--track) - 20px) 0;
+  background: var(--you);
+}
+
+/* Breathing ring while listening; still while connecting or muted. */
+.live-switch.on[data-status='live']:not(.muted) .live-knob::before {
+  animation: live-breathe 1.6s var(--ease-in-out) infinite;
+}
+
+.live-switch.muted .live-knob::before {
+  background: var(--text-3);
+}
+
+@keyframes live-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--you) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--you) 0%, transparent);
+  }
+}
+
+.live-peer {
+  font-size: var(--fs-xs);
+  color: var(--them-ink);
+}
+
+.live-peer::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--them);
+  vertical-align: middle;
+}
+
+.live-captions {
+  width: min(100%, 34rem);
+  display: grid;
+  gap: 4px;
+  padding: 0 var(--s2);
+}
+
+.live-caption {
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--text-2);
+  background: color-mix(in srgb, var(--line) 40%, transparent);
+  overflow-wrap: anywhere;
+  animation: live-caption-in var(--dur-2) var(--ease) both;
+}
+
+.live-caption.you {
+  border: 1px solid color-mix(in srgb, var(--you) 45%, transparent);
+}
+
+.live-caption.them {
+  border: 1px solid color-mix(in srgb, var(--them) 45%, transparent);
+}
+
+.live-who {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-right: 4px;
+}
+
+@keyframes live-caption-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+.live-tip {
+  margin: 0;
+  max-width: 30rem;
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  text-align: center;
+}
+
+.live-tip-close {
+  margin-left: 4px;
+  padding: 2px 8px;
+  min-height: 28px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.live-badge {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--you) 45%, transparent);
+  color: var(--you-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-switch.on[data-status='live']:not(.muted) .live-knob::before,
+  .live-caption {
+    animation: none;
+  }
+  .live-knob::before {
+    transition: none;
+  }
+}

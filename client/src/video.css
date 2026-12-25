@@ -1,0 +1,218 @@
+/* The pictures in a call. They share the screen with the captions, so they never take more than a third of it. */
+.video-stage {
+  grid-area: video;
+  display: flex;
+  justify-content: center;
+  gap: var(--s2);
+  height: min(34dvh, 320px);
+  flex: none;
+  padding-bottom: var(--s2);
+}
+
+.video-tile {
+  position: relative;
+  flex: 0 1 calc(min(34dvh, 320px) * 4 / 3);
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #120c09;
+}
+
+.video-tile video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.video-tile.mine video {
+  transform: scaleX(-1);
+}
+
+.video-tile figcaption {
+  position: absolute;
+  inset: auto auto 8px 8px;
+  max-width: calc(100% - 16px);
+  overflow: hidden;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 62%);
+  color: #fff;
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.call-actions .camera-btn {
+  flex: none;
+  gap: var(--s2);
+}
+
+.call-actions .camera-btn[aria-pressed='true'] {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.camera-words {
+  display: none;
+}
+
+/* Beside the conversation the panel has room to say what the button does. */
+@media (min-width: 1024px) and (min-height: 780px) {
+  .call-actions {
+    flex-wrap: wrap;
+  }
+
+  .call-actions .camera-btn {
+    flex: 1 0 100%;
+  }
+
+  .camera-words {
+    display: grid;
+    text-align: left;
+    line-height: 1.25;
+  }
+
+  .camera-words small {
+    font-weight: 400;
+    color: var(--text-3);
+  }
+}
+
+/* Phones: one row, low enough that the talk button and the captions stay in view. */
+@media (max-width: 767px) {
+  .video-stage {
+    height: 21dvh;
+  }
+}
+
+/* The picture takes height from the feed and the talk button, so End call stays within reach. */
+@media (max-width: 767px) {
+  .call:has(.video-stage) .feed {
+    min-height: 88px;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 720px) and (orientation: portrait) {
+  .video-stage {
+    height: 17dvh;
+  }
+
+  .call:has(.video-stage) .talk-dock {
+    --orb: 112px;
+  }
+}
+
+/* five or more cameras: two rows of four */
+.video-stage:has(> :nth-child(5)) {
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
+}
+
+/* Upright phones and tablets: pictures push the buttons down, so the topic list steps aside to keep End call on screen. */
+@media (max-width: 1023px) and (orientation: portrait) {
+  .call:has(.video-stage) .starters {
+    display: none;
+  }
+
+  .call:has(.video-stage) .feed {
+    min-height: 60px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
+  .video-stage {
+    height: 22dvh;
+  }
+}
+
+/* Easy mode on a phone: three buttons share the row, each wide enough for its whole label. */
+@media (max-width: 767px) {
+  html[data-easy='1'] .talk-dock .call-actions .btn {
+    flex: 1 0 auto;
+    padding-inline: 4px;
+  }
+
+  html[data-easy='1'] .talk-dock .call-actions .camera-btn {
+    flex: none;
+    width: 56px;
+  }
+}
+
+/* Easy mode on a phone: while pictures show, the big button gets lower and the topic list steps aside,
+   so End call never drops off the screen. */
+@media (max-width: 767px) and (orientation: portrait) {
+  html[data-easy='1'] .call:has(.video-stage) .orb-stage {
+    height: 17dvh;
+  }
+
+  html[data-easy='1'] .call:has(.video-stage) .talk {
+    --talk: 17dvh;
+  }
+
+  html[data-easy='1'] .call:has(.video-stage) .talk-btn {
+    flex-direction: row;
+    border-radius: 28px;
+  }
+
+  html[data-easy='1'] .call:has(.video-stage) .talk-btn svg {
+    flex: none;
+    width: 40px;
+    height: 40px;
+  }
+
+  html[data-easy='1'] .call:has(.video-stage) .talk-btn::after {
+    padding-inline: 0;
+    font-size: 1.35rem;
+  }
+
+  html[data-easy='1'] .call:has(.video-stage) .starters {
+    display: none;
+  }
+
+  html[data-easy='1'] .call:has(.video-stage) .feed {
+    min-height: 60px;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 720px) and (orientation: portrait) {
+  html[data-easy='1'] .call:has(.video-stage) .people-strip {
+    display: none; /* the names are in the header */
+  }
+}
+
+/* a small phone with the browser's bars showing */
+@media (max-width: 767px) and (max-height: 600px) and (orientation: portrait) {
+  html[data-easy='1'] .video-stage {
+    height: 12dvh;
+  }
+
+  html[data-easy='1'] .talk-dock .talk-row .orb-stage {
+    height: 17dvh;
+  }
+
+  html[data-easy='1'] .talk-dock .talk-row .talk {
+    --talk: 17dvh;
+  }
+
+  html[data-easy='1'] .talk-dock .talk-row .talk-btn {
+    flex-direction: row;
+    border-radius: 28px;
+  }
+
+  html[data-easy='1'] .talk-dock .talk-row .talk-btn svg {
+    flex: none;
+  }
+
+  html[data-easy='1'] .talk-dock .talk-row .talk-btn::after {
+    padding-inline: 0;
+    font-size: 1.35rem;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 720px) and (orientation: portrait) {
+  html[data-easy='1'] .call-notes .starters {
+    display: none;
+  }
+}

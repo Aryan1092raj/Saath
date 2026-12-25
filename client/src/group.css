@@ -1,0 +1,316 @@
+/* ---------- group calls: up to eight people, one colour each ---------- */
+
+/* One custom property per person colour, so every piece below reads the same --tone. */
+[data-tone='you'] {
+  --tone: var(--you);
+  --tone-ink: var(--you-ink);
+  --tone-tint: var(--you-tint);
+  --tone-on: var(--on-primary);
+}
+
+[data-tone='them'] {
+  --tone: var(--them);
+  --tone-ink: var(--them-ink);
+  --tone-tint: var(--them-tint);
+  --tone-on: var(--on-accent);
+}
+
+[data-tone='m3'] {
+  --tone: var(--m3);
+  --tone-ink: var(--m3-ink);
+  --tone-tint: var(--m3-tint);
+  --tone-on: #fff;
+}
+
+[data-tone='m4'] {
+  --tone: var(--m4);
+  --tone-ink: var(--m4-ink);
+  --tone-tint: var(--m4-tint);
+  --tone-on: #fff;
+}
+
+[data-tone='m5'] {
+  --tone: var(--m5);
+  --tone-ink: var(--m5-ink);
+  --tone-tint: var(--m5-tint);
+  --tone-on: #fff;
+}
+
+[data-tone='m6'] {
+  --tone: var(--m6);
+  --tone-ink: var(--m6-ink);
+  --tone-tint: var(--m6-tint);
+  --tone-on: #fff;
+}
+
+[data-tone='m7'] {
+  --tone: var(--m7);
+  --tone-ink: var(--m7-ink);
+  --tone-tint: var(--m7-tint);
+  --tone-on: #fff;
+}
+
+[data-tone='m8'] {
+  --tone: var(--m8);
+  --tone-ink: var(--m8-ink);
+  --tone-tint: var(--m8-tint);
+  --tone-on: #fff;
+}
+
+.avatar[data-tone] {
+  background: var(--tone);
+  color: var(--tone-on);
+}
+
+.avatar.add {
+  background: var(--surface-2);
+  color: var(--text-2);
+  border: 1px dashed var(--line-2);
+  cursor: pointer;
+  font-size: 1.1rem;
+}
+
+/* ---------- who is here ---------- */
+
+.people-strip {
+  list-style: none;
+  margin: 0 0 var(--s3);
+  padding: 0;
+  display: flex;
+  gap: var(--s2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.people-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.person {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 5px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  transition:
+    border-color var(--dur-2),
+    background var(--dur-2),
+    opacity var(--dur-2);
+}
+
+.person.away {
+  opacity: 0.62;
+}
+
+.person.speaking {
+  background: var(--tone-tint);
+  border-color: color-mix(in srgb, var(--tone) 55%, transparent);
+}
+
+.person-avatar {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 0.75rem;
+  background: var(--tone, var(--surface));
+  color: var(--tone-on, var(--text-2));
+}
+
+.person.speaking .person-avatar::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--tone);
+  animation: person-ping 1.3s ease-out infinite;
+}
+
+.person-avatar .presence {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--surface-2);
+  background: var(--text-3);
+}
+
+.person-avatar .presence.on {
+  background: var(--success);
+}
+
+.person-text {
+  display: grid;
+  line-height: 1.15;
+  min-width: 0;
+}
+
+.person-name {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--tone-ink, var(--text));
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.person-lang {
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+.person-live {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--success);
+}
+
+.person-add {
+  padding: 0;
+  border-style: dashed;
+  background: transparent;
+}
+
+.person-invite {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 5px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.person-invite .person-avatar {
+  background: var(--surface);
+  color: var(--text-2);
+  border: 1px dashed var(--line-2);
+  font-size: 1rem;
+}
+
+.person-invite:hover .person-avatar,
+.person-invite[aria-expanded='true'] .person-avatar {
+  border-color: var(--primary);
+  color: var(--you-ink);
+}
+
+@keyframes person-ping {
+  from {
+    opacity: 0.8;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+/* ---------- invite panel ---------- */
+
+.invite-panel {
+  margin: 0 0 var(--s3);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-sm, 12px);
+  border: 1px dashed var(--line-2);
+  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+  display: grid;
+  gap: var(--s2);
+  justify-items: start;
+  animation: pop var(--dur-3) var(--ease) both;
+}
+
+.invite-panel .code-tag {
+  font-size: 1.25rem;
+  letter-spacing: 0.18em;
+}
+
+/* ---------- feed: each speaker in their own colour ---------- */
+
+.bubble[data-tone]:not(.mine) {
+  border-color: color-mix(in srgb, var(--tone) 35%, transparent);
+}
+
+.bubble[data-tone]:not(.mine) .who {
+  color: var(--tone-ink);
+}
+
+.bubble[data-tone]:not(.mine).playing {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--tone) 55%, transparent);
+}
+
+.bubble .translation.missing {
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  color: var(--text-3);
+  font-style: italic;
+}
+
+.bubble .heard-in {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--text-3);
+}
+
+.live-caption[data-tone]:not(.you) .live-who {
+  color: var(--tone-ink);
+}
+
+.state-chip[data-mode='m3'],
+.state-chip[data-mode='m4'] {
+  color: var(--tone-ink);
+  border-color: color-mix(in srgb, var(--tone) 50%, transparent);
+}
+
+.state-chip[data-mode='m3'] {
+  --tone: var(--m3);
+  --tone-ink: var(--m3-ink);
+}
+
+.state-chip[data-mode='m4'] {
+  --tone: var(--m4);
+  --tone-ink: var(--m4-ink);
+}
+
+.state-chip[data-mode='m3']::before,
+.state-chip[data-mode='m4']::before {
+  background: var(--tone);
+  animation: ping 1.2s ease-out infinite;
+}
+
+/* ---------- the room is full ---------- */
+
+.call-full .seat-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: var(--s2) 0 var(--s3);
+}
+
+.call-full .seat {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--tone);
+  border: 2px solid var(--bg);
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .person.speaking .person-avatar::after {
+    animation: none;
+    opacity: 0.6;
+  }
+}

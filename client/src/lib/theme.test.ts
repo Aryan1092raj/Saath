@@ -33,8 +33,9 @@ it.each([
   ['fern', 'fern', 'light'],
   ['bloom', 'bloom', 'light'],
   ['dusk', 'dusk', 'dark'],
-  ['toString', 'ember', 'dark'],
-  ['fern-blue', 'ember', 'dark'],
+  ['', 'ember', 'light'],
+  ['toString', 'ember', 'light'],
+  ['fern-blue', 'ember', 'light'],
 ])('reads the older or unknown saved theme %s', (saved, colour, mode) => {
   localStorage.setItem('saath.theme', saved)
   expect(loadTheme()).toEqual({ colour, mode })

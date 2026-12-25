@@ -76,7 +76,7 @@ describe('index.html', () => {
 describe('manifest', () => {
   it('names the app, uses the Ember colours and points at icons that exist', () => {
     const m = JSON.parse(manifestText)
-    expect(m).toMatchObject({ short_name: 'Saath', display: 'standalone', start_url: '/', theme_color: '#1B1310', background_color: '#1B1310' })
+    expect(m).toMatchObject({ short_name: 'Saath', display: 'standalone', start_url: '/', theme_color: '#FBF1E8', background_color: '#FBF1E8' })
     const sizes = m.icons.map((i: { sizes: string }) => i.sizes)
     expect(sizes).toContain('192x192')
     expect(sizes).toContain('512x512')

@@ -20,7 +20,8 @@ printf '{"SAATH_PROXY_SECRET":"%s"}' "$SAATH_PROXY_SECRET" > "$tmp/secrets.json"
     "$SAATH_PROXY_SECRET" "${SAATH_DAILY_CALL_CAP:-1000}" "$SAATH_HOST"
 } > "$tmp/.env"
 
-docker compose build
+docker compose build --build-arg "VITE_SITE_URL=${SAATH_SITE_URL:-https://saath.llm-atlas.workers.dev}" \
+  --build-arg "SAATH_VERSION=$(git rev-parse --short HEAD)"
 docker save saath:local | gzip | remote 'gunzip | docker load'
 tar -C "$tmp" -cf - .env -C "$PWD/deploy/azure" docker-compose.yml Caddyfile | remote 'umask 077; tar -C /opt/saath -xf -'
 remote 'cd /opt/saath && docker compose up -d'

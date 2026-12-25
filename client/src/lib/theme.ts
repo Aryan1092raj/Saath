@@ -13,11 +13,11 @@ export interface Theme {
   mode: Mode
 }
 
-/** Reads a saved theme like "fern-dark". Also reads the older single names; anything else is Ember dark. */
+/** Reads a saved theme like "fern-dark". Also reads the older single names; anything else is Ember light. */
 export function parseTheme(saved: string | null | undefined): Theme {
-  const older: Record<string, string> = { light: 'ember-light', fern: 'fern-light', bloom: 'bloom-light', dusk: 'dusk-dark' }
+  const older: Record<string, string> = { dark: 'ember-dark', light: 'ember-light', fern: 'fern-light', bloom: 'bloom-light', dusk: 'dusk-dark' }
   const [, colour, mode] = /^(ember|fern|bloom|dusk)-(dark|light)$/.exec(older[saved ?? ''] ?? saved ?? '') ?? []
-  return colour ? { colour: colour as Colour, mode: mode as Mode } : { colour: 'ember', mode: 'dark' }
+  return colour ? { colour: colour as Colour, mode: mode as Mode } : { colour: 'ember', mode: 'light' }
 }
 
 /** Paints a theme: page colours, the browser's own bar, and the tab icon. */

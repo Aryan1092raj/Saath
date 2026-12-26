@@ -181,7 +181,7 @@ export function Schedules({ user, onBack }: { user: User; onBack: () => void }) 
           A call they can <em>count on</em>
         </h1>
         <p className="muted">
-          Pick a day and time. When it comes, Saath shows a reminder with things to talk about, and one tap rings them.
+          Pick a day and time. When it comes, Saath shows a reminder with things to talk about. One tap rings them.
         </p>
       </header>
 

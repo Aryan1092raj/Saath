@@ -52,7 +52,7 @@ export function Privacy({ onClose, onOpenTerms }: { onClose: () => void; onOpenT
     <LegalPage
       eyebrow="Saath · Privacy"
       title="Privacy policy"
-      intro="What Saath keeps, where your voice and words go, and how to take them back."
+      intro="What Saath keeps, where your voice and words go and how to take them back."
       onClose={onClose}
       onOpenOther={onOpenTerms}
       otherLabel="Read the terms"
@@ -60,11 +60,11 @@ export function Privacy({ onClose, onOpenTerms }: { onClose: () => void; onOpenT
       <section>
         <h2 className="h2">The short version</h2>
         <ul>
-          <li>Saath keeps what it needs to run your calls and show your history, and nothing to sell.</li>
+          <li>Saath keeps what it needs to run your calls and show your history. It keeps nothing to sell.</li>
           <li>Your speech, text and photos go to Sarvam AI to be written down, translated and spoken.</li>
           <li>If you use Ask Saath, your request goes to Sarvam AI. It goes to Google Gemini or Groq only when Sarvam can’t
             answer and the person running Saath has set those up.</li>
-          <li>There are no ads and no tracking cookies. Usage counts are anonymous, and you can turn them off.</li>
+          <li>There are no ads and no tracking cookies. Usage counts are anonymous. You can turn them off.</li>
           <li>You can download your data, delete your cloned voice, or delete your account, in Settings.</li>
         </ul>
       </section>
@@ -83,7 +83,7 @@ export function Privacy({ onClose, onOpenTerms }: { onClose: () => void; onOpenT
           </li>
           <li>
             <strong>Your calls:</strong> what you say is recorded on your device and sent to the Saath server. Saath keeps
-            who was in each call, the text of what was said and its translation, and the translated audio it made in
+            who was in each call, the text of what was said and its translation, plus the translated audio it made in
             your voice or a standard voice. It does not keep your original recordings.
           </li>
           <li>
@@ -93,7 +93,7 @@ export function Privacy({ onClose, onOpenTerms }: { onClose: () => void; onOpenT
           <li>
             <strong>Everything else you make:</strong> voice notes, voice letters, wishes, photos or PDFs you share in a
             call, memory-book recaps, nicknames and dates you save for family, planned weekly calls and call alerts,
-            and choices like easy mode.
+            plus choices like easy mode.
           </li>
         </ul>
       </section>
@@ -117,18 +117,18 @@ export function Privacy({ onClose, onOpenTerms }: { onClose: () => void; onOpenT
           </li>
           <li>
             <strong>Ask Saath</strong>, only when you use it: Sarvam AI receives what you asked, the last few messages
-            with the assistant, the draft you are working on in it, and your name and language and those of your family
+            with the assistant, the draft you are working on in it, plus your name and language and those of your family
             on Saath. If you speak, Sarvam writes it down first. <strong>Google Gemini or Groq</strong> receive the same
             request, but not your recording, only when Sarvam can’t answer and the person running Saath has set those
             up. Ask Saath doesn’t send any of them your calls or the letters and notes you have sent or received.
           </li>
           <li>
             <strong>Video</strong>, only when someone turns a camera on: the picture goes straight between your devices,
-            or through a relay when they can’t connect directly, and Saath doesn’t record it. The people in the call, and
-            the Google service that helps devices find each other, can see your IP address.
+            or through a relay when they can’t connect directly. Saath doesn’t record it. The people in the call and
+            the Google service that helps devices find each other can see your IP address.
           </li>
           <li>
-            <strong>The people in your calls</strong> see what you say there, and the call memory. Family you send notes,
+            <strong>The people in your calls</strong> see what you say there and the call memory. Family you send notes,
             letters or wishes to see those.
           </li>
           <li>
@@ -136,7 +136,7 @@ export function Privacy({ onClose, onOpenTerms }: { onClose: () => void; onOpenT
             write standard access logs (such as IP address, time and the address requested).
           </li>
         </ul>
-        <p>Saath does not sell your data, does not show ads, and does not share your data with advertisers.</p>
+        <p>Saath does not sell your data, does not show ads and does not share your data with advertisers.</p>
       </section>
 
       <section>
@@ -144,7 +144,7 @@ export function Privacy({ onClose, onOpenTerms }: { onClose: () => void; onOpenT
         <p>
           Saath uses your browser’s storage (local and session storage), not cookies, for: your sign-in (your profile
           and a private sign-in key), your choices (theme, captions, live mode, easy mode, 3D effects), which tips and
-          notices you have seen, the last call you were in (so a reload can find its recap), and whether you turned
+          notices you have seen, the last call you were in (so a reload can find its recap) and whether you turned
           usage counts off. These are needed for the app to work and stay on this device. The server keeps only a
           scrambled copy (a hash) of each sign-in key, with when it was made and last used and your browser’s
           user-agent text (which names the browser and system), so you can see your devices in Settings.
@@ -184,7 +184,7 @@ export function Privacy({ onClose, onOpenTerms }: { onClose: () => void; onOpenT
             <strong>Delete my account</strong> (Settings, type DELETE) removes your name, email, Google link, voice
             consent and cloned voice (Saath asks Sarvam to delete it too), the notes, letters, wishes and photos you sent
             with their audio, your recaps, the nicknames and dates you saved, care notes about you, the audio of what you
-            said in calls, and every sign-in. Calls you shared stay in the other person’s history as text, with your
+            said in calls, plus every sign-in. Calls you shared stay in the other person’s history as text, with your
             name shown as “Deleted user”, so their history still makes sense. The words of calls you had only with Dost
             (our AI) are erased.
           </li>
@@ -229,7 +229,7 @@ export function Terms({ onClose, onOpenPrivacy }: { onClose: () => void; onOpenP
         <h2 className="h2">What Saath is</h2>
         <p>
           Saath translates calls, notes and letters between family members, in each person’s own voice. It was built for
-          the Sarvam AI Year-End Hackathon 2026. It is free to use, offered as it is, and may change, pause or stop at
+          the Sarvam AI Year-End Hackathon 2026. It is free to use and offered as it is. It may change, pause or stop at
           any time.
         </p>
       </section>
@@ -248,9 +248,9 @@ export function Terms({ onClose, onOpenPrivacy }: { onClose: () => void; onOpenP
       <section>
         <h2 className="h2">Using it fairly</h2>
         <ul>
-          <li>Only clone your own voice, and only after you agree to it in the app.</li>
+          <li>Only clone your own voice and only after you agree to it in the app.</li>
           <li>Don’t use Saath to pretend to be someone else, to deceive, harass or threaten anyone, or to break the law.</li>
-          <li>Only share photos and documents you are allowed to share, and call people who know Saath is translating.</li>
+          <li>Only share photos and documents you are allowed to share. Only call people who know Saath is translating.</li>
           <li>Don’t try to break, overload or get around the limits of the service, or reach other people’s calls.</li>
           <li>Keep your devices and call codes to yourself. Anyone with your sign-in on a device can use your account.</li>
         </ul>
@@ -260,7 +260,7 @@ export function Terms({ onClose, onOpenPrivacy }: { onClose: () => void; onOpenP
       <section>
         <h2 className="h2">Your content</h2>
         <p>
-          What you say and make stays yours. You let Saath store it, process it, and send it to Sarvam AI as needed to
+          What you say and make stays yours. You let Saath store it, process it and send it to Sarvam AI as needed to
           run the features you use, as the privacy policy explains. You can download or delete it in Settings.
         </p>
       </section>
@@ -268,7 +268,7 @@ export function Terms({ onClose, onOpenPrivacy }: { onClose: () => void; onOpenP
       <section>
         <h2 className="h2">Other services</h2>
         <p>
-          Saath relies on Sarvam AI for speech, translation and voices, and optionally on Google for sign-in. Those
+          Saath relies on Sarvam AI for speech, translation and voices. It optionally relies on Google for sign-in. Those
           services have their own terms. If they are slow or down, parts of Saath may not work.
         </p>
       </section>
@@ -277,7 +277,7 @@ export function Terms({ onClose, onOpenPrivacy }: { onClose: () => void; onOpenP
         <h2 className="h2">No promises</h2>
         <p>
           Saath is a hackathon project. As far as the law allows, it comes with no guarantee that it will be available,
-          accurate or keep your data forever, and its makers are not responsible for losses from using it. Keep your own
+          accurate or keep your data forever. As far as the law allows, its makers are not responsible for losses from using it. Keep your own
           copy of anything that matters (Settings, Download my data).
         </p>
       </section>

@@ -368,7 +368,7 @@ export function Letters({ user, onBack, writeTo }: { user: User; onBack: () => v
             label="How a letter works"
             items={[
               { icon: <MicIcon />, title: 'Just speak', text: 'Up to five minutes, in your own language.' },
-              { icon: <TranslateIcon />, title: 'Saath writes it up', text: 'Tidied, and put into their language.' },
+              { icon: <TranslateIcon />, title: 'Saath writes it up', text: 'Tidied and put into their language.' },
               { icon: <SpeakerIcon />, title: 'They read or listen', text: 'Now, or on a day you choose, like a birthday.' },
             ]}
           />

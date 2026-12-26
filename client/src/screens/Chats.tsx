@@ -291,7 +291,7 @@ function Thread({ user, chat, names, onBack }: {
       </header>
       {leaving && (
         <div className="chat-confirm" role="alertdialog" aria-label="Leave this chat?">
-          <p>Leave this chat? The others keep it, and you will not see it again.</p>
+          <p>Leave this chat? The others keep it. You will not see it again.</p>
           <div className="btn-row">
             <button type="button" className="btn btn-ink btn-sm" onClick={() => void leave()}>
               Leave chat
@@ -429,7 +429,7 @@ export function Chats({ user, onOpenFamily }: { user: User; onOpenFamily: () => 
           <NoteIcon width={32} height={32} className="tint-them" />
           <h2 className="h2">One chat for the whole family</h2>
           <p className="muted">
-            You write in English, Papa reads it in Hindi, and Paati reads it in Tamil. No one has to switch languages.
+            You write in English, Papa reads it in Hindi and Paati reads it in Tamil. No one has to switch languages.
           </p>
           <button type="button" className="btn btn-primary" onClick={() => setMaking(true)}>
             Start a family chat

@@ -34,7 +34,7 @@ const INTERACTIVE = 'a[href], button, [role="button"], [role="tab"], [role="link
 
 /** Labels for markup without a data-cursor attribute (screens owned elsewhere). */
 export const DEFAULT_LABELS: [selector: string, label: string][] = [
-  ['.talk-btn', 'Hold'],
+  ['.talk-btn', 'Talk'],
   ['.bridge-hit', 'Play'],
   ['.bridge-stage, .ribbon-band, .constellation, .orb-stage, .ring-wrap.talk-orb', 'Drag'],
 ]

@@ -12,7 +12,7 @@ import '../landing.css'
 export const HOW_STEPS: { title: string; text: string; tag: string; icon: ReactNode }[] = [
   {
     title: 'Speak',
-    text: 'Hold the button and talk in your own language, up to 30 seconds a turn. Mixing in English is fine.',
+    text: 'Tap the button, talk in your own language, then tap again to send. Up to 30 seconds a turn. Mixing in English is fine.',
     tag: 'Saaras v4',
     icon: <MicIcon />,
   },
@@ -39,7 +39,7 @@ export const FEATURES: { title: string; text: string; tag: string; icon: ReactNo
   },
   {
     title: 'Live translated calls',
-    text: 'Share a 6-character code and talk. Hold to talk, or switch on Live and just speak. Every turn shows what was said and its translation.',
+    text: 'Share a 6-character code and talk. Tap or hold the button to talk, or switch on Live and just speak. Every turn shows what was said and its translation.',
     tag: 'Saaras v4 + Sarvam-Translate',
     icon: <WaveIcon />,
   },
@@ -51,7 +51,7 @@ export const FEATURES: { title: string; text: string; tag: string; icon: ReactNo
   },
   {
     title: 'Translated voice notes',
-    text: 'Busy? Leave a note. They hear it in their language, in your voice, and can reply with one of their own.',
+    text: 'Busy? Leave a note. They hear it in their language and in your voice. They can reply with one of their own.',
     tag: 'Your voice or Bulbul v4',
     icon: <NoteIcon />,
   },
@@ -81,7 +81,7 @@ export const FEATURES: { title: string; text: string; tag: string; icon: ReactNo
   },
   {
     title: 'Care notes and streaks',
-    text: 'A gentle reminder when someone mentions their health or a promise, and a dot for every week you call.',
+    text: 'A gentle reminder when someone mentions their health or a promise. You also get a dot for every week you call.',
     tag: 'Sarvam Prism',
     icon: <FlameIcon />,
   },

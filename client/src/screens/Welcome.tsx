@@ -144,7 +144,7 @@ export function Welcome({ invited, onDone }: { invited: string | null; onDone: (
             />
           </h1>
           <p className="lede rise" style={{ ['--d' as string]: '0.08s' }}>
-            You speak English. Nani hears Tamil, and it still sounds like you. She answers in Tamil, and you hear it in
+            You speak English. Nani hears Tamil and it still sounds like you. She answers in Tamil and you hear it in
             English, in her voice.
           </p>
 

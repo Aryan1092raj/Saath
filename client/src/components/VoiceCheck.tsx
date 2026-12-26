@@ -45,7 +45,7 @@ export function VoiceCheck() {
         Check a clip
       </h2>
       <p className="muted" id={`${id}-about`}>
-        Find out if a recording was made with Sarvam voice cloning. The clip is sent to Sarvam for checking, and Saath
+        Find out if a recording was made with Sarvam voice cloning. The clip is sent to Sarvam for checking. Saath
         does not keep it.
       </p>
       <div className="field">

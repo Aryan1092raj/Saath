@@ -189,7 +189,7 @@ describe('Guide', () => {
     expect(dots).toHaveLength(GUIDE_STEP_COUNT)
     await act(async () => (dots[3] as HTMLButtonElement).click())
     expect(dots[3].getAttribute('aria-current')).toBe('step')
-    expect(guideTitle()).toContain('Hold to talk')
+    expect(guideTitle()).toContain('Tap to talk')
 
     await press('Escape')
     expect(onDone).toHaveBeenCalledWith('skipped')

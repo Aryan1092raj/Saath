@@ -79,7 +79,7 @@ function PollList({ user, onBack, onOpen }: { user: User; onBack: () => void; on
         <h1 className="display">
           A time that <em>suits everyone</em>
         </h1>
-        <p className="muted">Pick a few days and send. Everyone marks when they are free, and Saath shows the best time.</p>
+        <p className="muted">Pick a few days and send. Everyone marks when they are free. Saath shows the best time.</p>
       </header>
 
       <div className="family-time-cols">
@@ -453,7 +453,7 @@ function PollPage({ id, user, onBack }: { id: number; user: User; onBack: () => 
           <p id={`${ids}-ask`}>
             {asking === 'delete'
               ? 'Delete this poll and everyone’s answers?'
-              : `Choose ${formatSlot(asking.slot)}? This closes the poll, and nobody can change their times after.`}
+              : `Choose ${formatSlot(asking.slot)}? This closes the poll. Nobody can change their times after.`}
           </p>
           <div className="btn-row">
             <button
@@ -523,8 +523,8 @@ function PollPage({ id, user, onBack }: { id: number; user: User; onBack: () => 
               When are you free?
             </h2>
             <p className="muted family-time-how" id={`${ids}-how`}>
-              Tap a time, or drag across many. On a phone, hold for a moment first. With a keyboard, use the arrow keys and Space, and
-              hold Shift to copy a mark along.
+              Tap a time, or drag across many. On a phone, hold for a moment first. With a keyboard, use the arrow keys and Space.
+              Hold Shift to copy a mark along.
             </p>
             <TimeGrid
               slots={poll.slots}

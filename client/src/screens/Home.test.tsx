@@ -450,6 +450,6 @@ describe('RecordNote screen', () => {
     )
     expect(container.querySelector('h1')?.textContent).toBe('A note for Nani')
     expect(container.textContent).toContain('Nani hears it in தமிழ், in your voice.')
-    expect(container.querySelector('[aria-label="Hold to record a note for Nani"]')).not.toBeNull()
+    expect(container.querySelector('[aria-label="Tap or hold to record a note for Nani"]')).not.toBeNull()
   })
 })

@@ -70,7 +70,7 @@ export function NextCall({
       ) : (
         <p className="next-call-line">
           <PhoneIcon width={18} height={18} className="tint-them" />
-          <span>Plan a weekly call, and Saath will remind you both.</span>
+          <span>Plan a weekly call and Saath will remind you both.</span>
         </p>
       )}
       {missed.map((s) => (

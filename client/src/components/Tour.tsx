@@ -17,7 +17,7 @@ const STEPS: Step[] = [
   {
     target: '.call-start',
     title: 'Start a call',
-    body: 'Press the button to get a short code. Send it to your family, and they join from their own phone.',
+    body: 'Press the button to get a short code. Send it to your family and they join from their own phone.',
   },
   {
     target: '.call-card .join',
@@ -55,7 +55,7 @@ const STEPS: Step[] = [
     screen: 'family-time',
     target: '.family-time .page-head',
     title: 'Find a time',
-    body: 'Pick some days. Everyone marks when they are free, and Saath shows the best time to call.',
+    body: 'Pick some days. Everyone marks when they are free. Saath shows the best time to call.',
   },
   {
     screen: 'settings',

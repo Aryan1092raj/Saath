@@ -19,7 +19,7 @@ export const DELETE_REMOVES = [
   'Your name, email, Google link and cloned voice (also deleted at Sarvam)',
   'Voice notes, letters and wishes you sent, with their audio',
   'Photos you shared in calls, your recaps and memory-book recaps',
-  'Nicknames and birthdays you saved, and care notes about you',
+  'Nicknames and birthdays you saved, plus care notes about you',
   'Every sign-in on every device',
 ]
 export const DELETE_KEEPS =
@@ -210,7 +210,7 @@ export function Settings({
         <h1 className="display">
           You, your voice, <em>your data</em>
         </h1>
-        <p className="muted">Change how Saath knows you, choose your defaults, and see or remove what is kept.</p>
+        <p className="muted">Change how Saath knows you, choose your defaults and see or remove what is kept.</p>
       </header>
 
       {error && <Notice onClose={() => setError(null)}>{error}</Notice>}

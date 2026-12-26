@@ -200,7 +200,7 @@ export function Assistant({
       <div className="assistant-log" aria-live="polite">
         {log.length === 0 && !busy && (
           <>
-            <p className="muted">Say or type what you need. I can open pages, call family or Dost, write letters and notes, and look things up on the web.</p>
+            <p className="muted">Say or type what you need. I can open pages, call family or Dost, write letters and notes or look things up on the web.</p>
             <div className="assistant-examples">
               {EXAMPLES.map((x) => (
                 <button key={x} type="button" className="chip chip-btn" onClick={() => setText(x)}>

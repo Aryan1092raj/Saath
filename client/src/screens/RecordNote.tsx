@@ -134,15 +134,15 @@ export function RecordNote({
           <div className="record-stage">
             <HoldToTalk
               recorder={recorder}
-              label={`Hold to record a note for ${to.displayName}`}
+              label={`Tap or hold to record a note for ${to.displayName}`}
               onRecorded={(rec) => {
                 setTake(rec)
                 setPhase('review')
               }}
-              onTooShort={() => setError('Hold the button a little longer while you speak.')}
+              onTooShort={() => setError('That was too short. Tap to record, tap again to stop. Or hold the button while you speak.')}
               onError={(err) => setError(err instanceof MicError ? err.message : describeError(err))}
             />
-            <p className="faint">Hold to record, let go when you're done</p>
+            <p className="faint">Tap to record, tap again to stop. Or hold the button while you speak.</p>
           </div>
         )}
 

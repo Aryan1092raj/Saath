@@ -43,8 +43,8 @@ describe('cursorStateFor', () => {
 
   it('knows a few classes it cannot add attributes to', () => {
     expect(cursorStateFor(el('<div class="orb-stage"><canvas id="t"></canvas></div>', '#t'))).toEqual({ mode: 'label', label: 'Drag', kind: 'disc' })
-    const hold = cursorStateFor(el('<div class="orb-stage"><button class="talk-btn" id="t"></button></div>', '#t'))
-    expect(hold).toEqual({ mode: 'label', label: 'Hold', kind: 'tag' })
+    const talk = cursorStateFor(el('<div class="orb-stage"><button class="talk-btn" id="t"></button></div>', '#t'))
+    expect(talk).toEqual({ mode: 'label', label: 'Talk', kind: 'tag' })
   })
 
   it('marks disabled controls and plain text', () => {

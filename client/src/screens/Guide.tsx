@@ -180,10 +180,10 @@ const STEPS: Step[] = [
         Speak <em>your</em> language. They hear <em className="them">theirs</em>.
       </>
     ),
-    body: "Talk the way you always do, Hinglish and all. Saath turns your words into their language, and their replies into yours.",
+    body: "Talk the way you always do, Hinglish and all. Saath turns your words into their language and their replies into yours.",
     tips: ['11 languages: Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia and English'],
     art: ArtLanguages,
-    lines: [<span lang="hi">नानी, आप कैसी हैं?</span>, 'Nani hears it in Tamil, and answers in Tamil'],
+    lines: [<span lang="hi">नानी, आप कैसी हैं?</span>, 'Nani hears it in Tamil and answers in Tamil'],
   },
   {
     short: 'Your voice',
@@ -192,9 +192,9 @@ const STEPS: Step[] = [
         Your words, in <em>your</em> voice.
       </>
     ),
-    body: 'Read a few lines for about 12 seconds, and Saath can speak your translated words in a voice that sounds like you. Only record your own voice, and only if you agree to it.',
+    body: 'Read a few lines for about 12 seconds. Saath can then speak your translated words in a voice that sounds like you. Only record your own voice and only if you agree to it.',
     tips: [
-      'Rather not? Skip it, and a clear standard voice speaks for you.',
+      'Rather not? Skip it and a clear standard voice speaks for you.',
       'Record or re-record any time from Home.',
     ],
     art: ArtVoice,
@@ -213,20 +213,20 @@ const STEPS: Step[] = [
     lines: ['You send K7PM4Q to Nani', 'Nani joins from her phone'],
   },
   {
-    short: 'Hold to talk',
+    short: 'Tap to talk',
     title: (
       <>
-        Hold to talk. <em>Let go to send.</em>
+        Tap to talk. <em>Tap again to send.</em>
       </>
     ),
-    body: 'Hold the big button while you speak, or hold Space on a computer. Let go, and they hear it in their language a few seconds later. Each turn can be up to 30 seconds.',
+    body: 'Tap the big button, speak, then tap again to send. Or hold the button while you speak and let go to send. On a computer, Space works the same way. They hear it in their language a few seconds later. Each turn can be up to 30 seconds.',
     tips: [
       'Tap "Join with audio" first so your phone can play sound.',
       'A quiet room and the phone close to your mouth work best.',
       'Take turns, like a walkie-talkie.',
     ],
     art: ArtHold,
-    lines: ['Hold the button and speak', 'Let go. Nani hears it in her language'],
+    lines: ['Tap the button and speak', 'Tap again. Nani hears it in her language'],
   },
   {
     short: 'After the call',
@@ -246,7 +246,7 @@ const STEPS: Step[] = [
         See <em>a whole call</em>.
       </>
     ),
-    body: 'Asha speaks English and her grandmother speaks Tamil. Watch them start a call, talk, and see what Saath keeps for next time. Then Asha talks to Dost, our AI. It takes about two and a half minutes and has subtitles.',
+    body: 'Asha speaks English and her grandmother speaks Tamil. Watch them start a call, talk and see what Saath keeps for next time. Then Asha talks to Dost, our AI. It takes about two and a half minutes and has subtitles.',
     video: { src: '/demo.mp4', poster: '/demo-poster.jpg', label: 'Demo of a translated call in Saath, with subtitles' },
   },
 ]

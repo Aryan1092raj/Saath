@@ -37,7 +37,7 @@ export function htmlLang(code: string | null | undefined): string {
  */
 export const VOICE_SCRIPTS: Record<LangCode, string> = {
   'en-IN':
-    'Hello! This is my voice. I am recording it so my family can hear me in their own language. Today I am thinking of everyone at home, and I hope we talk soon.',
+    'Hello! This is my voice. I am recording it so my family can hear me in their own language. Today I am thinking of everyone at home and I hope we talk soon.',
   'hi-IN':
     'नमस्ते! यह मेरी आवाज़ है। यह इसलिए रिकॉर्ड हो रही है ताकि मेरा परिवार मुझे अपनी भाषा में सुन सके। आज मुझे घर की बहुत याद आ रही है।',
   'ta-IN':

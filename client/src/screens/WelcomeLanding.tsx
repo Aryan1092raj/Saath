@@ -99,6 +99,7 @@ export const SARVAM_PRODUCTS: { name: string; role: string }[] = [
   { name: 'Sarvam Vision', role: 'reads shared photos' },
   { name: 'Sarvam Prism', role: 'care notes after a call' },
   { name: 'Sarvam Dictate', role: 'voice letters' },
+  { name: 'Voice Agents', role: 'hands-free calls with Dost' },
   { name: 'Mayura', role: 'wishes in their language' },
 ]
 
@@ -106,7 +107,7 @@ export const SARVAM_PRODUCTS: { name: string; role: string }[] = [
 const LANDING_QUESTIONS = ['what', 'need', 'languages', 'why-voice', 'sent-to-sarvam']
 const landingFaq = FAQ.flatMap((s) => s.items).filter((it) => LANDING_QUESTIONS.includes(it.id))
 
-const NUMBER_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve']
+const NUMBER_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen']
 const productCount = NUMBER_WORDS[SARVAM_PRODUCTS.length] ?? String(SARVAM_PRODUCTS.length)
 
 /** A soft glow that follows the cursor across the feature cards (CSS does the drawing). */

@@ -26,7 +26,7 @@ Many families do not share one comfortable language. A grandchild speaks English
 - **Voice check:** Saath looks for the Sarvam voice cloning watermark in a clip.
 - **Easy mode:** Grandparents get large buttons and large text. Calls ring while Saath is open on the screen.
 
-![Home screen with the next planned call](docs/screenshots/home.jpg)
+![The home screen in the four light themes: Ember, Fern, Bloom and Dusk](docs/screenshots/themes.jpg)
 
 ## Languages
 

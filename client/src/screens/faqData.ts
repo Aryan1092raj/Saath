@@ -229,7 +229,7 @@ export const FAQ: FaqSection[] = [
             'voice notes and voice letters you record, and photos you share in a call, to write them down and translate them',
             'what you ask for in a wish: who it is for, the occasion, your note and a few recent call memories',
           ],
-          "Your browser never talks to Sarvam directly. The server's Sarvam key stays on the server.",
+          "In a hands-free call with Dost, your browser sends your voice straight to Sarvam until you end the call. Everything else goes through the Saath server. The server's Sarvam keys stay on the server.",
         ],
       },
       {
@@ -382,6 +382,7 @@ export const FAQ: FaqSection[] = [
             'Sarvam Vision: reads photos shared in a call',
             'Sarvam Prism: care notes after a call',
             'Sarvam Dictate: voice letters',
+            'Voice Agents: the hands-free call with Dost, our AI friend',
             'Mayura: puts a wish into their language',
           ],
         ],

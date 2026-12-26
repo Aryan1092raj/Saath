@@ -190,9 +190,10 @@ describe('Welcome landing and hero', () => {
       'Sarvam Vision',
       'Sarvam Prism',
       'Sarvam Dictate',
+      'Voice Agents',
       'Mayura',
     ])
-    expect(text).toContain('Twelve services on Sarvam')
+    expect(text).toContain('Thirteen services on Sarvam')
     // no language radios outside the language step, so onboarding tests still find the right ones
     expect(container.querySelectorAll('[role="radio"]')).toHaveLength(0)
   })

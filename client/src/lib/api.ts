@@ -1,6 +1,6 @@
 /**
  * Typed client for the Saath backend (see docs/CONTRACT.md). All calls go to
- * our own server; the browser never talks to Sarvam and never holds a key.
+ * our own server and the browser never holds a key. Only DostLive talks to Sarvam itself.
  */
 import type { LangCode } from './languages'
 import { authInit, noteStatus, saveToken } from './session'

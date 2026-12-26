@@ -5,7 +5,8 @@ import { familyApi, type FamilyMember, type NoteTarget, type Streak } from '../l
 import { wishesApi, type Upcoming } from '../lib/wishesApi'
 import { carePeople } from '../components/CareDot'
 import { FamilyCircle, NudgeList } from '../components/Family'
-import { SparkIcon } from '../components/Icons'
+import { FamilyConnect } from '../components/FamilyConnect'
+import { NoteIcon, SparkIcon } from '../components/Icons'
 import { Notice } from '../components/Notice'
 import { SkeletonList } from '../components/Skeleton'
 import { WishesEntry } from '../components/WishesEntry'
@@ -17,6 +18,9 @@ import '../family.css'
 export function FamilyPage({
   user,
   focusId = null,
+  invite = null,
+  onInviteUsed,
+  onOpenChats,
   onEnterCall,
   onHome,
   onRecordNote,
@@ -27,6 +31,10 @@ export function FamilyPage({
   user: User
   /** Someone picked on Home: their card is lit up and scrolled to. */
   focusId?: string | null
+  /** The code from a family link that was opened. */
+  invite?: string | null
+  onInviteUsed?: () => void
+  onOpenChats?: () => void
   onEnterCall: (code: string) => void
   onHome: () => void
   onRecordNote: (to: NoteTarget) => void
@@ -44,6 +52,8 @@ export function FamilyPage({
   const [starters, setStarters] = useState<string[]>([])
   const [callingId, setCallingId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // Just connected: their card opens on "What do you call them?".
+  const [nameId, setNameId] = useState<string | null>(null)
   const careByPerson = useMemo(() => carePeople(care), [care])
 
   useEffect(() => {
@@ -115,6 +125,11 @@ export function FamilyPage({
       <header className="page-head">
         <h1 className="h1">Family</h1>
         <p className="muted">Everyone you call on Saath, and what to talk about next.</p>
+        {onOpenChats && (
+          <button type="button" className="btn btn-ghost btn-sm family-chat-link" onClick={onOpenChats}>
+            <NoteIcon width={16} height={16} /> Family chat
+          </button>
+        )}
       </header>
 
       {error && <Notice onClose={() => setError(null)}>{error}</Notice>}
@@ -128,6 +143,7 @@ export function FamilyPage({
             onNote={note}
             onRename={rename}
             highlightId={focusId}
+            nameId={nameId}
             onStart={onHome}
             care={careByPerson}
             onOpenCare={onOpenCare}
@@ -142,6 +158,15 @@ export function FamilyPage({
           </section>
         )}
       </div>
+
+      <FamilyConnect
+        invite={invite}
+        onConnected={(person) => {
+          setNameId(String(person.id))
+          setFamilyTry((n) => n + 1)
+          onInviteUsed?.()
+        }}
+      />
 
       <div className="family-extras">
         {streak && streak.nudges.length > 0 && (

@@ -99,7 +99,7 @@ function canDraw(): boolean {
   return typeof navigator !== 'undefined' && !/jsdom/i.test(navigator.userAgent) && typeof Path2D !== 'undefined'
 }
 
-export function startBackdrop(canvas: HTMLCanvasElement): () => void {
+export function startBackdrop(canvas: HTMLCanvasElement, hold = false): () => void {
   if (!canDraw()) return () => undefined
   let ctx: CanvasRenderingContext2D | null = null
   try {
@@ -111,7 +111,7 @@ export function startBackdrop(canvas: HTMLCanvasElement): () => void {
   const g = ctx
   const sparkle = new Path2D(SPARKLE_PATH)
 
-  const still = media('(prefers-reduced-motion: reduce)')
+  const still = hold || media('(prefers-reduced-motion: reduce)')
   let look = readLook()
   let w = 0
   let h = 0
@@ -313,12 +313,13 @@ export function startBackdrop(canvas: HTMLCanvasElement): () => void {
  * near it twinkle faster, and a tap on empty background sends out a ripple.
  * Touch screens get the tap ripple only; reduced motion gets a still frame.
  */
-export function Backdrop() {
+/** `still` keeps the dots but stops the drawing, as in a call. */
+export function Backdrop({ still = false }: { still?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const [enabled] = useState(canDraw)
   useEffect(() => {
     const canvas = ref.current
-    return canvas ? startBackdrop(canvas) : undefined
-  }, [])
+    return canvas ? startBackdrop(canvas, still) : undefined
+  }, [still])
   return enabled ? <canvas ref={ref} className="backdrop" aria-hidden="true" /> : null
 }

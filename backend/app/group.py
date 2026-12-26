@@ -35,8 +35,9 @@ log = logging.getLogger("saath.group")
 
 CONTEXT_TURNS = 3  # earlier turns the translator sees
 
-# Errors where retrying with a different voice won't help.
-HARD_ERRORS = {"out_of_credit", "bad_key", "rate_limited"}
+# Errors where retrying with a different voice won't help. A rate limit is not one: the cloned
+# voice and Bulbul have their own limits, and the text still goes out when both are used up.
+HARD_ERRORS = {"out_of_credit", "bad_key"}
 
 
 def _ms(start: float) -> int:
@@ -88,17 +89,17 @@ def recent_pairs(db: Database, room_code: str, source: str, target: str,
 
 
 async def _translate(provider, text: str, source: str, target: str, earlier: list[tuple[str, str]]) -> str:
-    if earlier:
-        try:
-            return await run_in_threadpool(provider.translate_in_context, text, source, target, earlier)
-        except Exception as exc:
-            log.warning("context translation failed, using Sarvam-Translate: %s", getattr(exc, "code", type(exc).__name__))
+    try:
+        return await run_in_threadpool(provider.translate_in_context, text, source, target, earlier)
+    except Exception as exc:
+        log.warning("context translation failed, using Sarvam-Translate: %s", getattr(exc, "code", type(exc).__name__))
     return await _call(provider.translate, text, source, target)
 
 
 async def _render(provider, speaker: dict, transcript: str, source: str, target: str,
-                  earlier: list[tuple[str, str]]) -> dict:
-    """Translate (unless the language is the same) and voice one language."""
+                  earlier: list[tuple[str, str]], aloud: bool = True) -> dict:
+    """Translate (unless the language is the same) and voice one language. ``aloud`` is False
+    when only the AI companion listens: she reads the text."""
     t0 = time.perf_counter()
     if source == target:
         translation, translate_ms = transcript, 0
@@ -108,6 +109,10 @@ async def _render(provider, speaker: dict, transcript: str, source: str, target:
         translate_ms = _ms(t0)
         if not translation:
             raise ApiError(502, "upstream_error", "Translation came back empty")
+
+    if not aloud:
+        return {"language": target, "translation": translation, "voice": "bulbul", "audio": None,
+                "translate_ms": translate_ms, "tts_ms": 0}
 
     t0 = time.perf_counter()
     voice = "bulbul"
@@ -166,13 +171,17 @@ async def fan_out_turn(
     source = await run_in_threadpool(
         resolve_source_language, provider, transcript, detected_language, speaker["language"]
     )
+    from .companion import companion_ids  # companion.py imports this module
+
     groups = listener_groups(listeners)
+    readers = companion_ids(db)
     limit = asyncio.Semaphore(rendition_concurrency())
 
     async def one(language: str) -> dict:
         async with limit:
             return await _render(provider, speaker, transcript, source, language,
-                                 recent_pairs(db, room_code, source, language))
+                                 recent_pairs(db, room_code, source, language),
+                                 aloud=not readers.issuperset(groups[language]))
 
     results = await asyncio.gather(*(one(lang) for lang in groups), return_exceptions=True)
     made: list[dict] = []

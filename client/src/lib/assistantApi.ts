@@ -2,7 +2,7 @@ import { request, type Id } from './api'
 
 export type AssistantPage =
   | 'home' | 'family' | 'history' | 'notes' | 'letters' | 'care' | 'wishes' | 'memory-book'
-  | 'schedules' | 'family-time' | 'settings' | 'guide' | 'faq'
+  | 'chats' | 'schedules' | 'family-time' | 'settings' | 'guide' | 'faq'
 
 interface About {
   person_id: Id
@@ -12,6 +12,7 @@ interface About {
 /** What the assistant wants to do. The server only sends people from the user's own family list. */
 export type AssistantAction =
   | { type: 'open_page'; page: AssistantPage }
+  | { type: 'call_companion' }
   | ({ type: 'call_person' } & About)
   | ({ type: 'write_letter'; text: string } & About)
   | ({ type: 'send_note'; text: string } & About)

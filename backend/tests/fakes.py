@@ -57,6 +57,8 @@ class FakeProvider:
         return f"[{target}] {text}"
 
     def translate_in_context(self, text, source, target, earlier):
+        if not earlier:  # a first turn: tests script and fail it through translate()
+            return self.translate(text, source, target)
         self._record("translate_in_context", text, source, target, earlier)
         return f"[{target}] {text}"
 

@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react'
 import { api, describeError, type CallSummary, type Id } from '../lib/api'
 import { htmlLang } from '../lib/languages'
 import { ShareError, lastCall, shareApi, type Recap } from '../lib/shareApi'
-import { Mark } from '../components/Mark'
+import { familyApi, type FamilyMember } from '../lib/familyApi'
+import { RelationChips } from '../components/Family'
 import { Motes } from '../components/Motes'
 import { MemoryCapsule } from '../components/MemoryCapsule'
 import { EmptyArtOnly } from '../components/EmptyState'
-import { ArrowIcon, NoteIcon, PhoneIcon, ShieldIcon, SpeakerIcon } from '../components/Icons'
+import { ArrowIcon, NoteIcon, PhoneIcon, SpeakerIcon } from '../components/Icons'
 import { CareNotes } from '../components/CareNotes'
 import { Notice } from '../components/Notice'
 import '../share.css'
@@ -59,7 +60,7 @@ const MEMORY_POLL_MS = 1500
 const MEMORY_POLL_TRIES = 40
 
 export function Summary({
-  partnerName,
+  partnerName: nameInCall,
   onHome,
   onCallAgain,
   code,
@@ -97,6 +98,38 @@ export function Summary({
   const recapCode = code ?? remembered?.code
   const recapUser = userId ?? remembered?.userId
 
+  // Who the call was with, when it was one person: after a first call they can be given a name of your own.
+  const [partner, setPartner] = useState<FamilyMember | null>(null)
+  const [naming, setNaming] = useState(false)
+  useEffect(() => {
+    if (!recapCode || recapUser == null) return
+    let alive = true
+    familyApi.family(recapUser).then(
+      (family) => {
+        const here = family.filter((m) => m.lastRoomCode === recapCode)
+        if (alive && here.length === 1) setPartner(here[0])
+      },
+      () => undefined,
+    )
+    return () => {
+      alive = false
+    }
+  }, [recapCode, recapUser])
+  const partnerName = partner?.nickname ?? nameInCall
+  const callThem = async (nickname: string) => {
+    if (!partner || recapUser == null) return
+    setNaming(true)
+    setCallError(null)
+    try {
+      await familyApi.setNickname(recapUser, partner.user.id, nickname)
+      setPartner({ ...partner, nickname, displayName: nickname })
+    } catch (err) {
+      setCallError(describeError(err))
+    } finally {
+      setNaming(false)
+    }
+  }
+
   // The call ends at once; Saath writes its memory just after, so ask until it is there.
   const [summary, setSummary] = useState<CallSummary | null>(null)
   const [writing, setWriting] = useState(!!recapCode)
@@ -124,7 +157,6 @@ export function Summary({
       <header className="summary-head">
         {/* with a memory to show, the capsule below holds the page's canvas and this burst stays CSS */}
         <Motes burst flat={!!summary} />
-        <Mark size={44} animate />
         <div>
           <p className="eyebrow rise">Call memory</p>
           <h1 className="display rise" style={{ ['--d' as string]: '0.04s' }}>
@@ -141,38 +173,28 @@ export function Summary({
         </div>
       </header>
 
+      {partner && !partner.nickname && (
+        <section className="card summary-name rise" aria-labelledby="name-title">
+          <h2 className="h2" id="name-title">
+            What do you call {partner.user.name}?
+          </h2>
+          <p className="faint">Only you see this. You can change it on the Family page.</p>
+          <RelationChips value="" busy={naming} onPick={(r) => void callThem(r)} />
+        </section>
+      )}
+
       {summary ? (
-        <div className="summary-grid">
-          <div className="card memory-card rise" style={{ ['--d' as string]: '0.08s' }}>
-            <div className="card-title">
-              <span className="idx mono">01</span>
-              <h2 className="h2">What you talked about</h2>
-            </div>
-            <MemoryCapsule />
-            <div className="memory-emerge">
-              {summary.mood && (
-                <p className="mood">{summary.mood}</p>
-              )}
-              {summary.summary && <p className="summary-text">{summary.summary}</p>}
-            </div>
+        <section className="card memory-card rise" style={{ ['--d' as string]: '0.08s' }} aria-labelledby="memory-title">
+          <MemoryCapsule />
+          <div className="memory-emerge">
+            <h2 className="h2" id="memory-title">
+              What you talked about
+            </h2>
+            {summary.summary && <p className="summary-text">{summary.summary}</p>}
+            {summary.mood && <p className="mood">It felt {summary.mood}</p>}
             {recapCode && recapUser != null && <RecapPlayer code={recapCode} userId={recapUser} />}
           </div>
-
-          {summary.follow_ups.length > 0 && (
-            <div className="card rise" style={{ ['--d' as string]: '0.12s' }}>
-              <div className="card-title">
-                <span className="idx mono">02</span>
-                <h2 className="h2">Ask next time</h2>
-              </div>
-              <p className="faint">Saved for your next call, so you never run out of things to say.</p>
-              <ol className="followups">
-                {summary.follow_ups.map((f, i) => (
-                  <li key={i}>{f}</li>
-                ))}
-              </ol>
-            </div>
-          )}
-        </div>
+        </section>
       ) : (
         <div className="card summary-empty rise" style={{ ['--d' as string]: '0.08s' }}>
           <EmptyArtOnly art="calls" />
@@ -184,20 +206,22 @@ export function Summary({
         </div>
       )}
 
-      {summary && recapCode && recapUser != null && <CareNotes code={recapCode} userId={recapUser} onOpenCare={onOpenCare} />}
-
-      {(onOpenLetters || onOpenCare) && (
-        <div className="summary-more rise" style={{ ['--d' as string]: '0.15s' }}>
-          {onOpenLetters && (
-            <button type="button" className="btn btn-ghost btn-sm" onClick={onOpenLetters}>
-              <NoteIcon width={16} height={16} /> Write {partnerName ? `${partnerName} ` : ''}a longer letter
-            </button>
+      {summary && (
+        <div className="summary-grid">
+          {summary.follow_ups.length > 0 && (
+            <section className="card rise" style={{ ['--d' as string]: '0.12s' }} aria-labelledby="next-title">
+              <h2 className="h2" id="next-title">
+                Ask next time
+              </h2>
+              <p className="faint">Saved for your next call.</p>
+              <ul className="followups">
+                {summary.follow_ups.map((f, i) => (
+                  <li key={i}>{f}</li>
+                ))}
+              </ul>
+            </section>
           )}
-          {onOpenCare && (
-            <button type="button" className="btn btn-ghost btn-sm" onClick={onOpenCare}>
-              <ShieldIcon width={16} height={16} /> Care notes
-            </button>
-          )}
+          {recapCode && recapUser != null && <CareNotes code={recapCode} userId={recapUser} onOpenCare={onOpenCare} />}
         </div>
       )}
 
@@ -210,6 +234,11 @@ export function Summary({
         <button className="btn btn-primary" onClick={callAgain} disabled={calling} aria-busy={calling || undefined}>
           <PhoneIcon /> {calling ? 'Opening a call…' : partnerName ? `Call ${partnerName} again` : 'Start a new call'}
         </button>
+        {onOpenLetters && (
+          <button type="button" className="btn btn-ghost" onClick={onOpenLetters}>
+            <NoteIcon /> Write {partnerName ? `${partnerName} ` : ''}a letter
+          </button>
+        )}
         <button className="btn btn-ghost" onClick={onHome}>
           Home <ArrowIcon />
         </button>

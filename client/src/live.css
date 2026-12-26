@@ -126,7 +126,7 @@
   margin: 0;
   padding: 6px 12px;
   border-radius: var(--r-sm);
-  font-size: var(--fs-sm);
+  font-size: 1.1875rem;
   line-height: 1.4;
   color: var(--text-2);
   background: color-mix(in srgb, var(--line) 40%, transparent);
@@ -176,17 +176,6 @@
   color: inherit;
   font: inherit;
   cursor: pointer;
-}
-
-.live-badge {
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 1px 6px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--you) 45%, transparent);
-  color: var(--you-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {

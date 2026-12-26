@@ -66,6 +66,7 @@ export function Home({
   onRedoVoice,
   onSignOut,
   onOpenNotes,
+  onOpenChats,
   onRecordNote,
   onOpenCare,
   onOpenFamily,
@@ -79,6 +80,7 @@ export function Home({
   onSignOut: () => void
   /** Opens the voice-note inbox. Hidden when not given. */
   onOpenNotes?: () => void
+  onOpenChats?: () => void
   /** Starts recording a voice note to someone. */
   onRecordNote?: (to: NoteTarget) => void
   /** Opens the Care screen (open care notes from past calls). */
@@ -217,6 +219,12 @@ export function Home({
             <div className="family-strip rise" style={{ ['--d' as string]: '0.06s' }}>
               {streak && <StreakBadge streak={streak} />}
               {onOpenNotes && <NotesEntry unread={unread} onOpen={onOpenNotes} />}
+              {onOpenChats && (
+                <button type="button" className="notes-entry chats-entry" onClick={onOpenChats}>
+                  <NoteIcon width={18} height={18} />
+                  <span>Family chat</span>
+                </button>
+              )}
               <CareChip count={careCount} onOpen={onOpenCare} />
             </div>
           )}
@@ -229,7 +237,6 @@ export function Home({
             {!created ? (
               <div className="call-start">
                 <div className="card-title">
-                  <span className="idx mono">01</span>
                   <h2 className="h2">Start a call</h2>
                 </div>
                 <p className="muted">You'll get a short code. Send it to Nani, Papa, anyone. They join from their phone.</p>
@@ -240,7 +247,6 @@ export function Home({
             ) : (
               <div className="call-start" aria-live="polite">
                 <div className="card-title">
-                  <span className="idx mono">01</span>
                   <h2 className="h2">{createdFor ? `Call ${createdFor}` : 'Your call code'}</h2>
                 </div>
                 <div className="code-big">{created}</div>
@@ -265,7 +271,6 @@ export function Home({
 
             <form className="join" onSubmit={join}>
               <div className="card-title">
-                <span className="idx mono">02</span>
                 <h2 className="h2">Got a code?</h2>
               </div>
               <div className="input-row">
@@ -277,7 +282,7 @@ export function Home({
                   className="input code-input"
                   value={joinCode}
                   onChange={(e) => setJoinCode(cleanRoomCode(e.target.value))}
-                  placeholder="ABC123"
+                  placeholder="KM7P4R"
                   autoCapitalize="characters"
                   autoComplete="off"
                   spellCheck={false}
@@ -340,7 +345,7 @@ export function Home({
             <div className="voice-status-text">
               <strong>{user.voice_id ? 'Your voice is ready' : 'Using a standard voice'}</strong>
               <span className="faint">
-                {user.voice_id ? 'Your words cross over in your own voice' : 'Your words cross over in a clear standard voice'}
+                {user.voice_id ? 'They hear you in your own voice' : 'They hear you in a clear standard voice'}
               </span>
             </div>
             <button className="btn btn-ghost btn-sm" onClick={onRedoVoice}>

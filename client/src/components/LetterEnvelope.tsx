@@ -3,6 +3,7 @@ import type { LetterPose } from '../three/depth'
 import { BRIDGE_ORBIT } from '../three/interaction'
 import { useOnScreen, useReducedMotion } from '../three/support'
 import { useOrbitControl } from '../hooks/useOrbitControl'
+import { useJugnuVisit } from './Jugnu'
 import { Scene3D } from './Scene3D'
 import { SceneLoading } from './SceneLoading'
 
@@ -54,6 +55,7 @@ export function LetterEnvelope({ pose, written = 0 }: { pose: LetterPose; writte
   if (peek && !canOpen) setPeek(false)
   const shown: LetterPose = canOpen && peek ? 'open' : pose
   const toggle = () => setPeek((p) => !p)
+  useJugnuVisit('.letter-scene', active && canOpen && !peek, () => setPeek(true))
   const w = Math.max(0, Math.min(1, written))
   return (
     <div

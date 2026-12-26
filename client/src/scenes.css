@@ -1062,6 +1062,7 @@
   transition-delay: calc(var(--i) * 40ms);
 }
 
+.care-lantern[data-touched] .lantern-spark,
 .care-lantern:hover .lantern-spark,
 .care-lantern:focus-visible .lantern-spark {
   opacity: 1;

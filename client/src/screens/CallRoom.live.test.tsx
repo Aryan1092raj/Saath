@@ -188,7 +188,7 @@ describe('CallRoom live mode', () => {
     })
     expect(container.querySelector('.live-caption.you')).toBeNull()
     expect(container.querySelector('.live-caption.them')).not.toBeNull()
-    expect(container.querySelector('.bubble .live-badge')?.textContent).toBe('live')
+    expect(container.querySelector('.bubble .translation')?.textContent).toBe('வணக்கம்')
   })
 
   it('mutes the mic while the other person is heard (half-duplex)', async () => {

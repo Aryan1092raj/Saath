@@ -20,17 +20,19 @@ import { ParticipantStrip } from '../components/ParticipantStrip'
 import { LANGUAGES, htmlLang, isLangCode, nativeName, type LangCode } from '../lib/languages'
 import { useVideo } from '../hooks/useVideo'
 import { VideoStage } from '../components/VideoStage'
+import { useFamilyNames } from '../hooks/useFamilyNames'
 import { RoomSocket, roomSocketUrl, type RoomEvent, type SocketStatus } from '../lib/ws'
 import { liveSocketUrl, type LiveStatus } from '../lib/liveApi'
 import { loadLivePref } from '../lib/storage'
-import { AiVoice } from '../components/AiVoice'
 import { Avatar } from '../components/Avatar'
 import { Mark } from '../components/Mark'
 import { HoldToTalk } from '../components/HoldToTalk'
 import { VoiceOrb, type OrbMode } from '../components/VoiceOrb'
+import { NILA } from '../components/Nila'
+import { easyModeOn } from '../hooks/fxEnv'
 import { Notice } from '../components/Notice'
 import { CallExtras, ReactionPops, SLOW_RATE, TypeBox, loadSlowPref, saveSlowPref, type Pop } from '../components/CallExtras'
-import { CopyIcon, PhoneOffIcon, PlayIcon, ShareIcon, SparkIcon, SpeakerIcon, VideoIcon, VideoOffIcon } from '../components/Icons'
+import { CopyIcon, PhoneOffIcon, PlayIcon, ShareIcon, SparkIcon, SpeakerIcon, VideoIcon, VideoOffIcon, WaveIcon } from '../components/Icons'
 import { shareLink } from './Home'
 import { PhotoIcon, ShareCard } from '../components/ShareCard'
 import {
@@ -83,8 +85,9 @@ function fmtMs(ms: number | undefined): string | null {
   return ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms)} ms`
 }
 
+/** How long each step took, shown only with `?debug=1`. */
 function Timings({ t }: { t: Turn['timings_ms'] }) {
-  if (!t) return null
+  if (!t || new URLSearchParams(window.location.search).get('debug') !== '1') return null
   const parts = [
     ['hear', fmtMs(t.stt || undefined)], // 0 for a typed message: nothing was heard
     ['translate', fmtMs(t.translate)],
@@ -151,19 +154,28 @@ const RESENDABLE = new Set(['network', 'upstream_error', 'rate_limited', 'unknow
 export function CallRoom({
   user,
   code,
+  withCompanion = false,
   starters,
   onEnded,
   onLeave,
 }: {
   user: User
   code: string
+  /** Opened to talk to Nila, so she is asked in as soon as the sound is ready. */
+  withCompanion?: boolean
   starters: string[]
   onEnded: (info: EndedInfo) => void
   onLeave: () => void
 }) {
   const recorder = useMemo(() => new Recorder(), [])
   const player = useMemo(() => new ClipQueue(), [])
-  const [people, setPeople] = useState<Record<string, User>>({})
+  const [joined, setPeople] = useState<Record<string, User>>({})
+  // Each person sees their own names for their family: "Papa", not "Rajesh".
+  const names = useFamilyNames(user.id)
+  const people = useMemo(
+    () => Object.fromEntries(Object.entries(joined).map(([id, u]) => [id, names[id] ? { ...u, name: names[id] } : u])),
+    [joined, names],
+  )
   const [online, setOnline] = useState<Record<string, boolean>>({})
   const [turns, setTurns] = useState<Turn[]>([])
   const [processing, setProcessing] = useState<Record<string, boolean>>({})
@@ -869,17 +881,24 @@ export function CallRoom({
     } else void copyLink()
   }
 
-  const talkToCompanion = async () => {
+  const talkToCompanion = async (language: LangCode) => {
     setCallingCompanion(true)
     setError(null)
     try {
-      applyGroup(await groupApi.inviteCompanion(code, companionLanguage))
+      applyGroup(await groupApi.inviteCompanion(code, language))
     } catch (e) {
       setError(describeError(e))
     } finally {
       setCallingCompanion(false)
     }
   }
+  // Someone who came to talk to her hears her in their own language.
+  const companionAsked = useRef(false)
+  useEffect(() => {
+    if (!withCompanion || !audioReady || !isHost || companionAsked.current) return
+    companionAsked.current = true
+    if (!partner) void talkToCompanion(user.language)
+  })
 
   // One level source for the orb: your mic while you hold (or in live mode), otherwise whatever is playing.
   const getLevel = useCallback(() => {
@@ -928,6 +947,8 @@ export function CallRoom({
           : partialOther
             ? toneOf(partialOther.id)
             : 'idle'
+  // They have stopped speaking by now: their words are being translated, or Nila is writing hers.
+  const busyLabel = (name: string) => (name === NILA ? 'Nila is thinking' : `Translating ${name}’s words`)
   const stateLabel = (() => {
     if (!audioReady) return 'Not started'
     if (ending) return 'Ending call'
@@ -939,11 +960,12 @@ export function CallRoom({
       if (myPartial) return 'You are speaking'
       if (partialOther) return `${partialOther.name} is speaking`
       if (meBusy) return 'Translating'
+      if (busyOther) return busyLabel(busyOther.name)
       return 'Listening…'
     }
     if (sending) return 'Translating'
     if (partialOther) return `${partialOther.name} is speaking`
-    if (busyOther) return `${busyOther.name} is talking`
+    if (busyOther) return busyLabel(busyOther.name)
     return partner ? 'Ready' : 'Waiting'
   })()
   // Who is talking right now, for the people strip.
@@ -1072,7 +1094,7 @@ export function CallRoom({
           <span>
             <span lang={htmlLang(user.language)}>{nativeName(user.language)}</span>
             {others
-              .filter((o, i, all) => all.findIndex((x) => x.language === o.language) === i)
+              .filter((o, i, all) => o.language !== user.language && all.findIndex((x) => x.language === o.language) === i)
               .map((o, i) => (
                 <span key={String(o.id)}>
                   {i === 0 ? ' ⇄ ' : ' · '}
@@ -1090,13 +1112,13 @@ export function CallRoom({
         </span>
         {statusPill}
       </header>
-      <VideoStage mine={video.mine} theirs={video.theirs} people={others} />
+      <VideoStage mine={video.mine} theirs={video.theirs} people={others} getLevel={() => player.getLevel()} />
 
       <div className="call-notes" inert={behindGate}>
-        {(isGroup || (partner && maxMembers > 2)) && (
+        {(isGroup || (partner && invitable)) && (
           <ParticipantStrip
             me={user.id}
-            people={[user, ...others].map((u) => ({
+            people={(isGroup ? [user, ...others] : []).map((u) => ({
               user: u,
               tone: toneOf(u.id),
               online: same(u.id, user.id) || online[String(u.id)] !== false,
@@ -1148,18 +1170,6 @@ export function CallRoom({
           <Notice kind="info" onRetry={unlockAgain} retryLabel="Play replies">
             Your browser paused the sound. Tap to hear the replies.
           </Notice>
-        )}
-
-        {(typing || micOff) && (
-          <TypeBox
-            language={user.language}
-            value={draft}
-            onChange={setDraft}
-            onSend={() => void sendText()}
-            busy={sending}
-            disabled={!partner || recording || ending || remoteEnded}
-            autoFocus={typing}
-          />
         )}
 
         {starters.length > 0 && (
@@ -1237,17 +1247,17 @@ export function CallRoom({
                         disabled={callingCompanion}
                         onChange={(e) => isLangCode(e.target.value) && setCompanionLanguage(e.target.value)}
                       >
-                        {LANGUAGES.filter((l) => l.code !== user.language).map((l) => (
+                        {LANGUAGES.map((l) => (
                           <option key={l.code} value={l.code} lang={htmlLang(l.code)}>
                             {l.native === l.english ? l.english : `${l.native} · ${l.english}`}
                           </option>
                         ))}
                       </select>
-                      <button className="btn btn-ghost" onClick={() => void talkToCompanion()} disabled={callingCompanion}>
+                      <button className="btn btn-ghost" onClick={() => void talkToCompanion(companionLanguage)} disabled={callingCompanion}>
                         {callingCompanion ? 'Calling Nila…' : 'Talk to Nila, our AI'}
                       </button>
                     </div>
-                    <p className="faint">Nila is an AI. She is not a doctor or counsellor.</p>
+                    <p className="faint">Nila is an AI. She can look things up on the web, and she can make mistakes. She is not a doctor or counsellor.</p>
                   </div>
                 )}
               </>
@@ -1276,7 +1286,6 @@ export function CallRoom({
           const mine = same(t.speaker_id, user.id)
           const url = audioUrl(t.audio_url)
           const playing = playingKey !== null && same(playingKey, t.id)
-          const heardBy = t.listener_ids?.length ? t.listener_ids : [t.listener_id]
           const missing = t.rendition_missing === true && !mine
           return (
             <article
@@ -1284,10 +1293,8 @@ export function CallRoom({
               className={`bubble${mine ? ' mine' : ''}${playing ? ' playing' : ''}`}
               data-tone={toneOf(t.speaker_id)}
             >
-              <div className="who">
-                {mine ? `You said · ${listNames(heardBy.map(nameOf))} heard` : nameOf(t.speaker_id)}
-              </div>
-              {t.transcript && (
+              <div className={mine || !isGroup ? 'who sr-only' : 'who'}>{nameOf(t.speaker_id)}</div>
+              {t.transcript && t.transcript.trim() !== t.translation?.trim() && (
                 <p className="original" lang={htmlLang(t.source_language)}>
                   {t.transcript}
                 </p>
@@ -1311,40 +1318,16 @@ export function CallRoom({
                 </p>
               )}
               {!missing && cap?.translation && <p className="roman roman-translation">{cap.translation}</p>}
-              {mine && t.renditions && t.renditions.length > 1 && (
-                <p className="heard-in">
-                  heard in{' '}
-                  {t.renditions.map((r, i) => (
-                    <span key={r.language} lang={htmlLang(r.language)}>
-                      {i ? ' · ' : ''}
-                      {nativeName(r.language)}
-                    </span>
-                  ))}
-                </p>
-              )}
               <div className="meta">
                 {url && (
                   <button
                     type="button"
                     className="replay"
                     onClick={() => player.playNow({ key: t.id, url })}
-                    aria-label={playing ? 'Playing' : mine ? 'Play what they heard' : 'Play again'}
+                    title={t.voice === 'cloned' ? 'AI voice, watermarked by Sarvam' : undefined}
                   >
-                    {playing ? <SpeakerIcon /> : <PlayIcon />} {playing ? 'Playing' : mine ? 'Hear it' : 'Replay'}
+                    {playing ? <SpeakerIcon /> : <PlayIcon />} {playing ? 'Playing' : 'Replay'}
                   </button>
-                )}
-                {t.voice && (
-                  <span className={`voice-tag${t.voice === 'cloned' ? '' : ' std'}`}>
-                    {t.voice === 'cloned' ? (mine ? 'your voice' : `${isGroup ? `${nameOf(t.speaker_id)}'s` : 'their'} voice`) : 'standard voice'}
-                    {t.voice === 'cloned' && ' · '}
-                    <AiVoice voice={t.voice} />
-                  </span>
-                )}
-                {(t as { mode?: unknown }).mode === 'live' && <span className="live-badge">live</span>}
-                {t.language_switched && (
-                  <span className="lang-badge" title="Saath noticed a different language and translated from it">
-                    spoke <span lang={htmlLang(t.source_language)}>{nativeName(t.source_language)}</span>
-                  </span>
                 )}
                 <Timings t={t.timings_ms} />
               </div>
@@ -1388,7 +1371,7 @@ export function CallRoom({
           .filter((o) => processing[String(o.id)] === true)
           .map((o) => (
             <div className="bubble pending" data-tone={toneOf(o.id)} key={`busy-${String(o.id)}`}>
-              <div className="who">{o.name} is speaking…</div>
+              <div className="who">{busyLabel(o.name)}…</div>
               <span className="typing">
                 <i />
                 <i />
@@ -1398,12 +1381,26 @@ export function CallRoom({
           ))}
       </div>
 
+      {(typing || micOff) && (
+        <div className="call-type" inert={behindGate}>
+          <TypeBox
+            language={user.language}
+            value={draft}
+            onChange={setDraft}
+            onSend={() => void sendText()}
+            busy={sending}
+            disabled={!partner || recording || ending || remoteEnded}
+            autoFocus={typing}
+          />
+        </div>
+      )}
+
       <ReactionPops pops={pops} nameOf={nameOf} toneOf={toneOf} />
 
       <div className="talk-dock" inert={behindGate}>
         <div className="talk-row">
           <div className="orb-stage">
-            <VoiceOrb mode={orbMode} getLevel={getLevel} rings />
+            <VoiceOrb mode={orbMode} getLevel={getLevel} rings flat={easyModeOn()} />
             <HoldToTalk
               recorder={recorder}
               variant="orb"
@@ -1478,6 +1475,9 @@ export function CallRoom({
             title={partner ? 'Live: talk hands-free, no button to hold' : 'Live mode opens once family has joined'}
           >
             <span className="live-knob" aria-hidden="true" />
+            <span className="dock-ico">
+              <WaveIcon />
+            </span>
             <span className="live-label">Live</span>
           </button>
           {liveOthers.length > 0 && (
@@ -1511,19 +1511,18 @@ export function CallRoom({
               onClick={() => void video.toggle()}
               disabled={video.starting || ending || remoteEnded}
               aria-pressed={video.mine !== null}
-              aria-label={video.mine ? 'Turn camera off' : 'Turn camera on'}
+              aria-label={video.mine ? 'Turn video off' : 'Turn video on'}
               title="Only your own picture. Everyone chooses for themselves."
             >
-              {video.mine ? <VideoIcon /> : <VideoOffIcon />}
-              <span className="camera-words">
-                {video.mine ? 'Turn off my video' : 'Turn on my video'}
-                <small>{video.mine ? 'Others can stay on voice' : 'Optional, voice works without it'}</small>
-              </span>
+              <span className="dock-ico">{video.mine ? <VideoIcon /> : <VideoOffIcon />}</span>
+              <span className="camera-words">Video</span>
             </button>
           )}
-          <button className="btn btn-ghost" onClick={leave} disabled={ending}>
-            Leave
-          </button>
+          {others.length !== 1 && (
+            <button className="btn btn-ghost" onClick={leave} disabled={ending}>
+              {isGroup ? 'Leave, others stay' : 'Leave'}
+            </button>
+          )}
           <button className="btn btn-danger" onClick={end} disabled={ending} aria-live="polite">
             <PhoneOffIcon /> {ending ? 'Ending call…' : confirmEnd ? 'Tap again to end' : 'End call'}
           </button>

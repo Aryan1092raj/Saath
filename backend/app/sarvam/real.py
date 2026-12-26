@@ -25,6 +25,7 @@ from .errors import SarvamError, from_exception
 log = logging.getLogger("saath.sarvam")
 
 DEFAULT_TIMEOUT_S = 60.0
+SPEECH_TIMEOUT_S = 10  # speech to text and voice: someone in a call is waiting
 
 # A Hindi sentence that opens with a family word and ends in a "you" verb form.
 _HINDI_CALLED_NAME = re.compile(
@@ -48,6 +49,11 @@ def request_timeout_s() -> float:
     except ValueError:
         return DEFAULT_TIMEOUT_S
     return value if 0 < value < 3600 else DEFAULT_TIMEOUT_S
+
+
+def _voice_options(text: str) -> dict:
+    """10 s for a call turn; a long letter gets more, as its clip takes longer to make."""
+    return {"timeout_in_seconds": max(SPEECH_TIMEOUT_S, len(text) // 50)}
 
 
 def _call(product: str, fn, *args, **kwargs):
@@ -107,6 +113,7 @@ class RealSarvam:
             model=config.STT_MODEL,
             mode=mode,
             language_code=lang,
+            request_options={"timeout_in_seconds": SPEECH_TIMEOUT_S},
         )
         transcript = (getattr(res, "transcript", None) or "").strip()
         detected = getattr(res, "language_code", None)
@@ -157,9 +164,10 @@ class RealSarvam:
         and words with two meanings come out right. Raises instead of returning a doubtful answer."""
         src, dst = LANGUAGES[source], LANGUAGES[target]
         pairs = "\n".join(f"{src}: {said}\n{dst}: {translated}" for said, translated in earlier)
+        before = f"{guard.wrap('earlier', pairs)}\n\n" if pairs else ""
         messages = [
             {"role": "system", "content": CONTEXT_PROMPT.format(dst=dst)},
-            {"role": "user", "content": f"{guard.wrap('earlier', pairs)}\n\n"
+            {"role": "user", "content": f"{before}"
                                         f"Translate from {src} to {dst}:\n{guard.wrap('line', text)}"},
         ]
         res = _call(
@@ -238,6 +246,7 @@ class RealSarvam:
             model=config.tts_model(),
             speaker=speaker or config.tts_speaker(),
             output_audio_codec="wav",
+            request_options=_voice_options(text),
             **({"dict_id": dict_id} if dict_id else {}),
         )
         audios = getattr(res, "audios", None) or []
@@ -290,6 +299,7 @@ class RealSarvam:
             text=text,
             language_code=language_code,
             output_audio_codec="wav",
+            request_options=_voice_options(text),
         )
         # The response has both audio_b64 and audio; docs read audio_b64 first.
         return decode_b64(getattr(res, "audio_b64", None) or getattr(res, "audio", None))
@@ -542,7 +552,7 @@ def _markdown_from_zip(blob: bytes) -> str:
 def _first_choice(res) -> tuple[str | None, str | None]:
     choices = getattr(res, "choices", None) or []
     if not choices:
-        raise SarvamError("upstream_error", "Sarvam 105B returned no choices.")
+        raise SarvamError("upstream_error", "The model returned no choices.")
     choice = choices[0]
     message = getattr(choice, "message", None)
     return getattr(message, "content", None), getattr(choice, "finish_reason", None)

@@ -1,0 +1,267 @@
+/* Family chats, and the card that connects two people. */
+.chats {
+  display: grid;
+  gap: var(--s4);
+}
+
+.chats-head {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.chat-list {
+  display: grid;
+  gap: var(--s3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat-list .card {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  padding: var(--s3) var(--s4);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chat-list .card:hover {
+  border-color: var(--primary);
+}
+
+.chat-row {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-row .muted {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-start {
+  display: grid;
+  justify-items: start;
+  gap: var(--s3);
+}
+
+.chat-new,
+.chat-name {
+  display: grid;
+  gap: var(--s3);
+}
+
+.chat-name {
+  gap: var(--s1);
+  max-width: 420px;
+  font-weight: 600;
+}
+
+.chat-pick {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.chat-pick legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.chat-people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: var(--s1) var(--s3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat-people label {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 52px;
+  cursor: pointer;
+}
+
+.chat-people input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary);
+}
+
+.chat-thread {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--s3);
+  min-height: 420px;
+  max-height: calc(100dvh - 190px);
+}
+
+.chat-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+}
+
+.chat-head > div {
+  flex: 1 1 160px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.chat-confirm {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+
+.chat-log {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--s2);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The newest words sit just above the box you write in. */
+.chat-log > :first-child {
+  margin-top: auto;
+}
+
+.chat-earlier,
+.chat-empty {
+  align-self: center;
+}
+
+.chat-msg {
+  align-self: flex-start;
+  max-width: min(84%, 60ch);
+  padding: 8px 14px;
+  border-radius: 16px 16px 16px 4px;
+  background: var(--surface-2);
+  overflow-wrap: anywhere;
+}
+
+.chat-msg.mine {
+  align-self: flex-end;
+  border-radius: 16px 16px 4px;
+  background: var(--you-tint);
+}
+
+.chat-from {
+  color: var(--them-ink);
+  font-size: var(--fs-sm);
+}
+
+.chat-msg time,
+.chat-msg summary {
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+}
+
+.chat-msg summary {
+  min-height: 28px;
+  align-content: center;
+  cursor: pointer;
+}
+
+.chat-write {
+  display: flex;
+  gap: var(--s2);
+}
+
+.chat-write .input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---- add family ---- */
+.family-connect,
+.connect-from,
+.connect-ways {
+  display: grid;
+  gap: var(--s3);
+}
+
+.connect-from {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: var(--s3);
+  border-radius: var(--r-sm);
+  background: var(--you-tint);
+}
+
+.connect-ways {
+  gap: var(--s5);
+}
+
+.connect-ways > * {
+  display: grid;
+  align-content: start;
+  gap: var(--s2);
+}
+
+.connect-way {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.connect-paste {
+  display: flex;
+  gap: var(--s2);
+}
+
+.connect-paste .input {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .connect-ways {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---- what they are to you ---- */
+.relation-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  width: 100%;
+}
+
+.relation-chips button {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.relation-chips button:hover,
+.relation-chips button[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--you-tint);
+}

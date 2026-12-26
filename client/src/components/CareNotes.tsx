@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { describeError, type Id } from '../lib/api'
-import { careApi, percent, type CareNote, type RoomCare } from '../lib/careApi'
+import { careApi, type CareNote, type RoomCare } from '../lib/careApi'
 import { htmlLang } from '../lib/languages'
 import { CheckIcon, ShieldIcon } from './Icons'
 import { KindIcon } from './OccasionIcon'
@@ -35,13 +35,7 @@ export function CareNoteCard({
           </span>
           <strong>{note.headline}</strong>
         </div>
-        <span className="care-prob mono" title="How sure the model was">
-          {percent(note.probability)}
-        </span>
       </div>
-      <span className="care-meter" aria-hidden="true">
-        <i style={{ ['--p' as string]: note.probability }} />
-      </span>
       {note.evidence && (
         <blockquote className="care-quote" lang={htmlLang(note.evidence.language)}>
           “{note.evidence.text}”
@@ -147,7 +141,6 @@ export function CareNotes({
   return (
     <section className="card care-card rise" style={{ ['--d' as string]: '0.14s' }} aria-live="polite">
       <div className="card-title">
-        <span className="idx mono">03</span>
         <h2 className="h2">
           <ShieldIcon width={18} height={18} /> Care notes
         </h2>

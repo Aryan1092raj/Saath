@@ -321,14 +321,15 @@
   .site-menu {
     display: none;
     position: absolute;
-    top: 100%;
+    top: calc(100% + 8px);
     left: 0;
     right: 0;
-    max-height: calc(100dvh - var(--bar));
+    max-height: calc(100dvh - var(--bar) - 16px);
     overflow-y: auto;
-    padding: var(--s3) var(--safe-r) var(--s4) var(--safe-l);
+    padding: var(--s3);
     background: var(--bg);
-    border-bottom: 1px solid var(--line-2);
+    border: 1px solid var(--line-2);
+    border-radius: 20px;
     box-shadow: var(--shadow-pop);
   }
 
@@ -969,7 +970,6 @@
   color: var(--text-2);
   font-size: 0.9375rem;
   line-height: 1.55;
-  max-width: var(--measure);
   overflow-wrap: anywhere;
   animation: fade var(--dur-2) ease both;
 }

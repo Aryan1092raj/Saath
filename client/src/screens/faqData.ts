@@ -134,7 +134,7 @@ export const FAQ: FaqSection[] = [
         q: 'What happens to my voice sample?',
         a: [
           "The sample goes through the Saath server to Sarvam's Instant Voice Cloning, which creates a voice for you. Saath keeps that voice's ID and the time you agreed, not the recording itself.",
-          'Your cloned voice is only used to speak your own words, in your own calls.',
+          'Your cloned voice speaks only what you said, typed or approved. Wishes are written by Saath.',
         ],
       },
       {

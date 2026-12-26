@@ -152,8 +152,6 @@ async def invite_companion(code: str, body: CompanionIn, db: Database = Depends(
     if room["host_user_id"] != me["id"]:
         raise ApiError(403, "forbidden", "Only the person who started the call can do that")
     language = body.language or ("hi-IN" if me["language"] == "ta-IN" else "ta-IN")
-    if language == me["language"]:
-        raise ApiError(400, "bad_input", "Pick a language other than your own")
     if room["status"] == "ended":
         raise ApiError(409, "conflict", "This call has already ended")
     if set(room["active_ids"]) != {me["id"]}:

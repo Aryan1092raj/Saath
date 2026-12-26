@@ -163,7 +163,7 @@ describe('App', () => {
       })
     })
     expect(container.textContent).toContain('Did you eat?')
-    expect(container.textContent).toContain('hear 820 ms · translate 140 ms · voice 1.3 s')
+    expect(container.textContent).not.toContain('hear 820 ms') // only with ?debug=1
   })
 
   it('shows a friendly message for a bad room code', async () => {
@@ -316,7 +316,7 @@ describe('App navigation', () => {
 
   it('opens a letter to the same person from the summary', async () => {
     await endCallWithNani()
-    await act(async () => button('Write Nani a longer letter')!.click())
+    await act(async () => button('Write Nani a letter')!.click())
     await settle()
     const write = container.querySelector('#letters-tab-write')
     expect(write?.getAttribute('aria-selected')).toBe('true')

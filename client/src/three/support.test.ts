@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '../test/failOnConsole'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { canUse3D, isLowEnd, prefersReducedMotion, qualityOverride, readDeviceHints, sceneDpr } from './support'
+import { canUse3D, isLowEnd, prefersReducedMotion, qualityOverride, readDeviceHints } from './support'
 import { frameloopFor } from './canvas'
 
 function mockMedia(matching: string[]) {
@@ -50,16 +50,7 @@ describe('3D switch', () => {
   })
 })
 
-describe('pixel ratio and motion', () => {
-  it('caps phones at 1.5 and everything else at 2', () => {
-    expect(sceneDpr(true)).toEqual([1, 1.5])
-    expect(sceneDpr(false)).toEqual([1, 2])
-    mockMedia(['max-width: 767px'])
-    expect(sceneDpr()).toEqual([1, 1.5])
-    mockMedia([])
-    expect(sceneDpr()).toEqual([1, 2])
-  })
-
+describe('motion', () => {
   it('reads reduced motion and picks a still frame loop for it', () => {
     mockMedia(['prefers-reduced-motion'])
     expect(prefersReducedMotion()).toBe(true)

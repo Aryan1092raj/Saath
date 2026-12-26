@@ -197,7 +197,8 @@ export function Privacy({ onClose, onOpenTerms }: { onClose: () => void; onOpenT
       <section>
         <h2 className="h2">Other people’s voices</h2>
         <p>
-          Only record your own voice for cloning. Your cloned voice is used only to speak your own words in Saath. Care
+          Only record your own voice for cloning. Your cloned voice speaks only what you said, typed or approved in
+          Saath. Wishes are written by Saath. Care
           notes and memories describe what the people in a call said, so only call people who know that Saath translates
           and remembers the call.
         </p>

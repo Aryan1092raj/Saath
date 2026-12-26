@@ -62,9 +62,11 @@ function PollList({ user, onBack, onOpen }: { user: User; onBack: () => void; on
     }
   }, [reload])
 
+  const answered = (p: PollSummary) => p.members.find((m) => m.id === Number(user.id))?.answered === true
+  const nextStep = (p: PollSummary) => (p.chosen_slot || answered(p) ? 'See times' : 'Add my times')
   const status = (p: PollSummary) => {
     if (p.chosen_slot) return `Chosen: ${formatSlot(p.chosen_slot)}`
-    if (!p.members.find((m) => m.id === Number(user.id))?.answered) return 'Waiting for your times'
+    if (!answered(p)) return 'Waiting for your times'
     return `${p.members.filter((m) => m.answered).length} of ${p.members.length} have answered`
   }
 
@@ -77,14 +79,14 @@ function PollList({ user, onBack, onOpen }: { user: User; onBack: () => void; on
         <h1 className="display">
           A time that <em>suits everyone</em>
         </h1>
-        <p className="muted">Pick some days. Everyone marks when they are free, and Saath shows the best time to call.</p>
+        <p className="muted">Pick a few days and send. Everyone marks when they are free, and Saath shows the best time.</p>
       </header>
 
       <div className="family-time-cols">
         <div className="family-time-side">
           <section className="card settings-card" aria-labelledby={`${ids}-list`}>
             <h2 className="card-title" id={`${ids}-list`}>
-              Your family's polls
+              Already asked
             </h2>
             {loadError && <Notice onRetry={() => setReload((n) => n + 1)}>Your polls didn't load. {loadError}</Notice>}
             {!polls && !loadError && <SkeletonList rows={2} label="Loading your polls…" />}
@@ -101,8 +103,8 @@ function PollList({ user, onBack, onOpen }: { user: User; onBack: () => void; on
                       <strong>{p.title}</strong>
                       <span className="faint">{status(p)}</span>
                     </div>
-                    <button type="button" className="btn btn-ghost" aria-label={`Open ${p.title}`} onClick={() => onOpen(p.id)}>
-                      Open
+                    <button type="button" className="btn btn-ghost" aria-label={`${nextStep(p)}: ${p.title}`} onClick={() => onOpen(p.id)}>
+                      {nextStep(p)}
                     </button>
                   </li>
                 ))}
@@ -213,7 +215,7 @@ function NewPoll({ user, onMade }: { user: User; onMade: (poll: Poll) => void })
   return (
     <section className="card settings-card" aria-labelledby={`${ids}-form`}>
       <h2 className="card-title" id={`${ids}-form`}>
-        Ask your family
+        Ask for a new time
       </h2>
       {familyError ? (
         <Notice onRetry={() => setReload((n) => n + 1)}>Your family didn't load. {familyError}</Notice>
@@ -224,7 +226,7 @@ function NewPoll({ user, onMade }: { user: User; onMade: (poll: Poll) => void })
       ) : (
         <form className="stack family-time-form" onSubmit={submit} noValidate>
           <div className="field">
-            <label htmlFor={`${ids}-title`}>What is it for?</label>
+            <label htmlFor={`${ids}-title`}>What is the call for?</label>
             <input
               id={`${ids}-title`}
               className="input"
@@ -241,12 +243,26 @@ function NewPoll({ user, onMade }: { user: User; onMade: (poll: Poll) => void })
             </GroupPicker>
           </fieldset>
           <fieldset className="field plan-days">
-            <legend>Days (up to {MAX_DATES})</legend>
-            {toggles(choices.map((key) => ({ key, label: dayLabel(key) })), dates, setDates, full)}
-          </fieldset>
-          <div className="field">
-            <label htmlFor={`${ids}-later`}>A later day</label>
-            <div className="btn-row">
+            <legend>Which days could work? Pick up to {MAX_DATES}.</legend>
+            <div className="day-strip">
+              {choices.map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={`plan-day${dates.includes(key) ? ' on' : ''}`}
+                  aria-label={dayLabel(key)}
+                  aria-pressed={dates.includes(key)}
+                  disabled={full && !dates.includes(key)}
+                  onClick={() => setDates(toggled(dates, key))}
+                >
+                  <small>{dayAt(key).toLocaleDateString(undefined, { weekday: 'short' })}</small>
+                  <strong>{dayAt(key).getDate()}</strong>
+                  <small>{dayAt(key).toLocaleDateString(undefined, { month: 'short' })}</small>
+                </button>
+              ))}
+            </div>
+            <div className="day-later">
+              <label htmlFor={`${ids}-later`}>Another day</label>
               <input
                 id={`${ids}-later`}
                 className="input plan-time"
@@ -256,20 +272,22 @@ function NewPoll({ user, onMade }: { user: User; onMade: (poll: Poll) => void })
                 value={later}
                 onChange={(e) => setLater(e.target.value)}
               />
-              <button
-                type="button"
-                className="btn btn-ghost"
-                disabled={!laterOk}
-                onClick={() => {
-                  setDates([...dates, later])
-                  setLater('')
-                }}
-              >
-                Add day
-              </button>
+              {later && (
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  disabled={!laterOk}
+                  onClick={() => {
+                    setDates([...dates, later])
+                    setLater('')
+                  }}
+                >
+                  Add day
+                </button>
+              )}
             </div>
-          </div>
-          <div className="btn-row family-time-hours">
+          </fieldset>
+          <div className="btn-row family-time-hours" role="group" aria-label="Between what times?">
             <div className="field">
               <label htmlFor={`${ids}-start`}>From</label>
               <select
@@ -301,12 +319,12 @@ function NewPoll({ user, onMade }: { user: User; onMade: (poll: Poll) => void })
             </div>
           </div>
           {error && <Notice onClose={() => setError(null)}>{error}</Notice>}
-          <div className="btn-row">
+          <div className="btn-row family-time-send">
+            {problem && <p className="faint small">{problem}</p>}
             <button type="submit" className="btn btn-primary" disabled={saving || problem !== null}>
               {saving ? 'Saving…' : 'Ask everyone'}
             </button>
           </div>
-          {problem && <p className="faint small">{problem}</p>}
         </form>
       )}
     </section>

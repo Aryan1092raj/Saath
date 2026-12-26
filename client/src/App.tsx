@@ -40,6 +40,8 @@ import { Schedules } from './screens/Schedules'
 import { FamilyTime } from './screens/FamilyTime'
 import { CallAlerts } from './components/CallAlerts'
 import { Tour, type TourScreen } from './components/Tour'
+import { Jugnu, jugnuOpen } from './components/Jugnu'
+import { isLowEnd } from './three/support'
 import { OutgoingRing } from './components/OutgoingRing'
 import { EasyOffer } from './components/EasyOffer'
 import { applyEasy, loadEasy, saveEasy, type Ring } from './lib/elderApi'
@@ -51,6 +53,9 @@ import { NotFound } from './screens/NotFound'
 import { Privacy, Terms } from './screens/Legal'
 import { TopNav, type NavItem } from './components/TopNav'
 import { FamilyPage } from './screens/FamilyPage'
+import { Chats } from './screens/Chats'
+import { NilaBuddy } from './components/Nila'
+import { familyCode } from './lib/chatApi'
 import { History } from './screens/History'
 import { StorageNotice } from './components/StorageNotice'
 import { Assistant } from './components/Assistant'
@@ -65,7 +70,9 @@ type Screen =
   /** The family circle; `focusId` is someone picked on Home. */
   | { name: 'family'; focusId?: string }
   | { name: 'history' }
-  | { name: 'call'; code: string }
+  | { name: 'chats' }
+  /** `companion`: opened to talk to Nila. */
+  | { name: 'call'; code: string; companion?: boolean }
   | { name: 'summary'; partnerName: string | null; code?: string; userId?: EndedInfo['userId'] }
   | { name: 'notes' }
   | { name: 'record-note'; to: NoteTarget; from: 'home' | 'family' | 'notes' }
@@ -82,12 +89,18 @@ const pageFromHash = (): Page | null => pageFromLocation()
 
 /** Tab titles: "Letters · Saath". The landing keeps the full title from index.html. */
 const DEFAULT_TITLE = 'Saath · talk to family in their language'
+/** The pages Nila waits at the foot of. */
+const NILA_VIEWS = new Set<Screen['name']>([
+  'home', 'family', 'history', 'summary', 'notes', 'letters', 'care', 'wishes', 'memory-book', 'schedules', 'family-time',
+])
+
 const TITLES: Record<Screen['name'] | Page | 'not-found', string> = {
   welcome: '',
   voice: 'Set up your voice',
   guide: 'How Saath works',
   home: 'Home',
   family: 'Family',
+  chats: 'Family chat',
   history: 'Past calls',
   call: 'Call',
   summary: 'After the call',
@@ -109,6 +122,17 @@ const TITLES: Record<Screen['name'] | Page | 'not-found', string> = {
 function roomFromUrl(): string | null {
   const code = cleanRoomCode(new URLSearchParams(window.location.search).get('room') ?? '')
   return code.length === 6 ? code : null
+}
+
+/** The code of a family link that was opened (`/?family=...`). */
+function familyFromUrl(): string | null {
+  return familyCode(new URLSearchParams(window.location.search).get('family') ?? '')
+}
+
+function clearFamilyFromUrl() {
+  const url = new URL(window.location.href)
+  url.searchParams.delete('family')
+  window.history.replaceState(null, '', url)
 }
 
 function setRoomInUrl(code: string | null) {
@@ -136,11 +160,12 @@ export function App() {
   // Shown on Welcome: why this browser was signed out.
   const [signInNote, setSignInNote] = useState<string | null>(() => (hasLegacySignIn() ? LEGACY_NOTE : null))
   const [pendingRoom, setPendingRoom] = useState<string | null>(() => roomFromUrl())
+  const [familyInvite, setFamilyInvite] = useState<string | null>(() => familyFromUrl())
   const [screen, setScreenNow] = useState<Screen>(() => {
     const u = loadUser()
     if (!u) return { name: 'welcome' }
     const room = roomFromUrl()
-    return room ? { name: 'call', code: room } : { name: 'home' }
+    return room ? { name: 'call', code: room } : familyFromUrl() ? { name: 'family' } : { name: 'home' }
   })
   // The page is painted before React draws, so 3D scenes find the right colours.
   const [theme, setTheme] = useState<Theme>(() => {
@@ -292,7 +317,10 @@ export function App() {
     setSignInNote(null)
   }, [])
 
-  const tourTo = useCallback((name: TourScreen) => setScreen({ name }), [setScreen])
+  const tourTo = useCallback(
+    (name: TourScreen) => jugnuOpen(`[data-nav="${name}"]`, () => setScreen({ name }), { onTap: 'finish' }),
+    [setScreen],
+  )
   const endTour = useCallback(() => {
     setTour(false)
     setScreen({ name: 'home' })
@@ -314,8 +342,8 @@ export function App() {
       const code = pendingRoom
       setPendingRoom(null)
       setScreen({ name: 'call', code })
-    } else setScreen({ name: 'home' })
-  }, [pendingRoom, setScreen])
+    } else setScreen({ name: familyInvite ? 'family' : 'home' })
+  }, [pendingRoom, familyInvite, setScreen])
 
   /** New people see the guide once, then go on to their call or Home. */
   const afterOnboarding = useCallback(() => {
@@ -336,11 +364,20 @@ export function App() {
     setScreen({ name: 'summary', partnerName: info.partnerName, code: info.code, userId: info.userId })
   }, [setScreen])
 
+  /** A new call with Nila. The call screen asks her in once the sound is ready. */
+  const callNila = async () => {
+    if (!user) return
+    const { code } = await api.createRoom(user.id)
+    if (activePage) closePage()
+    setScreen({ name: 'call', code, companion: true })
+  }
+
   const inCall = screen.name === 'call'
   // A live call always wins over a page, so a stale #faq can't hide it.
   const activePage = inCall ? null : page
   const screenKey = screen.name === 'call' ? `call-${screen.code}` : screen.name
   const lost = notFound && !inCall && !activePage
+  const [lowEnd] = useState(() => isLowEnd())
   const view: Screen['name'] | Page | 'not-found' = activePage ?? (lost ? 'not-found' : screen.name)
 
   // Tab title, canonical address and an anonymous screen count for what is showing.
@@ -379,6 +416,7 @@ export function App() {
     ? [
         link('home', 'Home', { name: 'home' }),
         link('family', 'Family', { name: 'family' }),
+        link('chats', 'Family chat', { name: 'chats' }),
         link('history', 'History', { name: 'history' }),
         link('family-time', 'Find a time', { name: 'family-time' }),
       ]
@@ -402,7 +440,7 @@ export function App() {
       <a className="skip-link" href="#main" onClick={skipToMain}>
         Skip to content
       </a>
-      {!easy && <Backdrop />}
+      {!easy && <Backdrop still={inCall || lowEnd} />}
       {!inCall && (
         <header className="topbar">
           <div className="topbar-inner">
@@ -430,6 +468,7 @@ export function App() {
                 <button
                   type="button"
                   className="icon-btn settings-btn"
+                  data-nav="settings"
                   onClick={settings.onSelect}
                   aria-label={settings.label}
                   title={settings.label}
@@ -551,6 +590,7 @@ export function App() {
               onEnterCall={(code) => setScreen({ name: 'call', code })}
               onRedoVoice={() => setScreen({ name: 'voice', redo: true })}
               onOpenNotes={() => setScreen({ name: 'notes' })}
+              onOpenChats={() => setScreen({ name: 'chats' })}
               onRecordNote={(to) => setScreen({ name: 'record-note', to, from: 'home' })}
               onOpenCare={() => setScreen({ name: 'care' })}
               onOpenFamily={(id) => setScreen({ name: 'family', focusId: id })}
@@ -568,6 +608,12 @@ export function App() {
             <FamilyPage
               user={user}
               focusId={screen.focusId}
+              invite={familyInvite}
+              onInviteUsed={() => {
+                setFamilyInvite(null)
+                clearFamilyFromUrl()
+              }}
+              onOpenChats={() => setScreen({ name: 'chats' })}
               onEnterCall={(code) => setScreen({ name: 'call', code })}
               onHome={() => setScreen({ name: 'home' })}
               onRecordNote={(to) => setScreen({ name: 'record-note', to, from: 'family' })}
@@ -576,6 +622,8 @@ export function App() {
               onOpenMemoryBook={() => setScreen({ name: 'memory-book' })}
             />
           )}
+
+          {screen.name === 'chats' && user && <Chats user={user} onOpenFamily={() => setScreen({ name: 'family' })} />}
 
           {screen.name === 'history' && user && <History user={user} onHome={() => setScreen({ name: 'home' })} />}
 
@@ -631,6 +679,7 @@ export function App() {
               key={screen.code}
               user={user}
               code={screen.code}
+              withCompanion={screen.companion}
               starters={starters}
               onEnded={onEnded}
               onLeave={() => setScreen({ name: 'home' })}
@@ -656,6 +705,7 @@ export function App() {
             />
           )}
         </div>
+        {inApp && !lost && !activePage && NILA_VIEWS.has(screen.name) && <NilaBuddy key={`nila-${screenKey}`} onCall={callNila} />}
       </main>
       {user && (
         <CallAlerts
@@ -669,20 +719,24 @@ export function App() {
         <Assistant
           key={`assistant-${user.id}`}
           user={user}
-          onOpenPage={(p) => {
-            if (p === 'guide' || p === 'faq') openPage(p)
-            else {
-              if (activePage) closePage()
-              setScreen({ name: p })
-            }
-          }}
+          onOpenPage={(p) =>
+            jugnuOpen(`[data-nav="${p}"]`, () => {
+              if (p === 'guide' || p === 'faq') openPage(p)
+              else {
+                if (activePage) closePage()
+                setScreen({ name: p })
+              }
+            })
+          }
           onEnterCall={(code) => {
             if (activePage) closePage()
             setScreen({ name: 'call', code })
           }}
           onRinging={onRinging}
+          onCallNila={callNila}
         />
       )}
+      {inApp && <Jugnu screen={activePage ?? screen.name} away={inCall} />}
       {tour && user && !easy && TOUR_VIEWS.has(view) && <Tour onGo={tourTo} onDone={endTour} />}
       {user && outgoing && (
         <OutgoingRing

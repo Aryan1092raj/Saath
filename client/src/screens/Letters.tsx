@@ -8,6 +8,7 @@ import { htmlLang, nativeName } from '../lib/languages'
 import { AiVoice } from '../components/AiVoice'
 import { Avatar } from '../components/Avatar'
 import { EmptyState, Tiles } from '../components/EmptyState'
+import { jugnuOpen } from '../components/Jugnu'
 import { LetterEnvelope } from '../components/LetterEnvelope'
 import { letterPoseFor } from '../three/depth'
 import { Notice } from '../components/Notice'
@@ -46,7 +47,7 @@ function LetterItem({
   const sameText = letter.text.trim() === letter.translation.trim()
   return (
     <li className={`letter${letter.unread && !mine ? ' unread' : ''}${open ? ' open' : ''}`}>
-      <button type="button" className="letter-head" onClick={onOpen} aria-expanded={open}>
+      <button type="button" className="letter-head" data-letter={letter.id} onClick={onOpen} aria-expanded={open}>
         <Avatar name={other?.name} them={!mine} />
         <span className="letter-who">
           <strong>{mine ? `To ${other?.name ?? 'someone'}` : `From ${other?.name ?? 'someone'}`}</strong>
@@ -195,9 +196,22 @@ export function Letters({ user, onBack, writeTo }: { user: User; onBack: () => v
     [user.id],
   )
 
+  const openedAt = useRef(-Infinity)
   const openLetter = (letter: Letter, mine: boolean) => {
-    setOpenId((id) => (id === letter.id ? null : letter.id))
-    if (!mine && letter.unread) void markRead(letter)
+    if (openId === letter.id) {
+      // A second tap while Jugnu is on his way opens the letter, and must not close it again.
+      if (performance.now() - openedAt.current > 500) setOpenId(null)
+      return
+    }
+    jugnuOpen(
+      `[data-letter="${letter.id}"]`,
+      () => {
+        openedAt.current = performance.now()
+        setOpenId(letter.id)
+        if (!mine && letter.unread) void markRead(letter)
+      },
+      { onTap: 'finish' },
+    )
   }
 
   const listen = (letter: Letter) => {

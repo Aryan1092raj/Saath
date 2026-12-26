@@ -33,13 +33,13 @@ export const HOW_STEPS: { title: string; text: string; tag: string; icon: ReactN
 export const FEATURES: { title: string; text: string; tag: string; icon: ReactNode }[] = [
   {
     title: 'Your voice, with your consent',
-    text: 'Read a short script for 12 seconds and tick the consent box. Your cloned voice only ever speaks your own words.',
+    text: 'Read a short script for 12 seconds and tick the consent box. It speaks only what you said, typed or approved. Wishes are written by Saath.',
     tag: 'Instant Voice Cloning',
     icon: <ShieldIcon />,
   },
   {
     title: 'Live translated calls',
-    text: 'Share a six-letter code and talk. Hold to talk, or switch on Live and just speak. Every turn shows what was said and its translation.',
+    text: 'Share a 6-character code and talk. Hold to talk, or switch on Live and just speak. Every turn shows what was said and its translation.',
     tag: 'Saaras v4 + Sarvam-Translate',
     icon: <WaveIcon />,
   },
@@ -119,10 +119,9 @@ function spotlight(e: ReactPointerEvent<HTMLElement>) {
   card.style.setProperty('--my', `${Math.round(e.clientY - r.top)}px`)
 }
 
-function SectionHead({ id, eyebrow, title, children }: { id: string; eyebrow: string; title: ReactNode; children?: ReactNode }) {
+function SectionHead({ id, title, children }: { id: string; title: ReactNode; children?: ReactNode }) {
   return (
     <header className="landing-head" data-reveal>
-      <p className="eyebrow">{eyebrow}</p>
       <h2 className="landing-title draw-line" id={id}>
         {title}
       </h2>
@@ -139,8 +138,8 @@ export function WelcomeLanding({ onStart, sample }: { onStart: () => void } & Co
   return (
     <div className="landing">
       <section className="landing-block landing-how" id="how" aria-labelledby="how-title">
-        <SectionHead id="how-title" eyebrow="How Saath works" title="Three steps, every turn">
-          You talk the way you always do. Saath carries it across.
+        <SectionHead id="how-title" title="Three steps, every turn">
+          You talk. They hear it in their language.
         </SectionHead>
         <TurnDiagram sample={sample} />
         <ol className="how-steps">
@@ -161,7 +160,7 @@ export function WelcomeLanding({ onStart, sample }: { onStart: () => void } & Co
       </section>
 
       <section className="landing-block landing-langs" aria-labelledby="langs-title">
-        <SectionHead id="langs-title" eyebrow="11 languages" title="Pick any two. Each of you speaks your own." />
+        <SectionHead id="langs-title" title="Pick any two. Each of you speaks your own." />
         <div className="marquee" data-reveal>
           <ul className="marquee-track" aria-label="Supported languages">
             {LANGUAGES.map((l) => (
@@ -184,7 +183,7 @@ export function WelcomeLanding({ onStart, sample }: { onStart: () => void } & Co
       </section>
 
       <section className="landing-block landing-features" aria-labelledby="features-title">
-        <SectionHead id="features-title" eyebrow="What you get" title="Made for the people you call most" />
+        <SectionHead id="features-title" title="Made for the people you call most" />
         <ul className="feature-grid" onPointerMove={spotlight}>
           {FEATURES.map((f, i) => (
             <li className="feature" key={f.title} data-reveal style={{ ['--d' as string]: '0s', ['--rv-d' as string]: `${(i % 3) * 70}ms` }}>
@@ -200,8 +199,8 @@ export function WelcomeLanding({ onStart, sample }: { onStart: () => void } & Co
       </section>
 
       <section className="landing-block landing-sarvam" aria-labelledby="sarvam-title">
-        <SectionHead id="sarvam-title" eyebrow="Powered by Sarvam AI" title={`${productCount} Sarvam models behind Saath`}>
-          Speech, translation, voice, reading and memory, all made for Indian languages.
+        <SectionHead id="sarvam-title" title={`${productCount} services on Sarvam`}>
+          Speech, translation, voice, reading and memory. One of them is DeepSeek, which Sarvam hosts.
         </SectionHead>
         <ul className="sarvam-chips">
           {SARVAM_PRODUCTS.map((p, i) => (
@@ -214,7 +213,7 @@ export function WelcomeLanding({ onStart, sample }: { onStart: () => void } & Co
       </section>
 
       <section className="landing-block" aria-labelledby="landing-faq-title">
-        <SectionHead id="landing-faq-title" eyebrow="FAQ" title="Questions families ask first" />
+        <SectionHead id="landing-faq-title" title="Questions families ask first" />
         <div className="faq-list">
           {landingFaq.map((it) => (
             <details className="faq-item" key={it.id}>

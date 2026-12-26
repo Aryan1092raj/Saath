@@ -107,7 +107,6 @@ def test_only_the_host_alone_in_an_open_call(client, app):
     code = client.post("/api/rooms", json={"host_user_id": host["id"]}).json()["code"]
     url = f"/api/rooms/{code}/companion"
     assert client.post(url, json={}, headers=headers(client, other)).status_code == 403
-    assert client.post(url, json={"language": "ta-IN"}, headers=headers(client, host)).status_code == 400
     assert client.post(url, json={"language": "fr-FR"}, headers=headers(client, host)).status_code in (400, 422)
     client.post(f"/api/rooms/{code}/join", json={"user_id": other["id"]})
     assert client.post(url, json={}, headers=headers(client, other)).status_code == 403  # a guest
@@ -121,6 +120,16 @@ def test_a_tamil_host_gets_hindi_and_she_joins_once(client, app):
     assert call.companion["language"] == "hi-IN"
     assert call.invite().status_code == 409
     assert len(call.hers()) == 1
+
+
+def test_she_can_speak_the_hosts_own_language(client, app):
+    host = new_user(client, "Asha", "hi-IN")
+    code = client.post("/api/rooms", json={"host_user_id": host["id"]}).json()["code"]
+    res = client.post(f"/api/rooms/{code}/companion", json={"language": "hi-IN"}, headers=headers(client, host))
+    assert res.status_code == 200
+    wait_for(lambda: code not in app.state.hub.companions)
+    hello = app.state.db.list_turns(code)[0]
+    assert hello["source_language"] == hello["target_language"] == "hi-IN" and hello["audio_path"]
 
 
 def test_one_user_per_language_shared_by_all_calls(client, app):
@@ -424,3 +433,11 @@ def test_deleting_the_account_clears_calls_with_her(call, client, app, prism):
     assert not list(app.state.settings.audio_dir.glob("*.wav"))
     assert call.db.get_room(call.code)["status"] == "ended"
     assert call.db.get_user(call.companion["id"])["name"] == "Nila (AI)"
+
+
+def test_no_voice_clip_is_made_for_her_ears_only(call, fake):
+    fake.calls.clear()
+    r = call.type("I made dal today")
+    assert r.status_code == 200 and r.json()["audio_url"] is None
+    assert len(call.hers()) == 2  # she still read it and answered
+    assert fake.names().count("tts") == 1  # her own line, for the host

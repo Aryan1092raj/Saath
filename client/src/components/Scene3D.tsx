@@ -1,6 +1,6 @@
 import { Component, Fragment, Suspense, useState, type ReactNode } from 'react'
 import { paletteKey } from '../lib/theme'
-import { canUse3D, markWebGLBroken, sceneDpr } from '../three/support'
+import { canUse3D, markWebGLBroken, SCENE_DPR } from '../three/support'
 
 class Boundary extends Component<{ fallback: ReactNode; onError: () => void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
@@ -34,7 +34,6 @@ export function Scene3D({
   loading?: ReactNode
 }) {
   const [ok, setOk] = useState(() => canUse3D())
-  const [dpr] = useState(() => sceneDpr())
   const lost = () => {
     markWebGLBroken()
     setOk(false)
@@ -50,7 +49,7 @@ export function Scene3D({
           </>
         }
       >
-        <Fragment key={paletteKey()}>{render(lost, dpr)}</Fragment>
+        <Fragment key={paletteKey()}>{render(lost, SCENE_DPR)}</Fragment>
       </Suspense>
     </Boundary>
   )

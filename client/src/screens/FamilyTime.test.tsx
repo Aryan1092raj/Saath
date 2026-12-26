@@ -79,8 +79,10 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+const openButton = () => button('Add my times: Diwali call') ?? button('See times: Diwali call')
+
 const open = async () => {
-  click(button('Open Diwali call'))
+  click(openButton())
   await settle()
 }
 

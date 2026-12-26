@@ -113,6 +113,23 @@ export function NudgeList({
   )
 }
 
+const RELATIONS = [
+  'Mummy', 'Papa', 'Dadi', 'Dada', 'Nani', 'Nana', 'Husband', 'Wife', 'Didi', 'Bhaiya', 'Son', 'Daughter',
+]
+
+/** What someone is to you. Only you see it: the same person can be Papa to one and Husband to another. */
+export function RelationChips({ value, busy, onPick }: { value: string; busy: boolean; onPick: (relation: string) => void }) {
+  return (
+    <div className="relation-chips" role="group" aria-label="What are they to you?">
+      {RELATIONS.map((r) => (
+        <button key={r} type="button" aria-pressed={value === r} disabled={busy} onClick={() => onPick(r)}>
+          {r}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 function NicknameForm({
   member,
   onSave,
@@ -124,12 +141,11 @@ function NicknameForm({
 }) {
   const [value, setValue] = useState(member.nickname ?? '')
   const [saving, setSaving] = useState(false)
-  const submit = async (e: FormEvent) => {
-    e.preventDefault()
+  const save = async (name: string) => {
     if (saving) return
     setSaving(true)
     try {
-      await onSave(value.trim().slice(0, 30))
+      await onSave(name.trim().slice(0, 30))
     } catch {
       /* Home shows what went wrong; the form stays open to try again */
     } finally {
@@ -140,7 +156,10 @@ function NicknameForm({
   return (
     <form
       className="nickname-form"
-      onSubmit={submit}
+      onSubmit={(e: FormEvent) => {
+        e.preventDefault()
+        void save(value)
+      }}
       onKeyDown={(e) => {
         if (e.key === 'Escape') {
           e.preventDefault()
@@ -149,15 +168,23 @@ function NicknameForm({
         }
       }}
     >
-      <label htmlFor={id} className="sr-only">
-        What do you call {member.user.name}?
+      <label htmlFor={id} className="nickname-ask">
+        What do you call {member.user.name}? <span className="faint">Only you see this.</span>
       </label>
+      <RelationChips
+        value={value}
+        busy={saving}
+        onPick={(relation) => {
+          setValue(relation)
+          void save(relation)
+        }}
+      />
       <input
         id={id}
         className="input"
         value={value}
         maxLength={30}
-        placeholder="Nani, Papa…"
+        placeholder="Or type a name"
         autoComplete="off"
         onChange={(e) => setValue(e.target.value)}
         autoFocus
@@ -180,6 +207,7 @@ export function FamilyCircle({
   onNote,
   onRename,
   highlightId = null,
+  nameId = null,
   onHighlight,
   onStart,
   care,
@@ -192,6 +220,8 @@ export function FamilyCircle({
   onRename: (m: FamilyMember, nickname: string) => Promise<void>
   /** Member lit up from elsewhere (the constellation); purely visual. */
   highlightId?: string | null
+  /** Someone just added: their name form opens by itself. */
+  nameId?: string | null
   /** Told when a card is pointed at or focused, so the constellation can match it. */
   onHighlight?: (id: string | null) => void
   /** With nobody yet: the empty state's button (Home takes you to "Start a call"). */
@@ -202,6 +232,9 @@ export function FamilyCircle({
   onOpenCare?: () => void
 }) {
   const [editing, setEditing] = useState<string | null>(null)
+  useEffect(() => {
+    if (nameId !== null && family.some((m) => String(m.user.id) === nameId)) setEditing(nameId)
+  }, [nameId, family])
   // When the name form closes, focus goes back to the button that opened it.
   const lastEdited = useRef<string | null>(null)
   useEffect(() => {
@@ -321,7 +354,7 @@ export function FamilyCircle({
                       </button>
                     )}
                     <button type="button" className="btn-link family-rename" onClick={() => setEditing(key)}>
-                      {m.nickname ? 'Rename' : 'Add a name'}
+                      {m.nickname ? 'Change name' : 'What are they to you?'}
                     </button>
                   </div>
                 )}

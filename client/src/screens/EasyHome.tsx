@@ -236,7 +236,7 @@ export function EasyHome({
             className="easy-code"
             value={code}
             onChange={(e) => setCode(cleanRoomCode(e.target.value))}
-            placeholder="ABC123"
+            placeholder="KM7P4R"
             autoCapitalize="characters"
             autoComplete="off"
             spellCheck={false}

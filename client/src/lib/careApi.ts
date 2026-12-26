@@ -152,11 +152,6 @@ export function normaliseUserCare(raw: unknown): UserCare {
   return { openCount: num(r.open_count, notes.length), notes, byPerson }
 }
 
-/** "82%" from 0.82: how sure the model was, said plainly. */
-export function percent(p: number): string {
-  return `${Math.round(Math.max(0, Math.min(1, p)) * 100)}%`
-}
-
 export const careApi = {
   room: async (code: string, userId: Id) =>
     normaliseRoomCare(await request<unknown>(`/rooms/${enc(code)}/care?user_id=${enc(userId)}`)),

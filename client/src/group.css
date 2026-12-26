@@ -258,12 +258,6 @@
   font-style: italic;
 }
 
-.bubble .heard-in {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  color: var(--text-3);
-}
-
 .live-caption[data-tone]:not(.you) .live-who {
   color: var(--tone-ink);
 }

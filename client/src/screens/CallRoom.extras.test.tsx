@@ -105,12 +105,14 @@ afterEach(() => {
 describe('typing in a call', () => {
   // jsdom has no microphone, so the box is open by itself: typing is the way in.
   it('sends the words, clears the box and does not claim to have heard anything', async () => {
+    window.history.replaceState(null, '', '/?debug=1')
     await type('  hello nani ')
     await send()
     expect(sent.map((s) => s.text)).toEqual(['hello nani'])
     expect(box().value).toBe('')
     expect(container.querySelector('.feed')?.textContent).toContain('hello nani')
-    expect(container.querySelector('.timings')?.textContent).not.toContain('hear')
+    expect(container.querySelector('.timings')?.textContent).toBe('translate 200 ms · voice 900 ms')
+    window.history.replaceState(null, '', '/')
   })
 
   it('keeps the words after a failure, and only the same words keep their key', async () => {

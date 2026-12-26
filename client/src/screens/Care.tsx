@@ -68,8 +68,8 @@ export function Care({ user, onBack }: { user: User; onBack: () => void }) {
             Things to <em>follow up</em>
           </h1>
           <p className="muted">
-            After each call, Saath checks for a mention of health, a low mood, a promise or a worry, so nothing slips
-            between calls.
+            After each call, Saath lists the health problems, low moods, promises and worries it heard. It can miss
+            things.
           </p>
         </div>
         <CareLantern open={open} />

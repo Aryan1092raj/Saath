@@ -73,7 +73,7 @@ def test_turn_goes_out_as_text_when_speech_is_down(client, fake, call, outage):
     assert turns[-1]["translation"] == t["translation"] and turns[-1]["audio_url"] is None
 
 
-@pytest.mark.parametrize("code,status", [("out_of_credit", 402), ("bad_key", 503), ("rate_limited", 429)])
+@pytest.mark.parametrize("code,status", [("out_of_credit", 402), ("bad_key", 503)])
 def test_hard_speech_errors_still_stop_the_turn(client, fake, call, code, status):
     fake.fail["tts"] = SarvamError(code)
     r = post_turn(client, call["code"], call["aryan"]["id"])

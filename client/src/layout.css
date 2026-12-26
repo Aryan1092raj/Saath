@@ -450,18 +450,23 @@
   .call {
     display: grid;
     grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
-    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
     grid-template-areas:
       'head head'
       'stage notes'
       'stage video'
-      'stage feed';
+      'stage feed'
+      'stage type';
     column-gap: var(--s5);
     padding-bottom: var(--s4);
   }
 
   .call-head {
     grid-area: head;
+  }
+
+  .call-type {
+    margin-bottom: 0;
   }
 
   .call-notes {
@@ -528,10 +533,6 @@
 
   .voice-grid {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  }
-
-  .voice .lede {
-    max-width: 48em;
   }
 
   /* home: two real columns again, each a stack */
@@ -860,12 +861,13 @@
   .call {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(210px, 32%);
-    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
     grid-template-areas:
       'head head'
       'notes dock'
       'video dock'
-      'feed dock';
+      'feed dock'
+      'type dock';
     column-gap: var(--s3);
     padding-bottom: 0;
   }
@@ -1169,4 +1171,43 @@
   .guide-scene {
     height: 440px;
   }
+}
+
+/* ---------- after a call ---------- */
+.memory-card h2 {
+  margin-bottom: var(--s2);
+}
+
+.memory-card .mood {
+  margin-top: var(--s2);
+}
+
+.summary-name {
+  display: grid;
+  gap: var(--s2);
+}
+
+.summary > .card + .card,
+.summary > .card + .summary-grid {
+  margin-top: var(--s4);
+}
+
+/* The memory is the page: its picture stands beside the words, not above them. */
+@media (min-width: 768px) {
+  .memory-card {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s5);
+  }
+
+  .memory-card .memory-capsule {
+    height: 200px;
+    margin: 0;
+  }
+}
+
+/* One card alone takes the row. */
+.summary-grid > :only-child {
+  grid-column: 1 / -1;
 }

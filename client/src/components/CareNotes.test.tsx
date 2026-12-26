@@ -59,7 +59,7 @@ afterEach(() => {
 })
 
 describe('CareNotes on the summary', () => {
-  it('waits while pending, then shows the note with its quote and percent', async () => {
+  it('waits while pending, then shows the note with its quote and no score', async () => {
     let calls = 0
     setCareFetcher(async () => {
       calls += 1
@@ -73,7 +73,7 @@ describe('CareNotes on the summary', () => {
     expect(calls).toBe(2)
     expect(container.textContent).toContain('Nani mentioned a health problem or pain')
     expect(container.querySelector('.care-quote')?.textContent).toContain('My knee hurts')
-    expect(container.querySelector('.care-prob')?.textContent).toBe('82%')
+    expect(container.textContent).not.toContain('82%')
     expect(container.textContent).not.toContain('Not medical advice.')
   })
 
@@ -178,7 +178,7 @@ describe('CareNotes on the summary', () => {
     await act(async () => new Promise((r) => setTimeout(r, 80)))
     expect(container.textContent).toContain('You talked about the knee.')
     expect(container.querySelector('.care-card')).not.toBeNull()
-    await act(async () => button('Write Nani a longer letter')!.click())
+    await act(async () => button('Write Nani a letter')!.click())
     expect(onOpenLetters).toHaveBeenCalled()
   })
 })

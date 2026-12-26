@@ -153,11 +153,9 @@ describe('CallRoom sharing', () => {
     expect(container.textContent).not.toContain('Nani is sharing a photo')
   })
 
-  it('marks a switched language and shows Roman captions when toggled', async () => {
+  it('shows Roman captions when toggled', async () => {
     await renderCall()
     await push({ type: 'turn', turn: TURN })
-    const badge = container.querySelector('.lang-badge')
-    expect(badge?.textContent).toContain('తెలుగు')
     expect(container.querySelector('.roman')).toBeNull()
 
     const toggle = container.querySelector('.share-bar .caption-toggle input') as HTMLInputElement

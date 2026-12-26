@@ -127,6 +127,19 @@ export const RedoIcon = (p: P) => (
   </svg>
 )
 
+export const KeyboardIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <rect x="2.5" y="6" width="19" height="12" rx="2.5" />
+    <path d="M6.5 10h.01M10.2 10h.01M13.8 10h.01M17.5 10h.01M8 14h8" />
+  </svg>
+)
+
+export const MoreIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth={3} />
+  </svg>
+)
+
 export const SparkIcon = (p: P) => (
   <svg {...base} {...p}>
     <path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7Z" />

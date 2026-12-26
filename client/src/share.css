@@ -196,14 +196,6 @@
   margin-top: 2px;
 }
 
-.lang-badge {
-  padding: 1px 6px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
-  color: var(--them-ink);
-  font-weight: 600;
-}
-
 /* ---- spoken recap on the summary screen ---- */
 
 .recap {

@@ -64,7 +64,14 @@
 }
 
 .assistant-head .card-title {
-  margin: 0;
+  margin: 0 auto 0 0;
+}
+
+/* Jugnu sits here while the panel is open. */
+.assistant-seat {
+  flex: none;
+  width: 56px;
+  height: 56px;
 }
 
 .assistant-log {

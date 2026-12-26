@@ -98,10 +98,8 @@ export function isPhoneLike(): boolean {
   return query('(max-width: 767px)')?.matches === true || query('(pointer: coarse) and (max-width: 1023px)')?.matches === true
 }
 
-/** Pixel ratio range for a canvas: at most 1.5 on phones, 2 elsewhere. */
-export function sceneDpr(phone: boolean = isPhoneLike()): [number, number] {
-  return phone ? [1, 1.5] : [1, 2]
-}
+/** Pixel ratio range for a canvas. */
+export const SCENE_DPR: [number, number] = [1, 1.5]
 
 export function prefersReducedMotion(): boolean {
   return query('(prefers-reduced-motion: reduce)')?.matches === true

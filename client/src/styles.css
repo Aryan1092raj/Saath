@@ -458,15 +458,85 @@ input {
 /* ---------- shell ---------- */
 
 .topbar {
+  --float: 8px;
   position: sticky;
-  top: 0;
+  /* below the notch; the bar and the gap above it add up to --bar */
+  top: calc(env(safe-area-inset-top) + var(--float));
   z-index: 10;
-  /* the bar sits below the notch; its own height stays --bar */
-  height: calc(var(--bar) + env(safe-area-inset-top));
-  padding-top: env(safe-area-inset-top);
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--line);
+  width: min(100% - 16px, var(--content));
+  height: calc(var(--bar) - var(--float));
+  margin: calc(env(safe-area-inset-top) + var(--float)) auto 0;
+  border: 1px solid var(--line-2);
+  border-radius: 20px;
+  /* solid look for browsers without blur */
+  background: var(--bg);
+}
+
+.topbar .topbar-inner {
+  max-width: none;
+  padding-inline: 10px;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .topbar {
+    border-color: rgba(255, 255, 255, 0.16);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.08)),
+      color-mix(in srgb, var(--bg) 48%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(1.8);
+    backdrop-filter: blur(20px) saturate(1.8);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+      0 12px 32px -14px rgba(0, 0, 0, 0.7);
+  }
+  :root[data-theme='light'] .topbar {
+    border-color: rgba(255, 255, 255, 0.75);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.42) 55%, rgba(255, 255, 255, 0.58));
+    box-shadow:
+      inset 0 1px 0 #fff,
+      inset 0 -1px 0 rgba(20, 14, 11, 0.06),
+      0 0 0 1px rgba(20, 14, 11, 0.07),
+      0 12px 28px -14px rgba(20, 14, 11, 0.35);
+  }
+  @media (max-width: 767px) {
+    .topbar {
+      -webkit-backdrop-filter: blur(12px) saturate(1.8);
+      backdrop-filter: blur(12px) saturate(1.8);
+    }
+  }
+}
+
+/* text that stays readable on glass */
+.topbar .brand small { color: var(--text-2); }
+.topbar .topnav-link,
+.topbar .topnav-more { color: var(--text); }
+
+/* Easy mode keeps the plain full-width bar: its buttons are bigger. */
+html[data-easy='1'] .topbar {
+  --float: 0px;
+  width: 100%;
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
+
+/* weak phones, Easy mode, and people who turn transparency off */
+html:is([data-lite='1'], [data-easy='1']) .topbar {
+  border-color: var(--line-2);
+  background: var(--bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root .topbar {
+    border-color: var(--line-2);
+    background: var(--bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .topbar { --float: 2px; }
 }
 
 .topbar-inner,
@@ -642,7 +712,6 @@ input {
 .lede {
   font-size: 1rem;
   color: var(--text-2);
-  max-width: 36em;
   text-wrap: pretty;
 }
 
@@ -723,6 +792,7 @@ input {
   gap: 10px;
   min-width: 0;
 }
+
 
 .idx {
   font-size: var(--fs-xs);
@@ -1601,6 +1671,31 @@ input {
   white-space: nowrap;
 }
 
+.call-notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  margin-bottom: var(--s2);
+}
+
+.call-notes > * {
+  flex: 1 1 100%;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+/* only Invite, and the closed topic list: two small buttons on one line */
+.call-notes > .people-strip:has(> .person-add:only-child),
+.call-notes > .starters:not([open]) {
+  flex: 0 0 auto;
+}
+
+.call-type {
+  grid-area: type;
+  margin-bottom: var(--s2);
+}
+
 .call-notes:empty {
   display: none;
 }
@@ -1668,19 +1763,17 @@ input {
 
 .bubble {
   position: relative;
-  max-width: min(88%, 620px);
+  max-width: min(80%, 560px);
   padding: 10px 14px;
-  border-radius: 12px 12px 12px 4px;
+  border-radius: 18px 18px 18px 6px;
   background: var(--surface-2);
-  border: 1px solid color-mix(in srgb, var(--them) 35%, transparent);
   animation: pop var(--dur-3) var(--ease) both;
 }
 
 .bubble.mine {
   align-self: flex-end;
-  border-radius: 12px 12px 4px 12px;
+  border-radius: 18px 18px 6px 18px;
   background: var(--you-tint);
-  border-color: color-mix(in srgb, var(--you) 25%, transparent);
 }
 
 .bubble.playing {
@@ -1693,12 +1786,18 @@ input {
 
 .bubble .who,
 .share-card .who {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-3);
-  margin-bottom: 2px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+/* what is happening right now, readable at arm's length */
+.bubble.pending .who {
+  font-family: inherit;
+  font-size: 1.125rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-2);
 }
 
 .bubble .original,
@@ -1713,7 +1812,7 @@ input {
 }
 
 .bubble .translation {
-  font-size: 1.1875rem;
+  font-size: 1.125rem;
   line-height: 1.45;
   font-weight: 500;
 }
@@ -1734,15 +1833,31 @@ input {
   border: 1px solid var(--line-2);
   background: transparent;
   border-radius: 8px;
-  min-height: 32px;
-  padding: 0 10px;
+  min-height: 44px;
+  padding: 0 14px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   cursor: pointer;
-  font-size: var(--fs-xs);
+  font-size: 1rem;
   font-weight: 600;
   color: var(--text-2);
+}
+
+.bubble .replay {
+  min-height: 32px;
+  margin-left: -8px;
+  padding: 0 8px;
+  border: 0;
+  font-size: var(--fs-sm);
+}
+
+.bubble .meta {
+  margin-top: 2px;
+}
+
+.bubble .meta:empty {
+  display: none;
 }
 
 .bubble .replay:hover,
@@ -1757,22 +1872,9 @@ input {
   height: 12px;
 }
 
-.voice-tag {
-  padding: 1px 6px;
-  border-radius: 6px;
-  background: var(--success-tint);
-  color: var(--success);
-  font-weight: 600;
-}
-
 .ai-voice {
   position: relative; /* keeps its hidden text inside the scrolling feed */
   white-space: nowrap;
-}
-
-.voice-tag.std {
-  background: var(--surface-2);
-  color: var(--text-2);
 }
 
 .timings {
@@ -1826,12 +1928,10 @@ input {
   display: inline-flex;
   align-items: center;
   gap: var(--s2);
-  padding: 3px 10px;
+  padding: 3px 12px;
   border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 1.125rem;
+  line-height: 1.35;
   border: 1px solid var(--line-2);
   color: var(--text-2);
   transition:
@@ -2119,7 +2219,6 @@ input {
 .summary-text {
   font-size: 1.0625rem;
   line-height: 1.6;
-  max-width: var(--measure);
   overflow-wrap: anywhere;
 }
 

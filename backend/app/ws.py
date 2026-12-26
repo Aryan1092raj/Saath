@@ -18,11 +18,14 @@ from fastapi import WebSocket
 
 log = logging.getLogger("saath.ws")
 
+SEND_TIMEOUT_S = 2.0  # a phone slower than this is dropped, and connects again by itself
+
 
 class RoomHub:
     def __init__(self) -> None:
         self._rooms: dict[str, dict[int, set[WebSocket]]] = {}
         self._turns: Counter[str] = Counter()
+        self._closing: set[asyncio.Task] = set()
         self.companions: dict[str, asyncio.Task] = {}  # room code -> Nila's reply under way (app/companion.py)
         self._sends: WeakValueDictionary[tuple, asyncio.Lock] = WeakValueDictionary()
 
@@ -78,14 +81,27 @@ class RoomHub:
             if sockets:
                 await self.broadcast(code, {"type": "left", "user_id": user_id, "online": self.online(code)})
 
+    async def _send(self, code: str, user_id: int, ws: WebSocket, message: dict) -> None:
+        try:
+            await asyncio.wait_for(ws.send_json(message), SEND_TIMEOUT_S)
+        except Exception as exc:  # closed, broken or too slow; forget it
+            log.info("dropping dead socket in room %s", code)
+            self.remove(code, user_id, ws)
+            if isinstance(exc, TimeoutError):  # still open at their end: closing it makes the app reconnect
+                task = asyncio.create_task(self._close(ws))
+                self._closing.add(task)
+                task.add_done_callback(self._closing.discard)
+
+    async def _close(self, ws: WebSocket) -> None:
+        try:
+            await asyncio.wait_for(ws.close(code=1013), SEND_TIMEOUT_S)
+        except Exception:
+            log.info("a slow socket did not close cleanly")
+
     async def broadcast(self, code: str, message: dict) -> None:
         for user_id, sockets in list(self._rooms.get(code, {}).items()):
             for ws in list(sockets):
-                try:
-                    await ws.send_json(message)
-                except Exception:  # closed or broken socket; forget it
-                    log.info("dropping dead socket in room %s", code)
-                    self.remove(code, user_id, ws)
+                await self._send(code, user_id, ws, message)
 
     async def send_each(self, code: str, build: Callable[[int], dict | None]) -> None:
         """Send each person the message ``build(user_id)`` makes for them (None skips them)."""
@@ -98,11 +114,7 @@ class RoomHub:
             if message is None:
                 continue
             for ws in list(sockets):
-                try:
-                    await ws.send_json(message)
-                except Exception:
-                    log.info("dropping dead socket in room %s", code)
-                    self.remove(code, user_id, ws)
+                await self._send(code, user_id, ws, message)
 
     async def send_to(self, code: str, user_ids: Iterable[int], message: dict) -> None:
         wanted = {int(u) for u in user_ids}

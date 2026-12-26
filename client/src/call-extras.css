@@ -344,3 +344,112 @@ html[data-easy='1'] .reactions button {
     display: none;
   }
 }
+
+/* Phones and Easy mode keep words on these buttons; the round icons are for the panel below. */
+.dock-ico {
+  display: contents;
+}
+
+:is(.type-toggle, .more-toggle, .live-switch) .dock-ico {
+  display: none;
+}
+
+/* Tablets and laptops: the talk button, one line of help, four round buttons in a row, then End call. */
+@media (min-width: 768px) and (min-height: 501px) {
+  html:not([data-easy='1']) .talk-dock {
+    --orb: clamp(150px, calc(100dvh - 430px), 290px);
+    position: relative;
+    flex-flow: row wrap;
+    justify-content: center;
+    align-content: center;
+    align-items: flex-start;
+    gap: var(--s3) var(--s2);
+  }
+
+  html:not([data-easy='1']) .talk-dock :is(.talk-row, .call-extras, .live-row, .call-actions) {
+    display: contents;
+  }
+
+  html:not([data-easy='1']) .talk-dock > *,
+  html:not([data-easy='1']) .talk-dock :is(.orb-stage, .live-peer) {
+    flex: 0 0 100%;
+  }
+
+  html:not([data-easy='1']) .talk-dock .live-captions { order: 1; }
+  html:not([data-easy='1']) .talk-dock .talk-hint { order: 2; min-height: 2.8em; text-wrap: balance; }
+  html:not([data-easy='1']) .talk-dock .live-tip { order: 3; }
+  html:not([data-easy='1']) .talk-dock .type-toggle { order: 4; }
+  html:not([data-easy='1']) .talk-dock .live-switch { order: 5; }
+  html:not([data-easy='1']) .talk-dock .camera-btn { order: 6; }
+  html:not([data-easy='1']) .talk-dock .more-toggle { order: 7; }
+  html:not([data-easy='1']) .talk-dock .live-peer { order: 8; text-align: center; }
+
+  html:not([data-easy='1']) .talk-dock .call-actions > .btn:not(.camera-btn) {
+    order: 9;
+    flex: 0 1 min(100%, 420px);
+    border-radius: 999px;
+  }
+
+  html:not([data-easy='1']) .talk-dock :is(.type-toggle, .live-switch, .camera-btn, .more-toggle) {
+    flex: 0 0 64px;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: none;
+    box-shadow: none;
+    color: var(--text-2);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  html:not([data-easy='1']) .talk-dock .live-knob {
+    display: none;
+  }
+
+  html:not([data-easy='1']) .talk-dock .camera-words {
+    display: block;
+  }
+
+  html:not([data-easy='1']) .talk-dock .dock-ico {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border: 1px solid var(--line-2);
+    border-radius: 50%;
+    background: var(--surface-2);
+    color: var(--text);
+    transition: background-color var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease);
+  }
+
+  html:not([data-easy='1']) .talk-dock .dock-ico svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  html:not([data-easy='1']) .talk-dock button:hover:not(:disabled) > .dock-ico {
+    border-color: var(--primary);
+  }
+
+  /* on: filled, like the buttons of any phone call */
+  html:not([data-easy='1']) .talk-dock :is([aria-expanded='true'], [aria-checked='true'], [aria-pressed='true']) > .dock-ico {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+
+  html:not([data-easy='1']) .talk-dock .extras-more {
+    order: 0;
+    right: var(--pad);
+    bottom: calc(var(--pad) + 150px);
+    left: var(--pad);
+  }
+}

@@ -96,8 +96,8 @@ describe('Nila (AI) on the waiting screen', () => {
     await renderCall()
     const select = container.querySelector<HTMLSelectElement>('.companion select')!
     expect(select.value).toBe('ta-IN')
-    expect(Array.from(select.options).map((o) => o.value)).not.toContain('en-IN')
-    expect(container.textContent).toContain('Nila is an AI. She is not a doctor or counsellor.')
+    expect(Array.from(select.options).map((o) => o.value)).toContain('en-IN')
+    expect(container.textContent).toContain('Nila is an AI. She can look things up on the web, and she can make mistakes.')
     act(() => {
       select.value = 'hi-IN'
       select.dispatchEvent(new Event('change', { bubbles: true }))
@@ -110,7 +110,7 @@ describe('Nila (AI) on the waiting screen', () => {
     expect(container.querySelector('.call-title strong')?.textContent).toBe('You & Nila (AI)')
     expect(container.textContent).not.toMatch(/offline|reconnecting/i)
     expect(container.querySelector('.companion')).toBeNull()
-    expect(initials(COMPANION.name)).toBe('MA')
+    expect(initials(COMPANION.name)).toBe('NA')
   })
 
   it('shows why she could not join, and can be tried again', async () => {

@@ -7,23 +7,26 @@ import { callAndRing, elderApi, formatDays, type Ring, type Weekday } from '../l
 import { familyApi, tzMinutes } from '../lib/familyApi'
 import { htmlLang } from '../lib/languages'
 import { CloseIcon, MicIcon, SparkIcon, StopIcon } from './Icons'
+import { jugnuCue, useJugnu } from './Jugnu'
 import '../assistant.css'
 
 const MAX_RECORDING_MS = 28_000 // the server takes 30 s
 const EXAMPLES = ['Show my past calls', 'Call Mum', 'Write a letter to Nani about my new job']
 
 /** What waits for a tap before it happens. Opening a page needs none. */
-type Pending = Exclude<AssistantAction, { type: 'open_page' }>
+type Pending = Exclude<AssistantAction, { type: 'open_page' | 'call_companion' }>
 
 /** Say or type what you need: it opens pages, and prepares calls, letters, notes and plans to confirm. */
 export function Assistant({
   user,
   onOpenPage,
   onEnterCall,
+  onCallNila,
   onRinging,
 }: {
   user: User
   onOpenPage: (page: AssistantPage) => void
+  onCallNila: () => Promise<void>
   onEnterCall: (code: string) => void
   onRinging: (ring: Ring, name: string) => void
 }) {
@@ -79,8 +82,9 @@ export function Assistant({
       if (typeof said !== 'string') say('user', answer.heard)
       const action = answer.action
       if (!action) say('assistant', answer.reply)
+      else if (action.type === 'call_companion') await onCallNila()
       else if (action.type === 'open_page') {
-        say('assistant', 'Done. The page is open.')
+        say('assistant', 'Opening it now.')
         onOpenPage(action.page)
       } else {
         if ('text' in action) setDraft(action.text)
@@ -155,6 +159,7 @@ export function Assistant({
         })
       tried.current = null
       setPending(null)
+      if (action.type !== 'plan_call') jugnuCue('happy')
       say('assistant', action.type === 'plan_call' ? `Planned with ${action.name}.` : `Sent to ${action.name}.`)
     } catch (err) {
       say('assistant', describeError(err)) // the draft stays, so it can be sent again
@@ -162,6 +167,8 @@ export function Assistant({
       setBusy(false)
     }
   }
+
+  useJugnu(open ? { perch: '.assistant-seat', mood: recording ? 'listening' : busy ? 'thinking' : 'idle' } : null)
 
   if (!enabled) return null
   if (!open)
@@ -183,6 +190,7 @@ export function Assistant({
       }}
     >
       <header className="assistant-head">
+        <span className="assistant-seat" data-jugnu-seat />
         <h2 className="card-title">Ask Saath</h2>
         <button type="button" className="icon-btn" onClick={close} aria-label="Close">
           <CloseIcon />
@@ -192,7 +200,7 @@ export function Assistant({
       <div className="assistant-log" aria-live="polite">
         {log.length === 0 && !busy && (
           <>
-            <p className="muted">Say or type what you need. I can open pages, call family, and write letters and notes.</p>
+            <p className="muted">Say or type what you need. I can open pages, call family or Nila, write letters and notes, and look things up on the web.</p>
             <div className="assistant-examples">
               {EXAMPLES.map((x) => (
                 <button key={x} type="button" className="chip chip-btn" onClick={() => setText(x)}>

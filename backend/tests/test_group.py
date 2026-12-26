@@ -564,3 +564,54 @@ def test_a_failed_context_translation_uses_sarvam_translate(client, fake, code_n
     r = post_turn(client, code, aryan["id"])
     assert r.status_code == 200 and r.json()["translation"] == "[ta-IN] hello"
     assert len(calls_of(fake, "translate")) == 2
+
+
+def test_the_first_turn_goes_to_the_context_translator(client, fake, monkeypatch):
+    asked = []
+    monkeypatch.setattr(fake, "translate_in_context",
+                        lambda text, source, target, earlier: asked.append(earlier) or f"[{target}] {text}")
+    a, b = new_user(client, "Aryan", "en-IN"), new_user(client, "Nani", "ta-IN")
+    code = client.post("/api/rooms", json={"host_user_id": a["id"]}).json()["code"]
+    client.post(f"/api/rooms/{code}/join", json={"user_id": b["id"]})
+    assert post_turn(client, code, a["id"]).status_code == 200
+    assert asked == [[]] and "translate" not in fake.names()
+
+
+def test_a_rate_limited_voice_still_sends_the_text(client, fake):
+    fake.fail["tts"] = FakeSarvamError("rate_limited")
+    a, b = new_user(client, "Aryan", "en-IN"), new_user(client, "Nani", "ta-IN")
+    code = client.post("/api/rooms", json={"host_user_id": a["id"]}).json()["code"]
+    client.post(f"/api/rooms/{code}/join", json={"user_id": b["id"]})
+    r = post_turn(client, code, a["id"])
+    assert r.status_code == 200, r.text
+    assert r.json()["translation"] and r.json()["audio_url"] is None
+
+
+def test_a_slow_phone_does_not_hold_up_the_room(monkeypatch):
+    import asyncio
+
+    from app import ws as ws_module
+
+    monkeypatch.setattr(ws_module, "SEND_TIMEOUT_S", 0.05)
+
+    class Phone:
+        def __init__(self, slow):
+            self.slow, self.got, self.closed = slow, [], False
+
+        async def send_json(self, message):
+            if self.slow:
+                await asyncio.sleep(30)
+            self.got.append(message)
+
+        async def close(self, code=1000):
+            self.closed = True
+
+    async def go():
+        hub, slow, fast = ws_module.RoomHub(), Phone(True), Phone(False)
+        hub._rooms["FAM234"] = {1: {slow}, 2: {fast}}
+        await hub.broadcast("FAM234", {"type": "x"})
+        await asyncio.sleep(0.02)
+        assert fast.got == [{"type": "x"}] and slow.closed
+        assert hub.online("FAM234") == [2]
+
+    asyncio.run(go())

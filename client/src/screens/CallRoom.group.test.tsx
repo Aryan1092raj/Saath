@@ -264,18 +264,13 @@ describe('a three-person call', () => {
     setFetcher(async () => json(200, groupRoom({ turns: [mine] })))
     await renderCall()
     const bubble = container.querySelector('.bubble.mine')!
-    expect(bubble.querySelector('.who')?.textContent).toBe('You said · Nani & Papa heard')
-    expect(bubble.querySelector('.heard-in')?.textContent).toBe('heard in தமிழ் · हिन्दी')
+    expect(bubble.querySelector('.who')?.textContent).toBe('You')
+    expect(bubble.querySelector('.translation')?.textContent).toBe('எனக்கு வேலை கிடைத்தது!')
   })
 
-  it('updates the strip when someone leaves their seat, and leaves mine on Leave', async () => {
-    const posts: string[] = []
-    setFetcher(async (url, init) => {
-      if ((init as RequestInit | undefined)?.method === 'POST') posts.push(String(url))
-      return json(200, groupRoom())
-    })
-    const onLeave = vi.fn()
-    await renderCall(onLeave)
+  it('updates the strip when someone leaves their seat, and drops Leave with one person left', async () => {
+    setFetcher(async () => json(200, groupRoom()))
+    await renderCall()
     await joinAudio()
     await push({
       type: 'members',
@@ -285,8 +280,19 @@ describe('a three-person call', () => {
     })
     expect(container.querySelector('.call-title strong')?.textContent).toBe('You & Nani')
     expect(container.querySelector('.person-add')?.textContent).toContain('2 seats left')
+    expect(button('Leave')).toBeUndefined()
+  })
 
-    await act(async () => button('Leave')!.click())
+  it('leaves my seat and lets the others stay', async () => {
+    const posts: string[] = []
+    setFetcher(async (url, init) => {
+      if ((init as RequestInit | undefined)?.method === 'POST') posts.push(String(url))
+      return json(200, groupRoom())
+    })
+    const onLeave = vi.fn()
+    await renderCall(onLeave)
+    await joinAudio()
+    await act(async () => button('Leave, others stay')!.click())
     await flush()
     expect(posts.some((u) => u.endsWith('/rooms/FAM234/leave'))).toBe(true)
     expect(onLeave).toHaveBeenCalledTimes(1)

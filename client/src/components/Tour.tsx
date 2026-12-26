@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { prefersReducedMotion } from '../three/support'
+import { useJugnu } from './Jugnu'
 import '../tour.css'
 
 export type TourScreen = 'home' | 'family' | 'history' | 'family-time' | 'settings'
@@ -107,6 +108,7 @@ export function Tour({ onGo, onDone }: { onGo: (screen: TourScreen) => void; onD
   const spot = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
   const step = steps[at]
+  useJugnu(step ? { mood: 'pointing', target: step.target } : null)
 
   // Home can mount in the same commit as the tour, so its controls are looked up afterwards.
   useLayoutEffect(() => {

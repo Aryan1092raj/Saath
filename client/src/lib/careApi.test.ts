@@ -8,7 +8,6 @@ import {
   normaliseLetterBox,
   normaliseRoomCare,
   normaliseUserCare,
-  percent,
   setCareFetcher,
 } from './careApi'
 import { ApiError } from './api'
@@ -58,11 +57,6 @@ describe('care normalisers', () => {
     const u = normaliseUserCare({ notes: [rawNote], by_person: [{ user: nani, count: 1, kinds: ['health', 3] }, { user: null }] })
     expect(u.openCount).toBe(1)
     expect(u.byPerson).toEqual([{ user: { ...nani, language: 'ta-IN' }, count: 1, kinds: ['health'] }])
-  })
-
-  it('formats a percentage', () => {
-    expect(percent(0.824)).toBe('82%')
-    expect(percent(-1)).toBe('0%')
   })
 })
 

@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { REACTIONS, type Id, type Reaction } from '../lib/api'
 import type { Tone } from '../lib/group'
+import { CloseIcon, KeyboardIcon, MoreIcon } from './Icons'
 import { htmlLang, nativeName, type LangCode } from '../lib/languages'
 
 export const SLOW_RATE = 0.8
@@ -64,7 +65,10 @@ export function CallExtras({
     >
       {onTyping && (
         <button type="button" className="btn btn-ghost type-toggle" aria-expanded={typing} onClick={onTyping}>
-          {typing ? 'Hide typing' : 'Type'}
+          <span className="dock-ico">
+            <KeyboardIcon />
+          </span>
+          Type
         </button>
       )}
       <button
@@ -75,6 +79,7 @@ export function CallExtras({
         aria-controls="call-more"
         onClick={() => setOpen((v) => !v)}
       >
+        <span className="dock-ico">{open ? <CloseIcon /> : <MoreIcon />}</span>
         {open ? 'Close' : 'More'}
       </button>
       <div

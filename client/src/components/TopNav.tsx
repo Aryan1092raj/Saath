@@ -48,6 +48,7 @@ export function TopNav({ main, more }: { main: NavItem[]; more: NavItem[] }) {
           type="button"
           key={item.key}
           className="topnav-link"
+          data-nav={item.key}
           aria-current={item.current ? 'page' : undefined}
           onClick={() => {
             if (open) closeMenu()

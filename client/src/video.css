@@ -58,28 +58,6 @@
   display: none;
 }
 
-/* Beside the conversation the panel has room to say what the button does. */
-@media (min-width: 1024px) and (min-height: 780px) {
-  .call-actions {
-    flex-wrap: wrap;
-  }
-
-  .call-actions .camera-btn {
-    flex: 1 0 100%;
-  }
-
-  .camera-words {
-    display: grid;
-    text-align: left;
-    line-height: 1.25;
-  }
-
-  .camera-words small {
-    font-weight: 400;
-    color: var(--text-3);
-  }
-}
-
 /* Phones: one row, low enough that the talk button and the captions stay in view. */
 @media (max-width: 767px) {
   .video-stage {

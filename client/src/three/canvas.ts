@@ -6,7 +6,7 @@ export interface SceneProps {
   active: boolean
   /** prefers-reduced-motion: draw a still frame. */
   reduced: boolean
-  /** Pixel ratio range, from sceneDpr(). */
+  /** Pixel ratio range, from SCENE_DPR. */
   dpr?: [number, number]
   /** Called when the GL context is lost, so the wrapper can switch to its fallback. */
   onLost?: () => void

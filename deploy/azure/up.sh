@@ -21,7 +21,7 @@ printf '{"SAATH_PROXY_SECRET":"%s"}' "$SAATH_PROXY_SECRET" > "$tmp/secrets.json"
 {
   grep -vE '^(SAATH_PROXY_SECRET|SAATH_DAILY_CALL_CAP|SAATH_HOST)=' .env
   printf '\nSAATH_PROXY_SECRET=%s\nSAATH_DAILY_CALL_CAP=%s\nSAATH_HOST=%s\n' \
-    "$SAATH_PROXY_SECRET" "${SAATH_DAILY_CALL_CAP:-1000}" "$SAATH_HOST"
+    "$SAATH_PROXY_SECRET" "${SAATH_DAILY_CALL_CAP:-3000}" "$SAATH_HOST"
 } > "$tmp/.env"
 
 docker compose build --build-arg "VITE_SITE_URL=${SAATH_SITE_URL:-https://saath.llm-atlas.workers.dev}" \

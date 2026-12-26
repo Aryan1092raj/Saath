@@ -180,6 +180,7 @@ describe('CareNotes on the summary', () => {
     expect(container.querySelector('.care-card')).not.toBeNull()
     await act(async () => button('Write Nani a letter')!.click())
     expect(onOpenLetters).toHaveBeenCalled()
+    expect(button('Plan the next call')).toBeUndefined() // nobody in the family matches this call
   })
 })
 

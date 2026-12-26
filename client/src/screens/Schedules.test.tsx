@@ -114,6 +114,19 @@ describe('Schedules screen', () => {
     expect(container.textContent).toContain('Planned. Saath will remind you')
   })
 
+  it('starts with the person the last call was with, not the first in the family', async () => {
+    const real = globalThis.fetch as unknown as (url: string, init?: RequestInit) => Promise<Response>
+    const row = (user: object, name: string) => ({ user, nickname: name, display_name: name, call_count: 1, starters: [] })
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) =>
+      url.includes('/family') ? json(200, { family: [row({ ...nani, id: 7 }, 'Papa'), row(nani, 'Nani')] }) : real(url, init),
+    )
+    await act(async () => {
+      root.render(<Schedules user={me} initialWith={2} onBack={vi.fn()} />)
+    })
+    await settle()
+    expect(container.querySelector('select')!.value).toBe('2')
+  })
+
   it('shows loading rows while family loads, not the "call someone first" line', async () => {
     let release: () => void = () => undefined
     const gate = new Promise<void>((r) => (release = r))

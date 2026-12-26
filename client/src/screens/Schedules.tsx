@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type FormEvent } from 'react'
-import { describeError, type User } from '../lib/api'
+import { describeError, type Id, type User } from '../lib/api'
 import { familyApi, tzMinutes, type FamilyMember } from '../lib/familyApi'
 import {
   dayName,
@@ -38,13 +38,13 @@ export function draftProblem(d: Draft, editing: boolean): string | null {
 }
 
 /** Plan weekly calls ("Sundays 7 pm with Nani"), add them to a calendar, change or remove them. */
-export function Schedules({ user, onBack }: { user: User; onBack: () => void }) {
+export function Schedules({ user, initialWith, onBack }: { user: User; initialWith?: Id; onBack: () => void }) {
   const ids = useId()
   const [list, setList] = useState<ScheduleList | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   // null while it loads, so the form doesn't flash "call someone first".
   const [family, setFamily] = useState<FamilyMember[] | null>(null)
-  const [draft, setDraft] = useState<Draft>(EMPTY)
+  const [draft, setDraft] = useState<Draft>({ ...EMPTY, withId: initialWith == null ? '' : String(initialWith) })
   const [editing, setEditing] = useState<Schedule | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)

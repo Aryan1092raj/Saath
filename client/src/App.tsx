@@ -83,7 +83,7 @@ type Screen =
   | { name: 'wishes'; preset?: WishPreset }
   | { name: 'memory-book'; withId?: Id | null }
   | { name: 'settings' }
-  | { name: 'schedules' }
+  | { name: 'schedules'; withId?: Id }
   | { name: 'family-time' }
 
 /** Pages (lib/routes.ts) open over any screen except a live call, from the URL hash or their own path. */
@@ -587,7 +587,7 @@ export function App() {
             />
           )}
 
-          {screen.name === 'schedules' && user && <Schedules user={user} onBack={() => setScreen({ name: 'home' })} />}
+          {screen.name === 'schedules' && user && <Schedules user={user} initialWith={screen.withId} onBack={() => setScreen({ name: 'home' })} />}
           {screen.name === 'family-time' && user && <FamilyTime user={user} onBack={() => setScreen({ name: 'home' })} />}
 
           {screen.name === 'home' && user && !easy && (
@@ -714,6 +714,7 @@ export function App() {
         {inApp && !lost && !activePage && DOST_VIEWS.has(screen.name) && <DostBuddy key={`dost-${screenKey}`} onCall={callDost} />}
       </main>
       {user && (
+              onPlanNext={user ? (withId) => setScreen({ name: 'schedules', withId }) : undefined}
         <CallAlerts
           user={user}
           active={!inCall && screen.name !== 'welcome' && screen.name !== 'voice'}

@@ -63,6 +63,7 @@ export function Summary({
   partnerName: nameInCall,
   onHome,
   onCallAgain,
+  onPlanNext,
   code,
   userId,
   onOpenCare,
@@ -73,6 +74,8 @@ export function Summary({
   onHome: () => void
   /** Opens a new call (a fresh room and its invite link). May fail, e.g. offline. */
   onCallAgain: () => void | Promise<void>
+  /** Plans a weekly call with the person this call was with. */
+  onPlanNext?: (withId: Id) => void
   /** Room and user for the recap; falls back to the call this tab last opened. */
   code?: string
   userId?: Id
@@ -234,6 +237,11 @@ export function Summary({
         <button className="btn btn-primary" onClick={callAgain} disabled={calling} aria-busy={calling || undefined}>
           <PhoneIcon /> {calling ? 'Opening a call…' : partnerName ? `Call ${partnerName} again` : 'Start a new call'}
         </button>
+        {partner && onPlanNext && (
+          <button type="button" className="btn btn-ghost" onClick={() => onPlanNext(partner.user.id)}>
+            Plan the next call
+          </button>
+        )}
         {onOpenLetters && (
           <button type="button" className="btn btn-ghost" onClick={onOpenLetters}>
             <NoteIcon /> Write {partnerName ? `${partnerName} ` : ''}a letter

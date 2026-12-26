@@ -85,13 +85,13 @@ function fmtMs(ms: number | undefined): string | null {
   return ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms)} ms`
 }
 
-/** How long each step took, shown only with `?debug=1`. */
+/** What Sarvam did for this turn and how long each step took. A step that did not run is left out. */
 function Timings({ t }: { t: Turn['timings_ms'] }) {
-  if (!t || new URLSearchParams(window.location.search).get('debug') !== '1') return null
+  if (!t) return null
   const parts = [
-    ['hear', fmtMs(t.stt || undefined)], // 0 for a typed message: nothing was heard
-    ['translate', fmtMs(t.translate)],
-    ['voice', fmtMs(t.tts)],
+    ['heard', fmtMs(t.stt || undefined)],
+    ['translated', fmtMs(t.translate || undefined)],
+    ['spoken', fmtMs(t.tts || undefined)],
   ].filter(([, v]) => v) as [string, string][]
   if (parts.length === 0) return null
   return <span className="timings mono" title="How long each step took">{parts.map(([k, v]) => `${k} ${v}`).join(' · ')}</span>

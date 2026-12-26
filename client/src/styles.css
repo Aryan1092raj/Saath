@@ -1878,7 +1878,7 @@ html:is([data-lite='1'], [data-easy='1']) .topbar {
 }
 
 .timings {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
 }
 
 .bubble.pending {

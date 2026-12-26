@@ -163,7 +163,7 @@ describe('App', () => {
       })
     })
     expect(container.textContent).toContain('Did you eat?')
-    expect(container.textContent).not.toContain('hear 820 ms') // only with ?debug=1
+    expect(container.querySelector('.timings')?.textContent).toBe('heard 820 ms · translated 140 ms · spoken 1.3 s')
   })
 
   it('shows a friendly message for a bad room code', async () => {

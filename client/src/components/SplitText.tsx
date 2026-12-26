@@ -12,11 +12,6 @@ export function graphemes(text: string): string[] {
 
 const played = new Set<string>()
 
-/** Whether a headline with this id has already played this session. */
-export function hasPlayed(id: string): boolean {
-  return played.has(id)
-}
-
 /** For tests. */
 export function resetSplitPlays(): void {
   played.clear()

@@ -109,10 +109,6 @@ export function OccasionIcon({ occasion, ...p }: { occasion: string } & P) {
   )
 }
 
-export function hasOccasionIcon(occasion: string): boolean {
-  return occasion in PATHS
-}
-
 /** Small icons for the memory book's item kinds. */
 const KIND_PATHS: Record<string, ReactNode> = {
   call: <path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16.5 16.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2Z" />,

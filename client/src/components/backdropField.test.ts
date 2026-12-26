@@ -11,7 +11,6 @@ import {
   ramp,
   ribbonField,
   rippleBoost,
-  twinkleAlpha,
   twinkleAt,
   twinkles,
 } from './backdropField'
@@ -60,7 +59,7 @@ describe('twinkles', () => {
   it('keeps brightness between 0 and its base', () => {
     const [s] = twinkles(1000, 800, 1, 900, 0)
     for (let t = 0; t < 20; t += 0.37) {
-      const a = twinkleAlpha(s, t)
+      const a = twinkleAt(s, t * s.speed)
       expect(a).toBeGreaterThanOrEqual(0)
       expect(a).toBeLessThanOrEqual(s.base + 1e-9)
     }
@@ -142,10 +141,5 @@ describe('ripples', () => {
     expect(liveRipples(list, 1.2)).toHaveLength(2)
     expect(liveRipples(list, RIPPLE.life + 0.1)).toEqual([{ x: 0, y: 0, t0: 1 }])
     expect(liveRipples(list, 10)).toEqual([])
-  })
-
-  it('twinkles from an accumulated angle the same way as from time', () => {
-    const [s] = twinkles(1000, 800, 1, 900, 0)
-    expect(twinkleAt(s, 3.7 * s.speed)).toBeCloseTo(twinkleAlpha(s, 3.7))
   })
 })

@@ -178,13 +178,8 @@ export function twinkles(w: number, h: number, count: number, contentW: number, 
   return out
 }
 
-/** Twinkle brightness at time t, 0..1; eased so sparkles rest dim and flash briefly. */
-export function twinkleAlpha(tw: Twinkle, t: number): number {
-  return twinkleAt(tw, t * tw.speed)
-}
-
 /**
- * Brightness for an accumulated angle. The backdrop advances each sparkle's
+ * Brightness for an accumulated angle, 0..1; eased so sparkles rest dim and flash briefly. The backdrop advances each sparkle's
  * angle itself so ones near the cursor can twinkle faster without jumping.
  */
 export function twinkleAt(tw: Twinkle, angle: number): number {

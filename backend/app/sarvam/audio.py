@@ -200,30 +200,3 @@ def truncate_at_sentence(text: str, limit: int) -> str:
     if space >= limit // 2:
         return head[:space].strip()
     return head
-
-
-def keep_last_lines(text: str | list[str], limit: int, marker: str = "...") -> str:
-    """The newest whole entries that fit in ``limit`` chars, oldest dropped first. ``text`` is
-    a list of entries (one per turn, each may span lines) or a string of lines. A single entry
-    longer than the limit is cut from its start at a letter boundary."""
-    entries = text.split("\n") if isinstance(text, str) else list(text)
-    joined = "\n".join(entries)
-    if len(joined) <= limit:
-        return joined
-    budget = limit - len(marker) - 1
-    kept: list[str] = []
-    used = 0
-    for entry in reversed(entries):
-        cost = len(entry) + (1 if kept else 0)
-        if used + cost > budget:
-            if not kept:  # the newest entry alone is too long: keep its end
-                start = len(entry) - budget
-                while 0 < start < len(entry) and (unicodedata.category(entry[start]) in ("Mn", "Mc", "Me")
-                                                  or entry[start] in _JOINERS
-                                                  or unicodedata.combining(entry[start - 1]) == 9):
-                    start += 1
-                kept.append(entry[start:])
-            break
-        kept.append(entry)
-        used += cost
-    return marker + "\n" + "\n".join(reversed(kept))

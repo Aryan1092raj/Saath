@@ -108,7 +108,6 @@ def test_bad_timeouts_in_env_fall_back(monkeypatch):
 from app.care import STATE_MAX_CHARS, build_state  # noqa: E402
 from app.config import MEMORY_MAX_TRANSCRIPT_CHARS  # noqa: E402
 from app.pipeline import build_memory_prompt, write_memory  # noqa: E402
-from app.sarvam.audio import keep_last_lines  # noqa: E402
 
 USERS = {1: {"id": 1, "name": "Aryan", "language": "en-IN"}, 2: {"id": 2, "name": "Nani", "language": "ta-IN"}}
 
@@ -117,17 +116,6 @@ def long_call(n: int = 400) -> list[dict]:
     return [{"id": i, "speaker_id": 1 + i % 2, "source_language": "en-IN", "target_language": "ta-IN",
              "transcript": f"line {i} " + "about the knee and the doctor " * 2,
              "translation": f"வரி {i} முழங்கால் மருத்துவர் " * 2} for i in range(n)]
-
-
-def test_keep_last_lines_drops_whole_old_lines():
-    text = "\n".join(f"line {i:03d}" for i in range(100))
-    out = keep_last_lines(text, 100)
-    assert len(out) <= 100 and out.startswith("...\n")
-    assert all(line.startswith("line ") and len(line) == 8 for line in out.split("\n")[1:])
-    assert out.endswith("line 099")
-    assert keep_last_lines("short", 100) == "short"
-    one = keep_last_lines("க்ஷ" * 100, 50)
-    assert len(one) <= 50 and not one.split("\n")[1][0] in "்"
 
 
 def test_care_state_and_memory_prompt_start_on_a_whole_line():

@@ -167,6 +167,14 @@ export const FAQ: FaqSection[] = [
     title: 'Notes, letters & more',
     items: [
       {
+        id: 'contacts',
+        q: 'How do I save someone as a contact?',
+        a: [
+          'Open Family, then Contacts, and tap Add contact. Send them your Saath link, or paste theirs. The person who owns the link gets a request, and you can call each other once they accept. Your link keeps working until you tap Get a new link.',
+          'Save to phone adds them to your phone contacts with a link that opens them in Saath. Remove stops both of you calling and writing to each other.',
+        ],
+      },
+      {
         id: 'notes',
         q: 'Can I leave a message when they are busy?',
         a: [

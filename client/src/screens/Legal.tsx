@@ -92,7 +92,7 @@ export function Privacy({ onClose, onOpenTerms }: { onClose: () => void; onOpenT
           </li>
           <li>
             <strong>Everything else you make:</strong> voice notes, voice letters, wishes, photos or PDFs you share in a
-            call, memory-book recaps, nicknames and dates you save for family, planned weekly calls and call alerts,
+            call, memory-book recaps, nicknames and dates you save for family, your contact link, contact requests and who you removed, planned weekly calls and call alerts,
             plus choices like easy mode.
           </li>
         </ul>

@@ -34,6 +34,7 @@ Many families do not share one comfortable language. A grandchild speaks English
 - **Care notes:** Saath shows a note when a call may contain a health problem, a low mood, a promise or a safety worry.
 - **Letters and wishes:** You speak a letter or choose an occasion. Saath writes the text, translates it and reads it aloud. You can seal a letter until a date.
 - **Memory book:** One timeline keeps your calls, notes, letters, photos and wishes. Saath reads a monthly recap aloud.
+- **Contacts:** Everyone has a Saath link that keeps working. Someone who opens it asks to add you, and you accept or decline. From Contacts you can call, chat, write a letter, plan a call or save the person to your phone.
 - **Planning:** You can plan weekly calls and find a time that is free for everyone.
 - **Ask Saath:** You say what you want. Saath prepares a call, note, letter or plan. Then you confirm it.
 - **Voice check:** Saath looks for the Sarvam voice cloning watermark in a clip.

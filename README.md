@@ -69,9 +69,11 @@ The code that calls Sarvam is in [`backend/app/sarvam/`](backend/app/sarvam/). A
 
 **If you are alone (about 1 minute):**
 
-1. Open the live app, enter a name and choose your language. You can skip the voice recording.
-2. Select **Start a call** and then **Talk to Dost, our AI**. Choose a different language for Dost.
-3. Tap the large button, speak and tap it again. Dost answers aloud in the other language and you get the translation.
+1. Open the live app and select **Try a demo call**. You don't need an account. Dost, our AI, joins and says hello in Hindi, and you hear it in English.
+2. Tap the large button, speak English and tap it again. Dost gets your words in Hindi and answers.
+3. Read the line under each turn. It shows how long Sarvam took to hear, translate and speak it.
+
+To try another language, enter a name, select **Start a call** and then **Talk to Dost, our AI**.
 
 To talk hands-free in one language, select **Call Dost** at the foot of the page.
 

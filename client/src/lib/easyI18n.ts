@@ -36,6 +36,9 @@ export const EASY_KEYS = [
   'haveCode',
   'join',
   'easyName',
+  'requests',
+  'knowThem',
+  'accept',
 ] as const
 
 export type EasyKey = (typeof EASY_KEYS)[number]
@@ -69,6 +72,9 @@ const en: Table = {
   haveCode: 'Have a code?',
   join: 'Join',
   easyName: 'Easy mode',
+  requests: 'Contact requests',
+  knowThem: 'Accept only people you know. They can then call and write to you.',
+  accept: 'Accept',
 }
 
 const TABLES: Partial<Record<LangCode, Partial<Table>>> = {
@@ -101,6 +107,9 @@ const TABLES: Partial<Record<LangCode, Partial<Table>>> = {
     haveCode: 'कोड है?',
     join: 'जुड़ें',
     easyName: 'आसान मोड',
+    requests: 'ये आपसे जुड़ना चाहते हैं',
+    knowThem: 'सिर्फ़ उन्हीं को जोड़ें जिन्हें आप जानते हैं।',
+    accept: 'जोड़ें',
   },
   'ta-IN': {
     hello: 'வணக்கம்',
@@ -132,6 +141,10 @@ const TABLES: Partial<Record<LangCode, Partial<Table>>> = {
     haveCode: 'குறியீடு இருக்கிறதா?',
     join: 'சேரவும்',
     easyName: 'எளிய முறை',
+    // unsure
+    requests: 'இவர்கள் உங்களுடன் இணைய விரும்புகிறார்கள்',
+    knowThem: 'உங்களுக்குத் தெரிந்தவர்களை மட்டும் சேருங்கள்.',
+    accept: 'சேர்க்கவும்',
   },
   'te-IN': {
     hello: 'నమస్కారం',
@@ -161,6 +174,10 @@ const TABLES: Partial<Record<LangCode, Partial<Table>>> = {
     haveCode: 'కోడ్ ఉందా?',
     join: 'చేరండి',
     easyName: 'సులభ మోడ్',
+    // unsure
+    requests: 'వీరు మీతో కలవాలనుకుంటున్నారు',
+    knowThem: 'మీకు తెలిసిన వారిని మాత్రమే చేర్చండి.',
+    accept: 'చేర్చండి',
   },
   'bn-IN': {
     hello: 'নমস্কার',
@@ -190,6 +207,10 @@ const TABLES: Partial<Record<LangCode, Partial<Table>>> = {
     haveCode: 'কোড আছে?',
     join: 'যোগ দিন',
     easyName: 'সহজ মোড',
+    // unsure
+    requests: 'এঁরা আপনার সঙ্গে যুক্ত হতে চান',
+    knowThem: 'শুধু চেনা মানুষকে যোগ করুন।',
+    accept: 'যোগ করুন',
   },
   'kn-IN': {
     hello: 'ನಮಸ್ಕಾರ',
@@ -220,6 +241,10 @@ const TABLES: Partial<Record<LangCode, Partial<Table>>> = {
     haveCode: 'ಕೋಡ್ ಇದೆಯೇ?',
     join: 'ಸೇರಿ',
     easyName: 'ಸುಲಭ ಮೋಡ್',
+    // unsure
+    requests: 'ಇವರು ನಿಮ್ಮ ಜೊತೆ ಸೇರಲು ಬಯಸುತ್ತಾರೆ',
+    knowThem: 'ನಿಮಗೆ ಗೊತ್ತಿರುವವರನ್ನು ಮಾತ್ರ ಸೇರಿಸಿ.',
+    accept: 'ಸೇರಿಸಿ',
   },
   'ml-IN': {
     hello: 'നമസ്കാരം',
@@ -250,6 +275,10 @@ const TABLES: Partial<Record<LangCode, Partial<Table>>> = {
     haveCode: 'കോഡ് ഉണ്ടോ?',
     join: 'ചേരൂ',
     easyName: 'എളുപ്പ മോഡ്',
+    // unsure
+    requests: 'ഇവർ നിങ്ങളുമായി ചേരാൻ ആഗ്രഹിക്കുന്നു',
+    knowThem: 'നിങ്ങൾക്ക് അറിയാവുന്നവരെ മാത്രം ചേർക്കുക.',
+    accept: 'ചേർക്കുക',
   },
   'mr-IN': {
     hello: 'नमस्कार',
@@ -279,6 +308,10 @@ const TABLES: Partial<Record<LangCode, Partial<Table>>> = {
     haveCode: 'कोड आहे का?',
     join: 'सामील व्हा',
     easyName: 'सोपा मोड',
+    // unsure
+    requests: 'यांना तुमच्याशी जोडायचे आहे',
+    knowThem: 'फक्त ओळखीच्या लोकांनाच जोडा.',
+    accept: 'जोडा',
   },
   'gu-IN': {
     hello: 'નમસ્તે',
@@ -308,6 +341,10 @@ const TABLES: Partial<Record<LangCode, Partial<Table>>> = {
     haveCode: 'કોડ છે?',
     join: 'જોડાઓ',
     easyName: 'સરળ મોડ',
+    // unsure
+    requests: 'આ લોકો તમારી સાથે જોડાવા માંગે છે',
+    knowThem: 'ફક્ત ઓળખીતા લોકોને જ ઉમેરો.',
+    accept: 'ઉમેરો',
   },
   'pa-IN': {
     hello: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ',
@@ -337,6 +374,10 @@ const TABLES: Partial<Record<LangCode, Partial<Table>>> = {
     haveCode: 'ਕੋਡ ਹੈ?',
     join: 'ਜੁੜੋ',
     easyName: 'ਸੌਖਾ ਮੋਡ',
+    // unsure
+    requests: 'ਇਹ ਤੁਹਾਡੇ ਨਾਲ ਜੁੜਨਾ ਚਾਹੁੰਦੇ ਹਨ',
+    knowThem: 'ਸਿਰਫ਼ ਜਾਣ-ਪਛਾਣ ਵਾਲਿਆਂ ਨੂੰ ਜੋੜੋ।',
+    accept: 'ਜੋੜੋ',
   },
   // unsure: the whole Odia table, especially the "-nku" forms joined to names.
   'od-IN': {
@@ -367,6 +408,10 @@ const TABLES: Partial<Record<LangCode, Partial<Table>>> = {
     haveCode: 'କୋଡ୍ ଅଛି କି?',
     join: 'ଯୋଗ ଦିଅନ୍ତୁ',
     easyName: 'ସହଜ ମୋଡ୍',
+    // unsure
+    requests: 'ଏମାନେ ଆପଣଙ୍କ ସହ ଯୋଡ଼ି ହେବାକୁ ଚାହାନ୍ତି',
+    knowThem: 'କେବଳ ଜଣାଶୁଣା ଲୋକଙ୍କୁ ଯୋଡ଼ନ୍ତୁ।',
+    accept: 'ଯୋଡ଼ନ୍ତୁ',
   },
 }
 

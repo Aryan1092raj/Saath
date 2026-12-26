@@ -10,6 +10,7 @@ import { prefersReducedMotion, useReducedMotion } from '../three/support'
 import { Notice } from '../components/Notice'
 import { ArrowIcon, CheckIcon, CopyIcon, MemoryIcon, NoteIcon, PhoneIcon, ShareIcon, ShieldIcon, SparkIcon } from '../components/Icons'
 import { NextCall } from '../components/NextCall'
+import { ContactRequests } from '../components/ContactRequests'
 import type { Ring } from '../lib/elderApi'
 import '../family.css'
 
@@ -298,6 +299,7 @@ export function Home({
         </div>
 
         <div className="home-plans rise" style={{ ['--d' as string]: '0.095s' }}>
+          <ContactRequests />
           <NextCall user={user} onOpenSchedules={onOpenSchedules} onEnterCall={onEnterCall} onRinging={onRinging} />
         </div>
 

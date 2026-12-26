@@ -1,0 +1,79 @@
+/* Contacts: requests, saving someone from their link, and what an open row offers. */
+.contacts {
+  display: grid;
+  gap: var(--s4);
+}
+
+.contacts > * {
+  min-width: 0;
+}
+
+.contact-requests,
+.contact-save,
+.contact-sure,
+.contact-more {
+  display: grid;
+  gap: var(--s3);
+}
+
+.contact-requests ul {
+  display: grid;
+  gap: var(--s3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-requests li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.contact-requests .family-who {
+  flex: 1 1 8rem;
+}
+
+.contact-save {
+  max-width: 40rem;
+}
+
+.contact-more {
+  padding-top: var(--s3);
+}
+
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+}
+
+.contact-links .btn-link,
+.contacts .connect-ways .btn-link {
+  min-height: var(--tap);
+}
+
+.contacts .connect-ways .btn-link {
+  justify-self: start;
+}
+
+.contact-sure p {
+  max-width: 60ch;
+}
+
+.contact-requests + .next-call {
+  margin-top: var(--s4);
+}
+
+.family-grid + .contact-waiting {
+  padding-top: var(--s3);
+}
+
+.contact-save .connect-paste {
+  flex-wrap: wrap;
+}
+
+.contact-save .connect-paste .input {
+  flex: 1 1 14rem;
+}

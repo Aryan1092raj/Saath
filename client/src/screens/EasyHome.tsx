@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { cleanRoomCode, describeError, type User } from '../lib/api'
+import { ContactRequests } from '../components/ContactRequests'
 import { familyApi, type FamilyMember, type VoiceNote } from '../lib/familyApi'
 import { audioUrl } from '../lib/api'
 import { callAndRing, elderApi, formatNext, type Ring, type Schedule } from '../lib/elderApi'
@@ -146,6 +147,8 @@ export function EasyHome({
           </button>
         </div>
       )}
+
+      <ContactRequests lang={lang} onAccepted={() => setTryAgain((n) => n + 1)} />
 
       {next && (
         <section className="easy-next" aria-label={t('nextCall')}>

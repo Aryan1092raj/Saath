@@ -127,15 +127,17 @@ async def _render(provider, speaker: dict, transcript: str, source: str, target:
             # The cloned voice failed (e.g. language not supported); fall back to Bulbul.
             log.warning("cloned voice failed, using Bulbul: %s", getattr(exc, "code", type(exc).__name__))
     if audio is None:
-        try:
-            audio = await _call(provider.tts, truncate_at_sentence(translation, TTS_MAX_CHARS), target)
-        except ApiError as exc:
-            if exc.code in HARD_ERRORS:
-                raise
-            # Speech failed (Bulbul down, or it refused this text). The turn still goes out
-            # as text; the listener reads it and the audio link is left empty.
-            log.warning("speech failed for a turn, sending text only: %s", exc.code)
-            audio = None
+        for _ in range(2):  # a second try, since a line nobody hears is worse than a late one
+            try:
+                audio = await _call(provider.tts, truncate_at_sentence(translation, TTS_MAX_CHARS), target)
+            except ApiError as exc:
+                if exc.code in HARD_ERRORS:
+                    raise
+                # Bulbul is down, or it refused this text. The turn still goes out as text with
+                # no audio link, and the listener's own device reads it aloud.
+                log.warning("speech failed for a turn: %s", exc.code)
+            if audio:
+                break
     if not audio:
         log.warning("no speech for a turn in %s, sending text only", target)
         audio = None

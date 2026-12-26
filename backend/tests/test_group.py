@@ -587,6 +587,23 @@ def test_a_rate_limited_voice_still_sends_the_text(client, fake):
     assert r.json()["translation"] and r.json()["audio_url"] is None
 
 
+def test_a_voice_that_fails_once_is_tried_again(client, fake, monkeypatch):
+    a, b = new_user(client, "Aryan", "en-IN"), new_user(client, "Nani", "ta-IN")
+    code = client.post("/api/rooms", json={"host_user_id": a["id"]}).json()["code"]
+    client.post(f"/api/rooms/{code}/join", json={"user_id": b["id"]})
+    real_tts, tries = fake.tts, []
+
+    def flaky(*args, **kwargs):
+        tries.append(1)
+        if len(tries) == 1:
+            raise FakeSarvamError("upstream_error")
+        return real_tts(*args, **kwargs)
+
+    monkeypatch.setattr(fake, "tts", flaky)
+    assert post_turn(client, code, a["id"]).json()["audio_url"]
+    assert len(tries) == 2
+
+
 def test_a_slow_phone_does_not_hold_up_the_room(monkeypatch):
     import asyncio
 

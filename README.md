@@ -26,6 +26,7 @@ Many families do not share one comfortable language. A grandchild speaks English
 - **Translated calls:** You speak your language. Your family hears their language, in your voice if you clone it.
 - **Dost, an AI friend:** When no one is free, you can talk to Dost hands-free with live captions. Dost says it is an AI. If someone sounds unsafe, Saath shows the 112 and 14416 helplines.
 - **Live mode and video:** You can talk without touching a button. You can also turn on video.
+- **Weak networks:** If Live mode loses its connection, Saath keeps up to 30 seconds of your speech and sends it after it reconnects. If a voice cannot be made, your device reads the line aloud when it has a voice for that language.
 - **Group calls:** A call can have up to eight people. Each person hears only their own language.
 - **Shared photos:** Saath reads the text in a photo or a one-page PDF. Each person sees it in their language.
 - **Chat language:** You can type the way you do on WhatsApp, such as "kr rhe ho" or "brb". Saath translates what you mean.
@@ -66,7 +67,13 @@ The code that calls Sarvam is in [`backend/app/sarvam/`](backend/app/sarvam/). A
 
 ## Test the live app
 
-**If you are alone:** open the live app, enter a name and select **Call Dost** at the foot of the page. Talk in your language, with no button to hold. Dost answers aloud and the call is written down as you go. To hear a translated call, select **Start a call** and then **Talk to Dost, our AI**. There, Dost answers in a different language and you get the translation.
+**If you are alone (about 1 minute):**
+
+1. Open the live app, enter a name and choose your language. You can skip the voice recording.
+2. Select **Start a call** and then **Talk to Dost, our AI**. Choose a different language for Dost.
+3. Tap the large button, speak and tap it again. Dost answers aloud in the other language and you get the translation.
+
+To talk hands-free in one language, select **Call Dost** at the foot of the page.
 
 **With two devices:**
 
@@ -102,7 +109,7 @@ What the test shows about our choices:
 - **Three turns of context:** The score is higher than with no context. The full call scored no better and it was slower.
 - **Chat model, not a line translator:** This costs 96% less than Sarvam-Translate.
 
-Sarvam 105B is cheaper and faster, but DeepSeek had the best average score. In one run every DeepSeek setting took about 7 to 10 seconds for a line. So Saath waits 3 seconds for DeepSeek and then asks Sarvam 105B. The test is in [`backend/evals/cost.py`](backend/evals/cost.py). The results are in [`cost_results.json`](backend/evals/cost_results.json), [`cost_results_2.json`](backend/evals/cost_results_2.json) and [`cost_results_3.json`](backend/evals/cost_results_3.json).
+Sarvam 105B is cheaper and faster, but DeepSeek had the best average score. In one run every DeepSeek setting took about 7 to 10 seconds for a line. So Saath waits up to 3 seconds for DeepSeek, then up to 3 seconds for Sarvam 105B. If both fail, Sarvam-Translate does the turn. The test is in [`backend/evals/cost.py`](backend/evals/cost.py). The results are in [`cost_results.json`](backend/evals/cost_results.json), [`cost_results_2.json`](backend/evals/cost_results_2.json) and [`cost_results_3.json`](backend/evals/cost_results_3.json).
 
 Call summaries use Sarvam 105B. It has the lowest list price of the models that can write text.
 

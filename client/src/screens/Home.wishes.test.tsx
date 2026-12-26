@@ -76,14 +76,16 @@ describe('Family wishes card', () => {
     const card = container.querySelector('.wishes-entry')!
     const rows = Array.from(card.querySelectorAll('.upcoming-list li')).map((li) => li.textContent)
     expect(rows).toHaveLength(3)
-    expect(rows[0]).toContain("Nani's birthday in 5 days (turning 78)")
-    expect(rows[1]).toContain('Wished')
+    expect(rows[0]).toContain('Wished')
+    // Nobody is overdue a call, so the next wish leads the page and is not repeated in the list.
+    expect(container.querySelector('.family-next')?.textContent).toContain("Nani's birthday in 5 days (turning 78)")
+    expect(rows.join()).not.toContain('birthday')
 
-    await act(async () => (card.querySelector('[aria-label="Send Nani a Birthday wish"]') as HTMLButtonElement).click())
+    await act(async () => button('Send Nani a wish')!.click())
     expect(onOpenWishes).toHaveBeenCalledWith({ userId: 2, occasion: 'birthday' })
     await act(async () => button('Memory book')!.click())
     expect(onOpenMemoryBook).toHaveBeenCalled()
-    await act(async () => (card.querySelector('.btn-block') as HTMLButtonElement).click())
+    await act(async () => (card.querySelector('.wishes-entry-any') as HTMLButtonElement).click())
     expect(onOpenWishes).toHaveBeenLastCalledWith()
   })
 

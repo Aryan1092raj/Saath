@@ -1,27 +1,31 @@
 import type { Upcoming } from '../lib/wishesApi'
 import { groupUpcoming } from '../lib/wishesApi'
 import type { WishPreset } from '../screens/Wishes'
-import { CheckIcon, MemoryIcon, SparkIcon } from './Icons'
+import { CheckIcon, MemoryIcon } from './Icons'
 import { OccasionIcon } from './OccasionIcon'
 import '../wishes.css'
 
-/** Home card: what's coming up (birthdays, festivals) with "Send a wish", and the memory book. */
+/** Family card: what's coming up (birthdays, festivals) with "Send a wish", and the memory book. */
 export function WishesEntry({
   upcoming,
+  skip,
   onWish,
   onOpenBook,
 }: {
   upcoming: Upcoming[]
+  /** The row already shown at the top of the page. */
+  skip?: string
   onWish: (preset?: WishPreset) => void
   onOpenBook?: () => void
 }) {
-  const shown = groupUpcoming(upcoming).slice(0, 3)
+  const shown = groupUpcoming(upcoming)
+    .filter((u) => u.key !== skip)
+    .slice(0, 3)
   return (
     <section className="card wishes-entry" aria-labelledby="wishes-entry-title">
       <div className="card-title">
-        <SparkIcon width={18} height={18} className="tint-them" />
         <h2 className="h2" id="wishes-entry-title">
-          Wishes
+          Coming up
         </h2>
         <span className="spacer" />
         {onOpenBook && (
@@ -59,8 +63,8 @@ export function WishesEntry({
       ) : (
         <p className="muted">A festival, a birthday, or just because: send family a warm wish, in their language and your voice.</p>
       )}
-      <button type="button" className="btn btn-primary btn-block" onClick={() => onWish()}>
-        <SparkIcon width={18} height={18} /> Send a wish
+      <button type="button" className="btn-link wishes-entry-any" onClick={() => onWish()}>
+        {shown.length > 0 ? 'Send any other wish' : 'Send a wish'}
       </button>
     </section>
   )

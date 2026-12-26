@@ -74,7 +74,7 @@ export function FamilyConnect({
   }
 
   return (
-    <section className="card family-connect" aria-labelledby="connect-title">
+    <section className="card family-connect" id="add-family" aria-labelledby="connect-title">
       <h2 className="h2" id="connect-title">
         Add family
       </h2>

@@ -166,8 +166,13 @@ describe('Home and Family pages', () => {
     const names = Array.from(container.querySelectorAll('.family-name')).map((n) => n.firstChild?.textContent)
     expect(names).toEqual(['Raj', 'Nani'])
     expect(container.querySelector('.family-lang[lang="ta"]')?.textContent).toBe('தமிழ்')
-    expect(container.textContent).toContain('Last call 13 days ago · 4 calls')
-    expect(container.textContent).toContain('Last call yesterday · 1 call')
+    expect(container.textContent).toContain('Last call 13 days ago')
+    expect(container.textContent).toContain('Last call yesterday')
+    // The longest silence is the one thing to do today, and a row opens to show the rest.
+    expect(container.querySelector('.family-next')?.textContent).toContain('Call Nani today')
+    expect(container.querySelectorAll('.btn-primary')).toHaveLength(1)
+    await act(async () => (container.querySelector('#member-2 .family-toggle') as HTMLButtonElement).click())
+    expect(container.querySelector('#member-2')?.textContent).toContain('4 calls on Saath')
   })
 
   it('calls again in one tap', async () => {
@@ -180,7 +185,7 @@ describe('Home and Family pages', () => {
     const onEnterCall = vi.fn()
     await mount(<FamilyPage {...familyProps} onEnterCall={onEnterCall} />)
     const callNani = Array.from(container.querySelectorAll('.family-member'))[1].querySelector(
-      '.btn-primary',
+      '.family-call',
     ) as HTMLButtonElement
     await act(async () => callNani.click())
     await flush()
@@ -200,6 +205,7 @@ describe('Home and Family pages', () => {
       return json(200, { inbox: [], sent: [], unread: 0 })
     })
     await mount(<FamilyPage {...familyProps} />)
+    await act(async () => (container.querySelector('.family-toggle') as HTMLButtonElement).click())
     await act(async () => button('What are they to you?')!.click())
     await act(async () => button('Papa')!.click())
     await flush()
@@ -255,6 +261,7 @@ describe('Home and Family pages', () => {
     })
     await mount(<FamilyPage {...familyProps} />)
     const card = container.querySelector('#member-3')!
+    await act(async () => (card.querySelector('.family-toggle') as HTMLButtonElement).click())
     await act(async () => (card.querySelector('.family-rename') as HTMLButtonElement).click())
     const input = card.querySelector('input') as HTMLInputElement
     await act(async () => typeInto(input, 'Papa'))

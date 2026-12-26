@@ -67,6 +67,10 @@
     var(--surface);
 }
 
+.wishes-entry-any {
+  align-self: start;
+}
+
 .wishes-entry-book {
   display: inline-flex;
   align-items: center;

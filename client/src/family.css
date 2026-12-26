@@ -156,34 +156,61 @@
 }
 
 /* ---- family circle ---- */
-.family-grid {
-  display: grid;
-  gap: var(--s3);
+.family-card {
+  container: family / inline-size;
 }
 
 .family-member {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s2);
-  padding: var(--s3);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--surface-2);
+  padding: var(--s3) 0;
   min-width: 0;
+}
+
+.family-member + .family-member {
+  border-top: 1px solid var(--line);
+}
+
+.family-member:last-child {
+  padding-bottom: 0;
 }
 
 .family-head {
   display: flex;
   align-items: center;
-  gap: var(--s3);
+  gap: var(--s2);
   min-width: 0;
 }
 
+.family-toggle {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.family-toggle .avatar,
+.family-next-who .avatar {
+  flex: none;
+}
+
+.family-head .care-dot {
+  align-self: center;
+}
+
 .family-who {
+  flex: 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
 .family-name {
@@ -199,15 +226,71 @@
 }
 
 .family-meta {
-  margin: 0;
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
+}
+
+.family-chevron {
+  flex: none;
+  color: var(--text-2);
+  transition: transform var(--dur-2) var(--ease);
+}
+
+.family-toggle[aria-expanded='true'] .family-chevron {
+  transform: rotate(180deg);
 }
 
 .family-actions {
+  flex: none;
+  display: flex;
+  gap: var(--s2);
+}
+
+.family-call svg {
+  color: var(--you-ink);
+}
+
+.family-more {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: var(--s2) var(--s4);
+  padding-top: var(--s3);
+}
+
+/* Phones: the two buttons keep their icons and lose their words (the label stays for screen readers). */
+@container family (max-width: 479px) {
+  .family-actions .btn {
+    width: var(--tap);
+    padding: 0;
+  }
+
+  .family-word {
+    display: none;
+  }
+}
+
+/* ---- who to call today ---- */
+.family-next {
+  display: grid;
+  gap: var(--s4);
+}
+
+.family-next-who {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.family-next-who > svg {
+  flex: none;
+  color: var(--them-ink);
+}
+
+.ask-list {
+  display: grid;
   gap: var(--s2);
+  margin: 0;
+  padding-left: 1.2em;
 }
 
 .nickname-form {
@@ -468,7 +551,35 @@ button.care-dot:hover {
   gap: var(--s4);
 }
 
-.family-extras,
+.family-page-head {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0;
+}
+
+.family-cols,
+.family-extras {
+  display: grid;
+  gap: var(--s4);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .family-cols {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .family-next:has(.ask-list) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+    align-items: center;
+  }
+}
+
+.family-extras .ask-list {
+  margin-top: var(--s3);
+}
+
 .history-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));

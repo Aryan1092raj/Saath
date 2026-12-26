@@ -2,7 +2,9 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { agoText, type FamilyMember, type Nudge, type Streak } from '../lib/familyApi'
 import { htmlLang, nativeName } from '../lib/languages'
 import { Avatar } from './Avatar'
+import type { UpcomingRow } from '../lib/wishesApi'
 import { MicIcon, PhoneIcon, SparkIcon } from './Icons'
+import { OccasionIcon } from './OccasionIcon'
 import { useCountUp } from '../hooks/useCountUp'
 import { EmptyState } from './EmptyState'
 import { CareDot, type PersonCare } from './CareDot'
@@ -199,7 +201,79 @@ function NicknameForm({
   )
 }
 
-/** Everyone you've called, newest first, with one-tap call again. */
+/** The one thing to do today: the person not called for longest, or else the next wish. */
+export function FamilyNext({
+  nudge,
+  wish,
+  busy,
+  onCall,
+  onNote,
+  onWish,
+}: {
+  nudge?: Nudge
+  wish?: UpcomingRow
+  busy: boolean
+  onCall: (n: Nudge) => void
+  onNote: (n: Nudge) => void
+  onWish: (u: UpcomingRow) => void
+}) {
+  if (!nudge && !wish) return null
+  return (
+    <section className="card family-next" aria-labelledby="family-next-title">
+      {nudge ? (
+        <>
+          <div className="family-next-who">
+            <Avatar name={nudge.displayName} them />
+            <div>
+              <h2 className="h2" id="family-next-title">
+                Call {nudge.displayName} today
+              </h2>
+              <p className="muted">Last call {agoText(nudge.daysSince)}</p>
+            </div>
+          </div>
+          {nudge.starters.length > 0 ? (
+            <ul className="ask-list">
+              {nudge.starters.slice(0, 2).map((s, i) => (
+                <li key={i}>{s}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">A quick hello is enough.</p>
+          )}
+          <div className="btn-row">
+            <button type="button" className="btn btn-primary" disabled={busy} onClick={() => onCall(nudge)}>
+              <PhoneIcon /> Call {nudge.displayName}
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => onNote(nudge)}>
+              <MicIcon /> Send a voice note
+            </button>
+          </div>
+        </>
+      ) : (
+        wish && (
+          <>
+            <div className="family-next-who">
+              <OccasionIcon occasion={wish.occasion} width={28} height={28} />
+              <div>
+                <h2 className="h2" id="family-next-title">
+                  {wish.text}
+                </h2>
+                <p className="muted">Send a warm wish, in their language and your voice.</p>
+              </div>
+            </div>
+            <div className="btn-row">
+              <button type="button" className="btn btn-primary" onClick={() => onWish(wish)}>
+                Send {wish.target.displayName} a wish
+              </button>
+            </div>
+          </>
+        )
+      )}
+    </section>
+  )
+}
+
+/** Everyone you've called, newest first: one row each, with call and note. A tap on the row opens the rest. */
 export function FamilyCircle({
   family,
   busyId,
@@ -231,9 +305,13 @@ export function FamilyCircle({
   /** Opens the Care screen from a card's care dot. */
   onOpenCare?: () => void
 }) {
+  const [open, setOpen] = useState<string | null>(null)
   const [editing, setEditing] = useState<string | null>(null)
   useEffect(() => {
-    if (nameId !== null && family.some((m) => String(m.user.id) === nameId)) setEditing(nameId)
+    if (nameId !== null && family.some((m) => String(m.user.id) === nameId)) {
+      setOpen(nameId)
+      setEditing(nameId)
+    }
   }, [nameId, family])
   // When the name form closes, focus goes back to the button that opened it.
   const lastEdited = useRef<string | null>(null)
@@ -252,8 +330,6 @@ export function FamilyCircle({
         <h2 className="h2" id="family-title">
           Your family
         </h2>
-        <span className="spacer" />
-        {family.length > 0 && <span className="faint mono">{String(family.length).padStart(2, '0')}</span>}
       </div>
       {family.length === 0 ? (
         <EmptyState
@@ -280,10 +356,11 @@ export function FamilyCircle({
           <p className="muted">Everyone you call shows up here, so the next call is one tap away.</p>
         </EmptyState>
       ) : (
-        <ul className="family-grid" data-count={Math.min(family.length, 4)}>
+        <ul className="family-grid">
           {family.map((m) => {
             const key = String(m.user.id)
             const personCare = care?.get(key)
+            const isOpen = open === key
             return (
               <li
                 key={key}
@@ -301,47 +378,57 @@ export function FamilyCircle({
                 }
               >
                 <div className="family-head">
-                  <Avatar name={m.displayName} them />
-                  <div className="family-who">
-                    <strong className="family-name">
-                      {m.displayName}
-                      {m.unreadNotes > 0 && (
-                        <span className="unread-badge" role="img" aria-label={`${m.unreadNotes} new voice notes`}>
-                          {m.unreadNotes}
-                        </span>
-                      )}
-                    </strong>
-                    {m.nickname && m.nickname !== m.user.name && <span className="faint">{m.user.name}</span>}
-                    <span className="family-lang" lang={htmlLang(m.user.language)}>
-                      {nativeName(m.user.language)}
+                  <button
+                    type="button"
+                    className="family-toggle"
+                    aria-expanded={isOpen}
+                    aria-controls={`more-${key}`}
+                    onClick={() => {
+                      setOpen(isOpen ? null : key)
+                      setEditing(null)
+                    }}
+                  >
+                    <Avatar name={m.displayName} them />
+                    <span className="family-who">
+                      <strong className="family-name">
+                        {m.displayName}
+                        {m.unreadNotes > 0 && (
+                          <span className="unread-badge" role="img" aria-label={`${m.unreadNotes} new voice notes`}>
+                            {m.unreadNotes}
+                          </span>
+                        )}
+                      </strong>
+                      {m.nickname && m.nickname !== m.user.name && <span className="faint">{m.user.name}</span>}
+                      <span className="family-lang" lang={htmlLang(m.user.language)}>
+                        {nativeName(m.user.language)}
+                      </span>
+                      <span className="family-meta muted">
+                        {m.lastCallAt ? (
+                          <>
+                            <span className="family-word">Last call </span>
+                            {agoText(m.daysSince)}
+                          </>
+                        ) : (
+                          'No calls yet'
+                        )}
+                      </span>
                     </span>
-                  </div>
+                    <svg className="family-chevron" viewBox="0 0 24 24" width={18} height={18} aria-hidden="true">
+                      <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </button>
                   {personCare && (
                     <CareDot name={m.displayName} count={personCare.count} kinds={personCare.kinds} onOpen={onOpenCare} />
                   )}
-                </div>
-                <p className="family-meta faint mono">
-                  {m.lastCallAt ? `Last call ${agoText(m.daysSince)}` : 'No calls yet'} · {m.callCount} call
-                  {m.callCount === 1 ? '' : 's'}
-                </p>
-                {editing === key ? (
-                  <NicknameForm
-                    member={m}
-                    onCancel={() => setEditing(null)}
-                    onSave={async (nick) => {
-                      await onRename(m, nick)
-                      setEditing(null)
-                    }}
-                  />
-                ) : (
                   <div className="family-actions">
                     <button
                       type="button"
-                      className="btn btn-primary btn-sm"
+                      className="btn btn-ghost btn-sm family-call"
                       disabled={busyId !== null}
                       onClick={() => onCall(m)}
+                      aria-label={`Call ${m.displayName}`}
                     >
-                      <PhoneIcon /> {busyId === key ? 'Opening…' : 'Call again'}
+                      <PhoneIcon /> <span className="family-word">{busyId === key ? 'Opening…' : 'Call'}</span>
                     </button>
                     {onNote && (
                       <button
@@ -350,12 +437,35 @@ export function FamilyCircle({
                         onClick={() => onNote(m)}
                         aria-label={`Send ${m.displayName} a voice note`}
                       >
-                        <MicIcon /> Note
+                        <MicIcon /> <span className="family-word">Note</span>
                       </button>
                     )}
-                    <button type="button" className="btn-link family-rename" onClick={() => setEditing(key)}>
-                      {m.nickname ? 'Change name' : 'What are they to you?'}
-                    </button>
+                  </div>
+                </div>
+                {isOpen && (
+                  <div className="family-more" id={`more-${key}`}>
+                    <p className="muted">
+                      {m.callCount} call{m.callCount === 1 ? '' : 's'} on Saath
+                    </p>
+                    {personCare && onOpenCare && (
+                      <button type="button" className="btn-link" onClick={onOpenCare}>
+                        See {personCare.count} care note{personCare.count === 1 ? '' : 's'}
+                      </button>
+                    )}
+                    {editing === key ? (
+                      <NicknameForm
+                        member={m}
+                        onCancel={() => setEditing(null)}
+                        onSave={async (nick) => {
+                          await onRename(m, nick)
+                          setEditing(null)
+                        }}
+                      />
+                    ) : (
+                      <button type="button" className="btn-link family-rename" onClick={() => setEditing(key)}>
+                        {m.nickname ? 'Change name' : 'What are they to you?'}
+                      </button>
+                    )}
                   </div>
                 )}
               </li>

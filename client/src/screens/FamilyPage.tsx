@@ -2,11 +2,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { api, describeError, type User } from '../lib/api'
 import { careApi, type UserCare } from '../lib/careApi'
 import { familyApi, type FamilyMember, type NoteTarget, type Streak } from '../lib/familyApi'
-import { wishesApi, type Upcoming } from '../lib/wishesApi'
+import { groupUpcoming, wishesApi, type Upcoming } from '../lib/wishesApi'
 import { carePeople } from '../components/CareDot'
-import { FamilyCircle, NudgeList } from '../components/Family'
+import { FamilyCircle, FamilyNext } from '../components/Family'
 import { FamilyConnect } from '../components/FamilyConnect'
-import { SparkIcon } from '../components/Icons'
 import { Notice } from '../components/Notice'
 import { SkeletonList } from '../components/Skeleton'
 import { WishesEntry } from '../components/WishesEntry'
@@ -15,7 +14,7 @@ import type { WishPreset } from './Wishes'
 import { FamilyTabs } from '../components/FamilyTabs'
 import '../family.css'
 
-/** Everyone you call: the family circle, who to call next, wishes coming up and things to ask. */
+/** Everyone you call: who to call today, one row per person, what's coming up and things to ask. */
 export function FamilyPage({
   user,
   focusId = null,
@@ -55,6 +54,7 @@ export function FamilyPage({
   const [error, setError] = useState<string | null>(null)
   // Just connected: their card opens on "What do you call them?".
   const [nameId, setNameId] = useState<string | null>(null)
+  const [adding, setAdding] = useState(false)
   const careByPerson = useMemo(() => carePeople(care), [care])
 
   useEffect(() => {
@@ -121,72 +121,96 @@ export function FamilyPage({
 
   const note = (who: NoteTarget) => onRecordNote({ user: who.user, displayName: who.displayName })
 
+  const nudge = streak?.nudges.reduce<Streak['nudges'][number] | undefined>(
+    (a, b) => (!a || (b.daysSince ?? 0) > (a.daysSince ?? 0) ? b : a),
+    undefined,
+  )
+  const wish = streak && !nudge ? groupUpcoming(upcoming).find((u) => !u.wished) : undefined
+  // A link that was opened, or nobody here yet: adding family is the thing to do, so it is always open.
+  const mustAdd = invite !== null || family?.length === 0
+
   return (
     <div className="family-screen">
-      <header className="page-head">
+      <header className="page-head family-page-head">
         <h1 className="h1">Family</h1>
-        <p className="muted">Everyone you call on Saath, and what to talk about next.</p>
+        {!mustAdd && (
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            aria-expanded={adding}
+            aria-controls="add-family"
+            onClick={() => setAdding((on) => !on)}
+          >
+            {adding ? 'Close' : 'Add family'}
+          </button>
+        )}
       </header>
       {onOpenChats && <FamilyTabs current="people" onChats={onOpenChats} />}
 
       {error && <Notice onClose={() => setError(null)}>{error}</Notice>}
 
-      <div className="home-family">
-        {family ? (
-          <FamilyCircle
-            family={family}
-            busyId={callingId}
-            onCall={call}
-            onNote={note}
-            onRename={rename}
-            highlightId={focusId}
-            nameId={nameId}
-            onStart={onHome}
-            care={careByPerson}
-            onOpenCare={onOpenCare}
-          />
-        ) : (
-          <section className="card" aria-label="Your family">
-            {familyError ? (
-              <Notice onRetry={() => setFamilyTry((n) => n + 1)}>Your family list didn't load. {familyError}</Notice>
-            ) : (
-              <SkeletonList rows={2} avatar label="Loading your family…" />
-            )}
-          </section>
-        )}
-      </div>
+      {(mustAdd || adding) && (
+        <FamilyConnect
+          invite={invite}
+          onConnected={(person) => {
+            setAdding(false)
+            setNameId(String(person.id))
+            setFamilyTry((n) => n + 1)
+            onInviteUsed?.()
+          }}
+        />
+      )}
 
-      <FamilyConnect
-        invite={invite}
-        onConnected={(person) => {
-          setNameId(String(person.id))
-          setFamilyTry((n) => n + 1)
-          onInviteUsed?.()
-        }}
+      <FamilyNext
+        nudge={nudge}
+        wish={wish}
+        busy={callingId !== null}
+        onCall={call}
+        onNote={note}
+        onWish={(u) => onOpenWishes({ userId: u.target.user.id, occasion: u.occasion })}
       />
 
-      <div className="family-extras">
-        {streak && streak.nudges.length > 0 && (
-          <NudgeList nudges={streak.nudges} busy={callingId !== null} onCall={call} onNote={note} />
-        )}
-        <WishesEntry upcoming={upcoming} onWish={onOpenWishes} onOpenBook={onOpenMemoryBook} />
-        {starters.length > 0 && (
-          <section className="card" aria-labelledby="starters-title">
-            <div className="card-title">
-              <SparkIcon width={18} height={18} className="tint-them" />
+      <div className="family-cols">
+        <div className="home-family">
+          {family ? (
+            <FamilyCircle
+              family={family}
+              busyId={callingId}
+              onCall={call}
+              onNote={note}
+              onRename={rename}
+              highlightId={focusId}
+              nameId={nameId}
+              onStart={onHome}
+              care={careByPerson}
+              onOpenCare={onOpenCare}
+            />
+          ) : (
+            <section className="card" aria-label="Your family">
+              {familyError ? (
+                <Notice onRetry={() => setFamilyTry((n) => n + 1)}>Your family list didn't load. {familyError}</Notice>
+              ) : (
+                <SkeletonList rows={2} avatar label="Loading your family…" />
+              )}
+            </section>
+          )}
+        </div>
+
+        <div className="family-extras">
+          <WishesEntry upcoming={upcoming} skip={wish?.key} onWish={onOpenWishes} onOpenBook={onOpenMemoryBook} />
+          {starters.length > 0 && (
+            <section className="card" aria-labelledby="starters-title">
               <h2 className="h2" id="starters-title">
                 Talk about next time
               </h2>
-            </div>
-            <div className="chips">
-              {starters.map((s, i) => (
-                <span className="chip" key={i}>
-                  {s}
-                </span>
-              ))}
-            </div>
-          </section>
-        )}
+              <ul className="ask-list">
+                {starters.map((s, i) => (
+                  <li key={i}>{s}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
       </div>
     </div>
   )

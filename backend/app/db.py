@@ -121,26 +121,35 @@ def new_room_code() -> str:
     return "".join(secrets.choice(CODE_ALPHABET) for _ in range(CODE_LENGTH))
 
 
+IDLE_CONNECTIONS = 8
+
+
 class Database:
     def __init__(self, path: Path):
         self.path = Path(path)
+        self._idle: list[sqlite3.Connection] = []  # opened once and reused: each open re-reads the whole schema
 
     def _connect(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(self.path, timeout=10)
+        conn = sqlite3.connect(self.path, timeout=10, check_same_thread=False)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON")
         return conn
 
     @contextmanager
     def tx(self) -> Iterator[sqlite3.Connection]:
-        conn = self._connect()
+        try:
+            conn = self._idle.pop()  # a nested or parallel tx gets a connection of its own
+        except IndexError:
+            conn = self._connect()
         try:
             yield conn
             conn.commit()
-        except Exception:
-            conn.rollback()
+        except BaseException:
+            conn.close()  # rolls back
             raise
-        finally:
+        if len(self._idle) < IDLE_CONNECTIONS:
+            self._idle.append(conn)
+        else:
             conn.close()
 
     def init(self) -> None:

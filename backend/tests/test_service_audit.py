@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 from datetime import date
+
+import pytest
 
 from app import wishes as wl
 from app.db import Database
@@ -18,14 +21,15 @@ from .fakes import make_wav
 def count_queries(monkeypatch) -> list[str]:
     """Record every SQL statement any connection of the Database runs."""
     seen: list[str] = []
-    real_connect = Database._connect
+    real_tx = Database.tx
 
+    @contextmanager
     def traced(self):
-        conn = real_connect(self)
-        conn.set_trace_callback(seen.append)
-        return conn
+        with real_tx(self) as conn:
+            conn.set_trace_callback(seen.append)
+            yield conn
 
-    monkeypatch.setattr(Database, "_connect", traced)
+    monkeypatch.setattr(Database, "tx", traced)
     return seen
 
 
@@ -220,3 +224,17 @@ def test_voice_note_detects_a_language_switch_like_a_turn(client, fake):
     assert r.status_code == 200, r.text
     assert r.json()["source_language"] == "ta-IN"
     assert ("translate", ("நான் நாளை வருவேன்", "ta-IN", "en-IN"), {}) in fake.calls
+
+
+def test_reused_connection_carries_nothing_over(client, app):
+    db: Database = app.state.db
+    with db.tx() as first:
+        with db.tx() as nested:
+            assert nested is not first
+    with pytest.raises(RuntimeError), db.tx() as c:
+        c.execute("INSERT INTO users (name, language, created_at) VALUES ('Ghost', 'en-IN', '2026-12-26')")
+        raise RuntimeError
+    with db.tx() as c:
+        assert c is first or c is nested
+        assert not c.in_transaction
+        assert c.execute("SELECT COUNT(*) FROM users WHERE name = 'Ghost'").fetchone()[0] == 0

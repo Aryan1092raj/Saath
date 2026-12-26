@@ -95,9 +95,13 @@ class RealSarvam:
         key = (api_key or os.environ.get("SARVAM_API_KEY") or "").strip()
         if not key:
             raise SarvamError("bad_key", "SARVAM_API_KEY is not set on the server.")
+        import httpx
         from sarvamai import SarvamAI
 
-        self._client = SarvamAI(api_subscription_key=key, timeout=request_timeout_s())
+        # httpx drops idle connections after 5 s, so most turns in a call paid for a new TLS handshake.
+        http = httpx.Client(timeout=request_timeout_s(), follow_redirects=True,
+                            limits=httpx.Limits(max_connections=100, max_keepalive_connections=20, keepalive_expiry=60))
+        self._client = SarvamAI(api_subscription_key=key, timeout=request_timeout_s(), httpx_client=http)
 
     def __repr__(self) -> str:  # keep the key out of any repr
         return "RealSarvam()"

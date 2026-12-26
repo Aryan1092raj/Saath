@@ -136,11 +136,12 @@ def list_calls(user_id: int, db: Database = Depends(get_db), me: dict = Depends(
     _user_or_404(db, user_id)
     calls = []
     for row in db.calls_for_user(user_id):
+        other = _other_user(db, row, user_id)
         calls.append(
             {
                 "room_code": row["room_code"],
-                "with_user": _other_user(db, row, user_id),
-                "with": _other_user(db, row, user_id),
+                "with_user": other,
+                "with": other,
                 "participants": _others(db, row, user_id),
                 "summary": row["summary"],
                 "follow_ups": json.loads(row["follow_ups_json"]),

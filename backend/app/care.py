@@ -307,7 +307,7 @@ async def run_care_check(
         if decide is None:
             set_check(db, room_code, "skipped", "unsupported")
             return "skipped"
-        # Notes are about family: Nila's turns go, and the summary with them, as it retells her words.
+        # Notes are about family: Dost's turns go, and the summary with them, as it retells her words.
         companion = companion_ids(db) & set(users)
         if companion:
             turns = [t for t in turns if t["speaker_id"] not in companion]

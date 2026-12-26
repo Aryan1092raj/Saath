@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { User } from '../lib/api'
-import { NILA, NilaFace } from './Nila'
+import { DOST, DostFace } from './Dost'
 import '../video.css'
 
 function Tile({ stream, name, mirror = false }: { stream: MediaStream; name: string; mirror?: boolean }) {
@@ -16,7 +16,7 @@ function Tile({ stream, name, mirror = false }: { stream: MediaStream; name: str
   )
 }
 
-/** The pictures of everyone whose camera is on, and Nila when she is here. Nothing at all when there are none. */
+/** The pictures of everyone whose camera is on, and Dost when she is here. Nothing at all when there are none. */
 export function VideoStage({
   mine,
   theirs,
@@ -30,15 +30,15 @@ export function VideoStage({
   getLevel: () => number
 }) {
   const shown = people.filter((p) => theirs[String(p.id)])
-  const nila = people.find((p) => p.name === NILA)
-  const count = shown.length + (mine ? 1 : 0) + (nila ? 1 : 0)
+  const dost = people.find((p) => p.name === DOST)
+  const count = shown.length + (mine ? 1 : 0) + (dost ? 1 : 0)
   if (count === 0) return null
   return (
     <div className="video-stage" data-count={count}>
-      {nila && (
-        <figure className="video-tile nila">
-          <NilaFace getLevel={getLevel} />
-          <figcaption>{nila.name}</figcaption>
+      {dost && (
+        <figure className="video-tile dost">
+          <DostFace getLevel={getLevel} />
+          <figcaption>{dost.name}</figcaption>
         </figure>
       )}
       {shown.map((p) => (

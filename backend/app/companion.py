@@ -1,4 +1,4 @@
-"""Nila (AI): a companion who joins a call, so one person can try Saath alone.
+"""Dost (AI): a companion who joins a call, so one person can try Saath alone.
 
 She is one system user per language, with no way to sign in. After each thing the only
 person in the call says, she writes a short reply in her own language, and it goes out as a
@@ -30,7 +30,7 @@ from .sarvam.errors import SarvamError
 
 log = logging.getLogger("saath.companion")
 
-NAME = "Nila (AI)"
+NAME = "Dost (AI)"
 MAX_REPLIES = 30  # per room, then the closing line
 CONTEXT_TURNS = 8
 CHECK_TIMEOUT_S = 6.0
@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS companions (
 """
 
 SYSTEM_PROMPT = (
-    "You are Nila, an AI companion in Saath, an app where families talk across languages. You are on a live "
+    "You are Dost, an AI companion in Saath, an app where families talk across languages. You are on a live "
     "voice call with one person. You speak like a warm older relative: unhurried, kind and plain.\n\n"
     "How you speak: one or two short spoken sentences, at most about 30 words. React first to what the person "
     "actually said and to the feeling in it, in your own words. Most of the time, end with one simple question. "
@@ -79,17 +79,17 @@ SEARCH_TOOL = {"type": "function", "function": {
 
 # Written out, so the first hello is quick and always right. All of them say the English one.
 GREETINGS = {
-    "en-IN": "Hello, I am Nila, an AI companion. It is lovely to talk with you. How are you today?",
-    "hi-IN": "नमस्ते, मैं निला हूँ, एक एआई साथी। आपसे बात करके अच्छा लग रहा है। आज आप कैसे हैं?",
-    "bn-IN": "নমস্কার, আমি নিলা, একজন এআই সঙ্গী। আপনার সঙ্গে কথা বলে ভালো লাগছে। আজ আপনি কেমন আছেন?",
-    "ta-IN": "வணக்கம், நான் நிலா, ஒரு ஏஐ தோழி. உங்களுடன் பேசுவதில் மகிழ்ச்சி. இன்று நீங்கள் எப்படி இருக்கிறீர்கள்?",
-    "te-IN": "నమస్తే, నేను నిలా, ఒక ఏఐ తోడును. మీతో మాట్లాడటం సంతోషంగా ఉంది. ఈరోజు మీరు ఎలా ఉన్నారు?",
-    "kn-IN": "ನಮಸ್ಕಾರ, ನಾನು ನಿಲಾ, ಒಬ್ಬ ಎಐ ಸಂಗಾತಿ. ನಿಮ್ಮೊಂದಿಗೆ ಮಾತನಾಡಲು ಸಂತೋಷವಾಗುತ್ತಿದೆ. ಇಂದು ನೀವು ಹೇಗಿದ್ದೀರಿ?",
-    "ml-IN": "നമസ്കാരം, ഞാൻ നിലാ, ഒരു എഐ കൂട്ടുകാരി. നിങ്ങളോട് സംസാരിക്കുന്നതിൽ സന്തോഷം. ഇന്ന് നിങ്ങൾക്ക് എങ്ങനെയുണ്ട്?",
-    "mr-IN": "नमस्कार, मी निला, एक एआय सोबती. तुमच्याशी बोलून छान वाटतंय. आज तुम्ही कसे आहात?",
-    "gu-IN": "નમસ્તે, હું નિલા છું, એક એઆઈ સાથી. તમારી સાથે વાત કરીને આનંદ થાય છે. આજે તમે કેમ છો?",
-    "pa-IN": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਮੈਂ ਨਿਲਾ ਹਾਂ, ਇੱਕ ਏਆਈ ਸਾਥੀ। ਤੁਹਾਡੇ ਨਾਲ ਗੱਲ ਕਰਕੇ ਚੰਗਾ ਲੱਗ ਰਿਹਾ ਹੈ। ਅੱਜ ਤੁਸੀਂ ਕਿਵੇਂ ਹੋ?",
-    "od-IN": "ନମସ୍କାର, ମୁଁ ନିଲା, ଜଣେ ଏଆଇ ସାଥୀ। ଆପଣଙ୍କ ସହ କଥା ହୋଇ ଭଲ ଲାଗୁଛି। ଆଜି ଆପଣ କେମିତି ଅଛନ୍ତି?",
+    "en-IN": "Hello, my name is Dost, and I am an AI companion. It is lovely to talk with you. How is your day today?",
+    "hi-IN": "नमस्ते, मेरा नाम दोस्त है। मैं एक एआई साथी हूँ। आपसे बात करके अच्छा लग रहा है। आज आपका दिन कैसा है?",
+    "bn-IN": "নমস্কার, আমার নাম দোস্ত। আমি একজন এআই সঙ্গী। আপনার সঙ্গে কথা বলে ভালো লাগছে। আজ আপনি কেমন আছেন?",
+    "ta-IN": "வணக்கம், என் பெயர் தோஸ்த். நான் ஒரு ஏஐ பேச்சுத் துணை. உங்களுடன் பேசுவதில் மகிழ்ச்சி. இன்று நீங்கள் எப்படி இருக்கிறீர்கள்?",
+    "te-IN": "నమస్తే, నా పేరు దోస్త్. నేను ఒక ఏఐ తోడును. మీతో మాట్లాడటం సంతోషంగా ఉంది. ఈరోజు మీరు ఎలా ఉన్నారు?",
+    "kn-IN": "ನಮಸ್ಕಾರ, ನನ್ನ ಹೆಸರು ದೋಸ್ತ್. ನಾನು ಒಂದು ಎಐ ಒಡನಾಡಿ. ನಿಮ್ಮೊಂದಿಗೆ ಮಾತನಾಡಲು ಸಂತೋಷವಾಗುತ್ತಿದೆ. ಇಂದು ನೀವು ಹೇಗಿದ್ದೀರಿ?",
+    "ml-IN": "നമസ്കാരം, എന്റെ പേര് ദോസ്ത്. ഞാൻ ഒരു എഐ കൂട്ടാണ്. നിങ്ങളോട് സംസാരിക്കുന്നതിൽ സന്തോഷം. ഇന്ന് നിങ്ങൾക്ക് എങ്ങനെയുണ്ട്?",
+    "mr-IN": "नमस्कार, माझं नाव दोस्त आहे. मी एक एआय सोबती आहे. तुमच्याशी बोलून छान वाटतंय. आज तुमचा दिवस कसा आहे?",
+    "gu-IN": "નમસ્તે, મારું નામ દોસ્ત છે. હું એક એઆઈ સાથી છું. તમારી સાથે વાત કરીને આનંદ થાય છે. આજે તમે કેમ છો?",
+    "pa-IN": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਮੇਰਾ ਨਾਮ ਦੋਸਤ ਹੈ। ਮੈਂ ਇੱਕ ਏਆਈ ਸਾਥੀ ਹਾਂ। ਤੁਹਾਡੇ ਨਾਲ ਗੱਲ ਕਰਕੇ ਚੰਗਾ ਲੱਗ ਰਿਹਾ ਹੈ। ਅੱਜ ਤੁਸੀਂ ਕਿਵੇਂ ਹੋ?",
+    "od-IN": "ନମସ୍କାର, ମୋ ନାମ ଦୋସ୍ତ। ମୁଁ ଜଣେ ଏଆଇ ସାଥୀ। ଆପଣଙ୍କ ସହ କଥା ହୋଇ ଭଲ ଲାଗୁଛି। ଆଜି ଆପଣ କେମିତି ଅଛନ୍ତି?",
 }
 
 # Fixed lines in English; the call translates them like any turn.
@@ -293,7 +293,7 @@ async def _say(*, db: Database, hub, provider, audio_dir: Path, code: str, me: d
 def _messages(me: dict, turns: list[dict], searched: tuple[str, str | None] | None = None) -> list[dict]:
     lines = "\n".join(
         # One line per turn, so nobody can write a line that looks like hers.
-        f"{'Nila' if t['speaker_id'] == me['id'] else 'Person'}: {' '.join(t['transcript'].split())[:500]}"
+        f"{'Dost' if t['speaker_id'] == me['id'] else 'Person'}: {' '.join(t['transcript'].split())[:500]}"
         for t in turns[-CONTEXT_TURNS:]
     )
     language = LANGUAGES[me["language"]]
@@ -311,7 +311,7 @@ def _messages(me: dict, turns: list[dict], searched: tuple[str, str | None] | No
     return [
         {"role": "system", "content": guard.system(SYSTEM_PROMPT + (SEARCH_PROMPT if can_search else ""))},
         {"role": "user", "content": f"{guard.wrap('transcript', lines)}\n\n{looked_up}Today is {date.today():%A %d %B %Y}. "
-                                    f"Write only what Nila says next, in everyday spoken {language}, in its own script."},
+                                    f"Write only what Dost says next, in everyday spoken {language}, in its own script."},
     ]
 
 
@@ -321,7 +321,7 @@ def usable(raw: str, language: str) -> str | None:
         return None
     text = " ".join(guard.clean_model_text(raw).split())
     text = "".join(ch for ch in text if unicodedata.category(ch) != "So").strip().strip('"“”').strip()
-    text = re.sub(r"^(?:Nila|निला|नीला)\s*:\s*", "", text)
+    text = re.sub(r"^(?:Dost|दोस्त)\s*:\s*", "", text)
     if not text or not in_script_of(text, language):
         return None
     return truncate_at_sentence(text, MAX_CHARS)

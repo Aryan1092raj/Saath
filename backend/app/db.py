@@ -175,7 +175,7 @@ class Database:
             from .family_chat import init_schema as init_family_chat  # family links and chats
 
             init_family_chat(c)
-            from .companion import init_schema as init_companions  # Nila (AI)
+            from .companion import init_schema as init_companions  # Dost (AI)
 
             init_companions(c)
 

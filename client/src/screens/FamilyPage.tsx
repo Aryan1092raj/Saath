@@ -6,12 +6,13 @@ import { wishesApi, type Upcoming } from '../lib/wishesApi'
 import { carePeople } from '../components/CareDot'
 import { FamilyCircle, NudgeList } from '../components/Family'
 import { FamilyConnect } from '../components/FamilyConnect'
-import { NoteIcon, SparkIcon } from '../components/Icons'
+import { SparkIcon } from '../components/Icons'
 import { Notice } from '../components/Notice'
 import { SkeletonList } from '../components/Skeleton'
 import { WishesEntry } from '../components/WishesEntry'
 import { prefersReducedMotion } from '../three/support'
 import type { WishPreset } from './Wishes'
+import { FamilyTabs } from '../components/FamilyTabs'
 import '../family.css'
 
 /** Everyone you call: the family circle, who to call next, wishes coming up and things to ask. */
@@ -125,12 +126,8 @@ export function FamilyPage({
       <header className="page-head">
         <h1 className="h1">Family</h1>
         <p className="muted">Everyone you call on Saath, and what to talk about next.</p>
-        {onOpenChats && (
-          <button type="button" className="btn btn-ghost btn-sm family-chat-link" onClick={onOpenChats}>
-            <NoteIcon width={16} height={16} /> Family chat
-          </button>
-        )}
       </header>
+      {onOpenChats && <FamilyTabs current="people" onChats={onOpenChats} />}
 
       {error && <Notice onClose={() => setError(null)}>{error}</Notice>}
 

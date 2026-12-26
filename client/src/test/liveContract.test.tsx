@@ -197,7 +197,7 @@ describe.skipIf(!base)('a whole call against the backend', () => {
   }
 
   it('host waits, guest joins, a turn arrives, the guest ends it', async () => {
-    const host = (await post('/users', { name: 'Nila', language: 'en-IN' })) as User
+    const host = (await post('/users', { name: 'Dost', language: 'en-IN' })) as User
     const guest = (await post('/users', { name: 'Ammamma', language: 'te-IN' })) as User
     const { code } = (await post('/rooms', { host_user_id: host.id })) as { code: string }
     const hostEnded = vi.fn()
@@ -211,7 +211,7 @@ describe.skipIf(!base)('a whole call against the backend', () => {
     await until(() => a.querySelector('.call-title strong')?.textContent === 'You & Ammamma')
     expect(a.querySelector('.call-title strong')?.textContent).toBe('You & Ammamma')
     expect(a.querySelector('.call-title')?.textContent).toContain('తెలుగు')
-    expect(b.querySelector('.call-title strong')?.textContent).toBe('You & Nila')
+    expect(b.querySelector('.call-title strong')?.textContent).toBe('You & Dost')
 
     // A turn from the guest (the fake provider ignores the audio), as the server would push it.
     const { execFileSync } = await nodeModule<{ execFileSync: (cmd: string, args: string[]) => unknown }>('node:child_process')

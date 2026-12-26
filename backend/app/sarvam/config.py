@@ -11,7 +11,7 @@ STT_MODEL = "saaras:v4"                    # Saaras v4 speech to text
 TRANSLATE_MODEL = "sarvam-translate:v1"    # Sarvam-Translate, needs an explicit source
 CONTEXT_MODEL = "deepseekv4.1-flash-1214"  # DeepSeek V4.1 Flash on Sarvam: call turns, given the last few turns
 CONTEXT_TIMEOUT_S = 5                      # then Sarvam-Translate does the turn
-COMPANION_TIMEOUT_S = 8                    # one try at a reply from Nila (app/companion.py)
+COMPANION_TIMEOUT_S = 8                    # one try at a reply from Dost (app/companion.py)
 LLM_MODEL = "sarvam-105b"                  # Sarvam 105B, call memory + next-call ideas
 VISION_MODEL = "sarvam-vision-v1"          # Sarvam Vision via Document AI (client.doc_ai)
 # Language Identification: client.text.identify_language

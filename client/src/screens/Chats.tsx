@@ -4,6 +4,7 @@ import { chatApi, type Chat, type ChatMessage } from '../lib/chatApi'
 import { familyApi, type FamilyMember } from '../lib/familyApi'
 import { htmlLang, nativeName } from '../lib/languages'
 import { Avatar } from '../components/Avatar'
+import { FamilyTabs } from '../components/FamilyTabs'
 import { BackIcon, NoteIcon } from '../components/Icons'
 import { Notice } from '../components/Notice'
 import { SkeletonList } from '../components/Skeleton'
@@ -404,7 +405,7 @@ export function Chats({ user, onOpenFamily }: { user: User; onOpenFamily: () => 
     <div className="chats">
       <header className="page-head chats-head">
         <div>
-          <h1 className="h1">Family chat</h1>
+          <h1 className="h1">Family</h1>
           <p className="muted">Write in your language. Each person reads it in theirs.</p>
         </div>
         {!making && chats && chats.length > 0 && (
@@ -413,6 +414,7 @@ export function Chats({ user, onOpenFamily }: { user: User; onOpenFamily: () => 
           </button>
         )}
       </header>
+      <FamilyTabs current="chats" onPeople={onOpenFamily} />
       {error && <Notice onRetry={() => void load()}>{error}</Notice>}
       {making && (
         <NewChat userId={user.id} onMade={setOpen} onCancel={() => setMaking(false)} onOpenFamily={onOpenFamily} />

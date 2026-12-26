@@ -1,19 +1,19 @@
-/* Nila, the AI friend: her face, her place at the foot of each page, and her picture in a call. */
-.nila-face {
+/* Dost, the AI friend: her face, her place at the foot of each page, and her picture in a call. */
+.dost-face {
   display: block;
   flex: none;
   overflow: visible;
 }
 
 /* --level is the voice, 0 to 1 */
-.nila-halo {
+.dost-halo {
   opacity: calc(0.55 + var(--level, 0) * 0.45);
   transform: scale(calc(0.88 + var(--level, 0) * 0.14));
   transform-origin: 60px 60px;
 }
 
 /* At the foot of the page, whatever its height, so a short page has no empty band. */
-.nila-buddy {
+.dost-buddy {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -22,26 +22,26 @@
   padding-top: var(--s4);
 }
 
-.nila-buddy .nila-face {
+.dost-buddy .dost-face {
   width: 72px;
   height: 72px;
-  animation: nila-bob 4.5s var(--ease-in-out) infinite alternate;
+  animation: dost-bob 4.5s var(--ease-in-out) infinite alternate;
 }
 
-@keyframes nila-bob {
+@keyframes dost-bob {
   to {
     transform: translateY(-5px);
   }
 }
 
-.nila-words {
+.dost-words {
   display: grid;
   gap: 2px;
 }
 
 /* The Ask Saath button sits in this corner. */
 @media (min-width: 600px) {
-  .nila-buddy {
+  .dost-buddy {
     grid-template-columns: auto minmax(0, max-content) auto;
     justify-content: start;
     padding-right: 190px;
@@ -49,20 +49,20 @@
 }
 
 @media (max-width: 599px) {
-  .nila-buddy {
+  .dost-buddy {
     grid-template-columns: auto minmax(0, 1fr);
     column-gap: var(--s3);
     row-gap: var(--s2);
   }
 
-  .nila-buddy .btn {
+  .dost-buddy .btn {
     grid-column: 2;
     justify-self: start;
   }
 }
 
 /* In a call: a night sky. The small dots are stars. */
-.video-tile.nila {
+.video-tile.dost {
   background:
     radial-gradient(circle at 4% 22%, rgb(255 255 255 / 80%) 1px, transparent 1.7px),
     radial-gradient(circle at 9% 70%, rgb(255 255 255 / 50%) 0.7px, transparent 1.4px),
@@ -82,7 +82,7 @@
     radial-gradient(ellipse at 50% 120%, #7a4c8f, #35235c 48%, #171433);
 }
 
-.video-tile.nila .nila-face {
+.video-tile.dost .dost-face {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -90,34 +90,34 @@
 }
 
 /* Nobody's camera is on: she gets a strip, and the conversation gets the room. */
-html:not([data-easy='1']) .call .video-stage[data-count='1']:has(> .nila) {
+html:not([data-easy='1']) .call .video-stage[data-count='1']:has(> .dost) {
   flex: none;
   height: clamp(112px, 20dvh, 190px);
 }
 
-html:not([data-easy='1']) .call .video-stage[data-count='1'] > .nila {
+html:not([data-easy='1']) .call .video-stage[data-count='1'] > .dost {
   flex: 1 1 100%;
 }
 
-html:not([data-easy='1']) .call:has(> .video-stage[data-count='1'] > .nila) .feed {
+html:not([data-easy='1']) .call:has(> .video-stage[data-count='1'] > .dost) .feed {
   flex: 1 1 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nila-halo {
+  .dost-halo {
     transform: none;
   }
 
-  .nila-buddy .nila-face {
+  .dost-buddy .dost-face {
     animation: none;
   }
 }
 
-.shell:has(> .nila-buddy) {
+.shell:has(> .dost-buddy) {
   display: flex;
   flex-direction: column;
 }
 
-.shell:has(> .nila-buddy) > .screen {
+.shell:has(> .dost-buddy) > .screen {
   min-width: 0;
 }

@@ -28,7 +28,7 @@ import { Avatar } from '../components/Avatar'
 import { Mark } from '../components/Mark'
 import { HoldToTalk } from '../components/HoldToTalk'
 import { VoiceOrb, type OrbMode } from '../components/VoiceOrb'
-import { NILA } from '../components/Nila'
+import { DOST } from '../components/Dost'
 import { easyModeOn } from '../hooks/fxEnv'
 import { Notice } from '../components/Notice'
 import { CallExtras, ReactionPops, SLOW_RATE, TypeBox, loadSlowPref, saveSlowPref, type Pop } from '../components/CallExtras'
@@ -161,7 +161,7 @@ export function CallRoom({
 }: {
   user: User
   code: string
-  /** Opened to talk to Nila, so she is asked in as soon as the sound is ready. */
+  /** Opened to talk to Dost, so she is asked in as soon as the sound is ready. */
   withCompanion?: boolean
   starters: string[]
   onEnded: (info: EndedInfo) => void
@@ -188,7 +188,7 @@ export function CallRoom({
   const [maxMembers, setMaxMembers] = useState(2)
   const [seatsLeft, setSeatsLeft] = useState(0)
   const [isHost, setIsHost] = useState(false)
-  // Nila (AI) speaks another language than yours, so the call shows the translation.
+  // Dost (AI) speaks another language than yours, so the call shows the translation.
   const [companionLanguage, setCompanionLanguage] = useState<LangCode>(user.language === 'ta-IN' ? 'hi-IN' : 'ta-IN')
   const [callingCompanion, setCallingCompanion] = useState(false)
   const [inviteOpen, setInviteOpen] = useState(false)
@@ -947,8 +947,8 @@ export function CallRoom({
           : partialOther
             ? toneOf(partialOther.id)
             : 'idle'
-  // They have stopped speaking by now: their words are being translated, or Nila is writing hers.
-  const busyLabel = (name: string) => (name === NILA ? 'Nila is thinking' : `Translating ${name}’s words`)
+  // They have stopped speaking by now: their words are being translated, or Dost is writing hers.
+  const busyLabel = (name: string) => (name === DOST ? 'Dost is thinking' : `Translating ${name}’s words`)
   const stateLabel = (() => {
     if (!audioReady) return 'Not started'
     if (ending) return 'Ending call'
@@ -1242,7 +1242,7 @@ export function CallRoom({
                     <div className="companion-row">
                       <select
                         className="input settings-select"
-                        aria-label="Nila speaks"
+                        aria-label="Dost speaks"
                         value={companionLanguage}
                         disabled={callingCompanion}
                         onChange={(e) => isLangCode(e.target.value) && setCompanionLanguage(e.target.value)}
@@ -1254,10 +1254,10 @@ export function CallRoom({
                         ))}
                       </select>
                       <button className="btn btn-ghost" onClick={() => void talkToCompanion(companionLanguage)} disabled={callingCompanion}>
-                        {callingCompanion ? 'Calling Nila…' : 'Talk to Nila, our AI'}
+                        {callingCompanion ? 'Calling Dost…' : 'Talk to Dost, our AI'}
                       </button>
                     </div>
-                    <p className="faint">Nila is an AI. She can look things up on the web, and she can make mistakes. She is not a doctor or counsellor.</p>
+                    <p className="faint">Dost is an AI. She can look things up on the web, and she can make mistakes. She is not a doctor or counsellor.</p>
                   </div>
                 )}
               </>

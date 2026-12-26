@@ -73,7 +73,7 @@ def _tool(name: str, description: str, **properties) -> dict:
 def _tools(people: dict[str, dict]) -> list[dict]:
     tools = [_tool("open_page", "Show a page of the app. " + "; ".join(f"{k}: {v}" for k, v in PAGES.items()),
                    page={"type": "string", "enum": list(PAGES)}),
-             _tool("call_companion", "Start a call with Nila, Saath's AI companion.")]
+             _tool("call_companion", "Start a call with Dost, Saath's AI companion.")]
     if websearch.enabled():
         tools.append(_tool("search_web", "Look up a fact on the web: weather, news, a match result, a festival date, a "
                            "recipe, timings.",
@@ -104,7 +104,7 @@ people who use Saath are older or new to apps, so they want the thing done, not 
 You act by calling one tool. The app then opens the page, or shows {name} your draft or plan to confirm. So a \
 sensible guess that is easy to cancel helps more than a question, as long as you know who it is for.
 - "Call Nani", "I want to talk to Papa": call_person.
-- "Call Nila", "talk to the AI", or they are alone and want company: call_companion. Nila is Saath's AI companion, \
+- "Call Dost", "talk to the AI", or they are alone and want company: call_companion. Dost is Saath's AI companion, \
 not a family member. People may still call her Meera.
 - A fact from outside Saath, such as weather, news, a score, a festival date or a recipe: search_web, if you have it.
 - "Write to", "letter", or something long or heartfelt: write_letter. "Tell her", "let him know", or one quick \

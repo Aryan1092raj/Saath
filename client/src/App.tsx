@@ -54,7 +54,7 @@ import { Privacy, Terms } from './screens/Legal'
 import { TopNav, type NavItem } from './components/TopNav'
 import { FamilyPage } from './screens/FamilyPage'
 import { Chats } from './screens/Chats'
-import { NilaBuddy } from './components/Nila'
+import { DostBuddy } from './components/Dost'
 import { familyCode } from './lib/chatApi'
 import { History } from './screens/History'
 import { StorageNotice } from './components/StorageNotice'
@@ -71,7 +71,7 @@ type Screen =
   | { name: 'family'; focusId?: string }
   | { name: 'history' }
   | { name: 'chats' }
-  /** `companion`: opened to talk to Nila. */
+  /** `companion`: opened to talk to Dost. */
   | { name: 'call'; code: string; companion?: boolean }
   | { name: 'summary'; partnerName: string | null; code?: string; userId?: EndedInfo['userId'] }
   | { name: 'notes' }
@@ -89,8 +89,8 @@ const pageFromHash = (): Page | null => pageFromLocation()
 
 /** Tab titles: "Letters · Saath". The landing keeps the full title from index.html. */
 const DEFAULT_TITLE = 'Saath · talk to family in their language'
-/** The pages Nila waits at the foot of. */
-const NILA_VIEWS = new Set<Screen['name']>([
+/** The pages Dost waits at the foot of. */
+const DOST_VIEWS = new Set<Screen['name']>([
   'home', 'family', 'history', 'summary', 'notes', 'letters', 'care', 'wishes', 'memory-book', 'schedules', 'family-time',
 ])
 
@@ -364,8 +364,8 @@ export function App() {
     setScreen({ name: 'summary', partnerName: info.partnerName, code: info.code, userId: info.userId })
   }, [setScreen])
 
-  /** A new call with Nila. The call screen asks her in once the sound is ready. */
-  const callNila = async () => {
+  /** A new call with Dost. The call screen asks her in once the sound is ready. */
+  const callDost = async () => {
     if (!user) return
     const { code } = await api.createRoom(user.id)
     if (activePage) closePage()
@@ -415,8 +415,7 @@ export function App() {
   const mainNav: NavItem[] = inApp
     ? [
         link('home', 'Home', { name: 'home' }),
-        link('family', 'Family', { name: 'family' }),
-        link('chats', 'Family chat', { name: 'chats' }),
+        { ...link('family', 'Family', { name: 'family' }), current: !activePage && (screen.name === 'family' || screen.name === 'chats') },
         link('history', 'History', { name: 'history' }),
         link('family-time', 'Find a time', { name: 'family-time' }),
       ]
@@ -705,7 +704,7 @@ export function App() {
             />
           )}
         </div>
-        {inApp && !lost && !activePage && NILA_VIEWS.has(screen.name) && <NilaBuddy key={`nila-${screenKey}`} onCall={callNila} />}
+        {inApp && !lost && !activePage && DOST_VIEWS.has(screen.name) && <DostBuddy key={`dost-${screenKey}`} onCall={callDost} />}
       </main>
       {user && (
         <CallAlerts
@@ -733,7 +732,7 @@ export function App() {
             setScreen({ name: 'call', code })
           }}
           onRinging={onRinging}
-          onCallNila={callNila}
+          onCallDost={callDost}
         />
       )}
       {inApp && <Jugnu screen={activePage ?? screen.name} away={inCall} />}

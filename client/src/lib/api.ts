@@ -401,7 +401,7 @@ export const groupApi = {
   join: async (code: string, userId: Id) =>
     normaliseGroup(await request<unknown>(`/rooms/${encodeURIComponent(code)}/join`, json({ user_id: userId })), code),
 
-  /** Alone in your own call: bring in Nila (AI), who speaks `language`. */
+  /** Alone in your own call: bring in Dost (AI), who speaks `language`. */
   inviteCompanion: async (code: string, language: LangCode) =>
     normaliseGroup(await request<unknown>(`/rooms/${encodeURIComponent(code)}/companion`, json({ language })), code),
 

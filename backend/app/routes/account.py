@@ -258,7 +258,7 @@ def _files_to_remove(c, audio_dir: Path, user_id: int) -> list[Path]:
     for r in _rows(c, "SELECT audio_path FROM turn_renditions WHERE turn_id IN "
                       "(SELECT id FROM turns WHERE speaker_id = ?)", (user_id,)):
         add(audio_dir, r["audio_path"])
-    for code in solo_rooms(c, user_id):  # Nila's replies to this person
+    for code in solo_rooms(c, user_id):  # Dost's replies to this person
         for r in _rows(c, "SELECT audio_path FROM turns WHERE room_code = ? UNION SELECT audio_path FROM turn_renditions "
                           "WHERE turn_id IN (SELECT id FROM turns WHERE room_code = ?)", (code, code)):
             add(audio_dir, r["audio_path"])
@@ -319,7 +319,7 @@ def delete_account_rows(db: Database, audio_dir: Path, user_id: int) -> dict:
 
         counts["chat_messages"] = delete_chats(c, user_id)
         counts["family_times"] = delete_family_times(c, user_id)
-        # Nobody else was in a call with Nila (AI), so there is no one to keep its words for.
+        # Nobody else was in a call with Dost (AI), so there is no one to keep its words for.
         for code in solo_rooms(c, user_id):
             run("companion_calls", "UPDATE rooms SET status = 'ended', ended_at = COALESCE(ended_at, ?) WHERE code = ?",
                 (now(), code))

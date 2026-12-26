@@ -21,12 +21,12 @@ export function Assistant({
   user,
   onOpenPage,
   onEnterCall,
-  onCallNila,
+  onCallDost,
   onRinging,
 }: {
   user: User
   onOpenPage: (page: AssistantPage) => void
-  onCallNila: () => Promise<void>
+  onCallDost: () => Promise<void>
   onEnterCall: (code: string) => void
   onRinging: (ring: Ring, name: string) => void
 }) {
@@ -82,7 +82,7 @@ export function Assistant({
       if (typeof said !== 'string') say('user', answer.heard)
       const action = answer.action
       if (!action) say('assistant', answer.reply)
-      else if (action.type === 'call_companion') await onCallNila()
+      else if (action.type === 'call_companion') await onCallDost()
       else if (action.type === 'open_page') {
         say('assistant', 'Opening it now.')
         onOpenPage(action.page)
@@ -200,7 +200,7 @@ export function Assistant({
       <div className="assistant-log" aria-live="polite">
         {log.length === 0 && !busy && (
           <>
-            <p className="muted">Say or type what you need. I can open pages, call family or Nila, write letters and notes, and look things up on the web.</p>
+            <p className="muted">Say or type what you need. I can open pages, call family or Dost, write letters and notes, and look things up on the web.</p>
             <div className="assistant-examples">
               {EXAMPLES.map((x) => (
                 <button key={x} type="button" className="chip chip-btn" onClick={() => setText(x)}>

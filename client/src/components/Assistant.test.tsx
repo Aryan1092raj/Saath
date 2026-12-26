@@ -27,10 +27,10 @@ describe('Assistant', () => {
     await type(box.querySelector('input')!, text)
     await act(async () => button('Ask')!.click())
   }
-  const onCallNila = vi.fn(async () => undefined)
+  const onCallDost = vi.fn(async () => undefined)
   const show = async () => {
     await act(async () =>
-      root.render(<Assistant user={user} onOpenPage={onOpenPage} onEnterCall={onEnterCall} onRinging={vi.fn()} onCallNila={onCallNila} />),
+      root.render(<Assistant user={user} onOpenPage={onOpenPage} onEnterCall={onEnterCall} onRinging={vi.fn()} onCallDost={onCallDost} />),
     )
   }
 

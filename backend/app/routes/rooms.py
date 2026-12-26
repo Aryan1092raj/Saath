@@ -83,7 +83,7 @@ def room_state(db: Database, room: dict, hub: RoomHub | None = None, viewer: dic
         who = viewer or host
         state["turns"] = turns_for_viewer(db, room["code"], who) if who else []
     if hub is not None:
-        # Nila (AI) has no socket: she is there for as long as she has a seat.
+        # Dost (AI) has no socket: she is there for as long as she has a seat.
         state["online"] = sorted({*hub.online(room["code"]), *(active & companion_ids(db))})
     return state
 
@@ -146,7 +146,7 @@ async def join_room(code: str, body: JoinIn, db: Database = Depends(get_db), hub
 async def invite_companion(code: str, body: CompanionIn, db: Database = Depends(get_db),
                            hub: RoomHub = Depends(get_hub), settings: Settings = Depends(get_settings),
                            sarvam=Depends(provider), me: dict = Depends(rate_limited("turns"))):
-    """The host, alone in their call, brings in Nila (AI) to talk to."""
+    """The host, alone in their call, brings in Dost (AI) to talk to."""
     room = _room_or_404(db, code)
     require_member(room, me)
     if room["host_user_id"] != me["id"]:
@@ -155,7 +155,7 @@ async def invite_companion(code: str, body: CompanionIn, db: Database = Depends(
     if room["status"] == "ended":
         raise ApiError(409, "conflict", "This call has already ended")
     if set(room["active_ids"]) != {me["id"]}:
-        raise ApiError(409, "conflict", "Nila can only join while you are alone in the call")
+        raise ApiError(409, "conflict", "Dost can only join while you are alone in the call")
     companion = companion_for(db, language)
     # Two seats at most, so if someone joins at this very moment only one of them gets in.
     result = db.join_room(room["code"], companion, 2)
@@ -179,7 +179,7 @@ async def leave_room(code: str, body: JoinIn, request: Request, db: Database = D
     if left:
         # A live stream of theirs stops with their seat.
         get_registry(request.app).finish("stopped", code=room["code"], user_id=body.user_id)
-        # Nila is the host's company only: she must not stay for whoever joins next.
+        # Dost is the host's company only: she must not stay for whoever joins next.
         gone = [body.user_id]
         if body.user_id == room["host_user_id"]:
             gone += [uid for uid in companion_ids(db) if db.leave_room(room["code"], uid)]

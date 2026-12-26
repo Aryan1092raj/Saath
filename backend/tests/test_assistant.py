@@ -149,10 +149,10 @@ def test_typed_letter_is_translated_and_stored(client, room, fake):
     assert both.status_code == 400
 
 
-def test_calling_nila_works_with_no_family_yet(client, models):
+def test_calling_dost_works_with_no_family_yet(client, models):
     asha = new_user(client, "Asha")
     models["sarvam"] = tool("call_companion")
-    r = client.post("/api/assistant", data={"text": "call nila"}, headers=client.headers_for(asha["id"]))
+    r = client.post("/api/assistant", data={"text": "call dost"}, headers=client.headers_for(asha["id"]))
     assert r.json()["action"] == {"type": "call_companion"}
 
 

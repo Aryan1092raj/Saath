@@ -2,13 +2,13 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { describeError } from '../lib/api'
 import { PhoneIcon } from './Icons'
 import { Notice } from './Notice'
-import '../nila.css'
+import '../dost.css'
 
 /** The name the server gives her in a call (backend/app/companion.py). */
-export const NILA = 'Nila (AI)'
+export const DOST = 'Dost (AI)'
 
-/** Nila's picture: the moon she is named after. With `getLevel` its glow follows the voice that is playing. */
-export function NilaFace({ getLevel }: { getLevel?: () => number }) {
+/** Dost's picture: a moon with a face. With `getLevel` its glow follows the voice that is playing. */
+export function DostFace({ getLevel }: { getLevel?: () => number }) {
   const svg = useRef<SVGSVGElement>(null)
   const id = useId().replace(/\W/g, '')
   useEffect(() => {
@@ -22,7 +22,7 @@ export function NilaFace({ getLevel }: { getLevel?: () => number }) {
     return () => cancelAnimationFrame(frame)
   }, [getLevel])
   return (
-    <svg ref={svg} className="nila-face" viewBox="0 0 120 120" aria-hidden="true">
+    <svg ref={svg} className="dost-face" viewBox="0 0 120 120" aria-hidden="true">
       <defs>
         <radialGradient id={`${id}glow`}>
           <stop offset="0.5" stopColor="#ffe9c2" stopOpacity="0.75" />
@@ -44,7 +44,7 @@ export function NilaFace({ getLevel }: { getLevel?: () => number }) {
           <circle cx="60" cy="60" r="36" />
         </clipPath>
       </defs>
-      <circle className="nila-halo" cx="60" cy="60" r="58" fill={`url(#${id}glow)`} />
+      <circle className="dost-halo" cx="60" cy="60" r="58" fill={`url(#${id}glow)`} />
       <circle cx="60" cy="60" r="36" fill={`url(#${id}moon)`} />
       <g clipPath={`url(#${id}disc)`}>
         <g filter={`url(#${id}soft)`} fill="#a98760" opacity="0.38">
@@ -60,8 +60,8 @@ export function NilaFace({ getLevel }: { getLevel?: () => number }) {
   )
 }
 
-/** At the foot of each page: Nila, and one tap to call her. */
-export function NilaBuddy({ onCall }: { onCall: () => Promise<void> }) {
+/** At the foot of each page: Dost, and one tap to call her. */
+export function DostBuddy({ onCall }: { onCall: () => Promise<void> }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const call = async () => {
@@ -75,15 +75,15 @@ export function NilaBuddy({ onCall }: { onCall: () => Promise<void> }) {
     }
   }
   return (
-    <aside className="nila-buddy" aria-label="Nila, our AI friend">
-      <NilaFace />
-      <div className="nila-words">
+    <aside className="dost-buddy" aria-label="Dost, our AI friend">
+      <DostFace />
+      <div className="dost-words">
         <strong>No one free right now? Talk to me.</strong>
-        <span className="muted">I'm Nila, an AI. I like a chat, and I can look things up on the web.</span>
+        <span className="muted">I'm Dost, an AI. I like a chat, and I can look things up on the web.</span>
         {error && <Notice onClose={() => setError(null)}>{error}</Notice>}
       </div>
       <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => void call()}>
-        <PhoneIcon /> {busy ? 'Calling…' : 'Call Nila'}
+        <PhoneIcon /> {busy ? 'Calling…' : 'Call Dost'}
       </button>
     </aside>
   )

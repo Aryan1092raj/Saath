@@ -1,4 +1,4 @@
-"""One question looked up on the web, for Ask Saath and for Nila (AI).
+"""One question looked up on the web, for Ask Saath and for Dost (AI).
 
 Groq runs the browser search and writes the answer. It is sent the question only: never a name
 list, a transcript or an account. What comes back is untrusted text, cleaned like any model output.

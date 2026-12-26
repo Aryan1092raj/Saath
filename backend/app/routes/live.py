@@ -13,6 +13,7 @@ from fastapi import APIRouter, WebSocket
 from .. import sessions
 from ..deps import provider as provider_dep
 from ..errors import error_body
+from ..family_db import spoken_names
 from ..langdetect import stt_autodetect
 from ..group import listeners_for
 from ..live_hub import get_registry
@@ -96,6 +97,8 @@ async def live_socket(websocket: WebSocket, code: str, user_id: int = 0, token: 
         speaker=speaker,
         language_code=None if stt_autodetect() else speaker["language"],
         limits=registry.limits,
+        # These travel in the socket's URL, so fewer than a recording can carry.
+        keyterms=spoken_names(db, speaker, listeners_for(db, room, user_id))[:20],
     )
     previous = registry.claim(room_code, user_id, conn)
     if previous is not None:

@@ -11,7 +11,8 @@ from .errors import SarvamError
 
 @runtime_checkable
 class SarvamProvider(Protocol):
-    def transcribe(self, wav: bytes, language_code: str | None = None, mode: str = "codemix") -> dict: ...
+    def transcribe(self, wav: bytes, language_code: str | None = None, mode: str = "codemix",
+                   keyterms: list[str] | None = None) -> dict: ...
 
     def detect_language(self, text: str) -> str: ...
 
@@ -45,7 +46,7 @@ class SarvamProvider(Protocol):
     ) -> dict: ...
 
     # Live mode: a Saaras v4 realtime session (see app/live_stream.py).
-    def open_stream(self, language_code: str | None = None): ...
+    def open_stream(self, language_code: str | None = None, keyterms: list[str] | None = None): ...
 
     # ---- Sarvam Prism and Sarvam Dictate (care check, voice letters) ----
 
@@ -55,7 +56,7 @@ class SarvamProvider(Protocol):
         ``{"type": "choice", "choice": key, "probabilities": {...}}``."""
         ...
 
-    def dictate(self, wav: bytes, language_code: str | None = None) -> dict:
+    def dictate(self, wav: bytes, language_code: str | None = None, vocabulary: list[str] | None = None) -> dict:
         """Sarvam Dictate on one clip of at most 30 s. Returns ``{"text", "transcript",
         "language_code", "degraded"}``."""
         ...

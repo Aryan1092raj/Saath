@@ -9,7 +9,7 @@ cd "$(dirname "$0")/../.."
 SAATH_HOST=$(sed -n 's|.*"ORIGIN": "https://\([^"]*\)".*|\1|p' wrangler.jsonc)
 : "${SAATH_HOST:?wrangler.jsonc has no ORIGIN}"
 conf="$HOME/.config/saath"
-remote() { ssh -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -i "$conf/azure_key" -o "UserKnownHostsFile=$conf/known_hosts" "saath@$SAATH_HOST" "$@"; }
+remote() { ssh -4 -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -i "$conf/azure_key" -o "UserKnownHostsFile=$conf/known_hosts" "saath@$SAATH_HOST" "$@"; }
 
 # Only the Worker knows this, so the server refuses visitors who come straight to it.
 # Kept between deploys, so the Worker and the server never disagree while one is updating.

@@ -46,11 +46,14 @@ async def run_turn(
     Returns a ``group.TurnResult``; ``result.view(user_id)`` is the turn object for one person.
     Pass ``listeners`` (everyone else in the call) or, as before, a single ``listener``.
     """
+    from .family_db import spoken_names
     from .group import fan_out_turn
 
     t0 = time.perf_counter()
     stt_lang = None if stt_autodetect() else speaker["language"]
-    stt = await _call(provider.transcribe, wav, language_code=stt_lang, mode="codemix")
+    people = listeners if listeners is not None else ([listener] if listener else [])
+    stt = await _call(provider.transcribe, wav, language_code=stt_lang, mode="codemix",
+                      keyterms=spoken_names(db, speaker, people))
     stt_ms = _ms(t0)
     transcript = (stt.get("transcript") or "").strip() if isinstance(stt, dict) else ""
     if not transcript:
@@ -60,7 +63,7 @@ async def run_turn(
     detected = stt.get("language_code") if isinstance(stt, dict) else None
     return await fan_out_turn(
         db=db, provider=provider, audio_dir=audio_dir, room_code=room_code, speaker=speaker,
-        listeners=listeners if listeners is not None else ([listener] if listener else []),
+        listeners=people,
         transcript=transcript, detected_language=detected, stt_ms=stt_ms, client_key=client_key,
     )
 

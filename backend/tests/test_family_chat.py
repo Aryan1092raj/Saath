@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import pytest
 
+from app.family_db import FamilyStore, spoken_names
+
 from .conftest import new_user
 from .fakes import FakeSarvamError
 
@@ -142,3 +144,12 @@ def test_leaving_and_deleting_the_account(client, app, people, chat):
     with app.state.db.tx() as c:
         for table in ("chats", "chat_members", "chat_messages", "chat_translations"):
             assert c.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] == 0
+
+
+def test_spoken_names_are_only_the_speakers_own(app, people):
+    db = app.state.db
+    asha, nani, ravi = people
+    FamilyStore(db).set_nickname(asha.id, nani.id, "Amma", "2026-12-26T00:00:00Z")
+    names = spoken_names(db, db.get_user(asha.id), [db.get_user(nani.id)])
+    assert names[:2] == ["Nani", "Asha"] and set(names) == {"Nani", "Asha", "Ravi", "Amma"}
+    assert set(spoken_names(db, db.get_user(ravi.id), [])) == {"Ravi", "Asha"}

@@ -19,7 +19,7 @@ class LetterFake(FakeProvider):
         self.dictate_language: str | None = None
         self._i = 0
 
-    def dictate(self, wav, language_code=None):
+    def dictate(self, wav, language_code=None, vocabulary=None):
         self._record("dictate", wav, language_code=language_code)
         text = self.pieces[self._i % len(self.pieces)] if self.pieces else ""
         self._i += 1

@@ -27,7 +27,7 @@ from ..family import (
     run_note,
     save_note_audio,
 )
-from ..family_db import FamilyStore, content_key
+from ..family_db import FamilyStore, content_key, spoken_names
 from ..schemas import user_out
 from ..sessions import sign_url
 from ..ws import RoomHub
@@ -271,7 +271,8 @@ async def send_note(
                 duration_s = 0.0
         else:
             duration_s = check_wav(wav, min_s=TURN_MIN_SECONDS, max_s=NOTE_MAX_SECONDS, label="Voice note").duration_s
-            result = await run_note(provider=sarvam, sender=sender, recipient=recipient, wav=wav)
+            result = await run_note(provider=sarvam, sender=sender, recipient=recipient, wav=wav,
+                                    names=spoken_names(db, sender, [recipient]))
         note_id = store.insert_note(
             {
                 "sender_id": sender_id,

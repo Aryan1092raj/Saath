@@ -14,7 +14,8 @@ from .errors import SarvamError
 class FakeSarvam:
     is_fake = True
 
-    def transcribe(self, wav: bytes, language_code: str | None = None, mode: str = "codemix") -> dict:
+    def transcribe(self, wav: bytes, language_code: str | None = None, mode: str = "codemix",
+                   keyterms: list[str] | None = None) -> dict:
         check_clip(wav, config.STT_MAX_SECONDS)
         code = language_code if language_code and language_code != "unknown" else "en-IN"
         return {"transcript": "[fake transcript]", "language_code": code}
@@ -101,7 +102,7 @@ class FakeSarvam:
 
     # ---------- Live mode: streaming speech to text ----------
 
-    def open_stream(self, language_code: str | None = None):
+    def open_stream(self, language_code: str | None = None, keyterms: list[str] | None = None):
         """A deterministic offline stream (see app/live_stream.py)."""
         from ..live_stream import FakeStreamSession
 
@@ -133,7 +134,7 @@ class FakeSarvam:
                                                   for i, k in enumerate(keys)}}
         return out
 
-    def dictate(self, wav: bytes, language_code: str | None = None) -> dict:
+    def dictate(self, wav: bytes, language_code: str | None = None, vocabulary: list[str] | None = None) -> dict:
         check_clip(wav, config.DICTATE_MAX_SECONDS)
         return {
             "text": "[fake letter text]",

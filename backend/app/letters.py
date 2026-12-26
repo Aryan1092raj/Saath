@@ -172,14 +172,15 @@ async def run_typed_letter(*, provider, text: str, sender: dict, recipient: dict
     return {**await _translated(provider, text, source, recipient), "raw_transcript": "", "degraded": False}
 
 
-async def run_letter(*, provider, chunks: list[bytes], sender: dict, recipient: dict) -> dict:
+async def run_letter(*, provider, chunks: list[bytes], sender: dict, recipient: dict,
+                     names: list[str] | None = None) -> dict:
     """Dictate every clip, join, translate. Returns the fields to store. Raises ApiError."""
     texts: list[str] = []
     raws: list[str] = []
     degraded = False
     detected: str | None = None
     for wav in chunks:
-        res = await _call(provider.dictate, wav, language_code=sender["language"])
+        res = await _call(provider.dictate, wav, language_code=sender["language"], vocabulary=names)
         if not isinstance(res, dict):
             raise ApiError(502, "upstream_error", "Dictate returned nothing")
         text, raw = res.get("text"), res.get("transcript")

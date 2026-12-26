@@ -116,7 +116,7 @@ def test_route_fails_gracefully_at_the_cap(client, app, monkeypatch):
     app.dependency_overrides[provider] = lambda: sv
     monkeypatch.setenv("SAATH_DAILY_CALL_CAP", "1")
     asha = new_user(client)
-    upload = {"data": {"consent": "true"}, "files": {"reference": ("v.wav", make_wav(8.0), "audio/wav")}}
+    upload = {"data": {"consent": "true"}, "files": {"reference": ("v.wav", make_wav(10.0), "audio/wav")}}
     assert client.post(f"/api/users/{asha['id']}/voice", **upload).status_code == 200
     r = client.post(f"/api/users/{asha['id']}/voice", **upload)
     assert r.status_code == 402, r.text

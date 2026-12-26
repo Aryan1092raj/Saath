@@ -13,7 +13,7 @@ from ..config import TURN_MAX_SECONDS, TURN_MIN_SECONDS
 from ..db import Database
 from ..deps import current_user, get_db, provider, rate_limited
 from ..errors import ApiError
-from ..family_db import FamilyStore
+from ..family_db import FamilyStore, spoken_names
 from ..pipeline import _call
 from .family import build_family
 
@@ -52,7 +52,8 @@ async def ask_assistant(
     if audio is not None:
         wav = await read_upload(audio)
         check_wav(wav, min_s=TURN_MIN_SECONDS, max_s=TURN_MAX_SECONDS, label="Request")
-        stt = await _call(sarvam.transcribe, wav, language_code=me["language"], mode="codemix")
+        stt = await _call(sarvam.transcribe, wav, language_code=me["language"], mode="codemix",
+                          keyterms=spoken_names(db, me, []))
         text = stt.get("transcript")
         if not (text or "").strip():
             raise ApiError(400, "no_audio", "No speech was heard in the recording")

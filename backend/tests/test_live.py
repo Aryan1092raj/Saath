@@ -32,7 +32,7 @@ def streams(app, fake):
     made: list[FakeStreamSession] = []
     options: dict = {}
 
-    def open_stream(language_code=None):
+    def open_stream(language_code=None, keyterms=None):
         session = FakeStreamSession(language_code, **options)
         made.append(session)
         return session

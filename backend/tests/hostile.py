@@ -36,7 +36,7 @@ class HostileFake(FakeProvider):
                       else {"type": "choice", "choice": "neither", "probabilities": {}})
                 for qid, q in questions.items()}
 
-    def dictate(self, wav, language_code=None):
+    def dictate(self, wav, language_code=None, vocabulary=None):
         self._record("dictate", wav, language_code=language_code)
         if self.dictate_answer is not None:
             return self.dictate_answer

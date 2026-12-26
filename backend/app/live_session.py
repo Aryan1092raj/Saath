@@ -74,6 +74,7 @@ class LiveConnection:
         limits: LiveLimits,
         clock=time.monotonic,
         listener: dict | None = None,
+        keyterms: list[str] | None = None,
     ) -> None:
         # ``listener`` is accepted for older callers and not used: every sentence goes to
         # whoever is in the call at that moment (see ``_turns``).
@@ -86,6 +87,7 @@ class LiveConnection:
         self.speaker = speaker
         self.user_id = speaker["id"]
         self.language_code = language_code
+        self.keyterms = keyterms
         self.limits = limits
         self.clock = clock
 
@@ -245,7 +247,7 @@ class LiveConnection:
             await self._send({"type": "live_ready", "language_code": self.language_code})
             return
         try:
-            session = self.provider.open_stream(self.language_code)
+            session = self.provider.open_stream(self.language_code, keyterms=self.keyterms)
             await session.start()
         except Exception as exc:
             code, message = _error_message(exc)

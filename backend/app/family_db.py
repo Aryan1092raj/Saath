@@ -189,3 +189,17 @@ class FamilyStore:
     def mark_note_read(self, note_id: int, at: str) -> None:
         with self.db.tx() as c:
             c.execute("UPDATE voice_notes SET read_at = ? WHERE id = ? AND read_at IS NULL", (at, note_id))
+
+
+def spoken_names(db: "Database", speaker: dict, people: list[dict]) -> list[str]:
+    """Names this person is likely to say, for speech to text: the people here first, then
+    their own family links and the nicknames they gave. Sarvam takes 50 of up to 64 characters."""
+    store = FamilyStore(db)
+    family = store.users_by_id(store.linked(speaker["id"])).values()
+    names = [u.get("name") for u in (*people, speaker, *family)] + list(store.nicknames(speaker["id"]).values())
+    seen: dict[str, str] = {}
+    for name in names:
+        name = " ".join((name or "").replace("(AI)", "").split())[:64].strip()
+        if name:
+            seen.setdefault(name.casefold(), name)
+    return list(seen.values())[:50]

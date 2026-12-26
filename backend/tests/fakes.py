@@ -44,8 +44,8 @@ class FakeProvider:
         if method in self.fail:
             raise self.fail[method]
 
-    def transcribe(self, wav, language_code=None, mode="codemix"):
-        self._record("transcribe", wav, language_code=language_code, mode=mode)
+    def transcribe(self, wav, language_code=None, mode="codemix", keyterms=None):
+        self._record("transcribe", wav, language_code=language_code, mode=mode, keyterms=keyterms)
         return {"transcript": self.transcript, "language_code": self.detected_language}
 
     def detect_language(self, text):

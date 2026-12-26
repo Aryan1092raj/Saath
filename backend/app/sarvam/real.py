@@ -103,7 +103,8 @@ class RealSarvam:
 
     # ---------- Saaras v4: speech to text ----------
 
-    def transcribe(self, wav: bytes, language_code: str | None = None, mode: str = "codemix") -> dict:
+    def transcribe(self, wav: bytes, language_code: str | None = None, mode: str = "codemix",
+                   keyterms: list[str] | None = None) -> dict:
         check_clip(wav, config.STT_MAX_SECONDS)
         lang = language_code or "unknown"
         res = _call(
@@ -114,6 +115,7 @@ class RealSarvam:
             mode=mode,
             language_code=lang,
             request_options={"timeout_in_seconds": SPEECH_TIMEOUT_S},
+            **({"keyterms": keyterms} if keyterms else {}),
         )
         transcript = (getattr(res, "transcript", None) or "").strip()
         detected = getattr(res, "language_code", None)
@@ -244,7 +246,8 @@ class RealSarvam:
             text=text,
             language_code=language_code,
             model=config.tts_model(),
-            speaker=speaker or config.tts_speaker(),
+            speaker=speaker or config.tts_speaker(language_code),
+            enable_preprocessing=True,
             output_audio_codec="wav",
             request_options=_voice_options(text),
             **({"dict_id": dict_id} if dict_id else {}),
@@ -299,6 +302,7 @@ class RealSarvam:
             text=text,
             language_code=language_code,
             output_audio_codec="wav",
+            enable_text_normalization=True,
             request_options=_voice_options(text),
         )
         # The response has both audio_b64 and audio; docs read audio_b64 first.
@@ -389,14 +393,14 @@ class RealSarvam:
 
     # ---------- Live mode: Saaras v4 realtime streaming ----------
 
-    def open_stream(self, language_code: str | None = None):
+    def open_stream(self, language_code: str | None = None, keyterms: list[str] | None = None):
         """A Saaras v4 realtime session. Not connected until ``await session.start()``.
 
         Uses ``AsyncSarvamAI.speech_to_text_realtime_streaming.connect`` (see app/live_stream.py).
         """
         from ..live_stream import RealStreamSession
 
-        return RealStreamSession(language_code, client=getattr(self, "_async_client", None))
+        return RealStreamSession(language_code, client=getattr(self, "_async_client", None), keyterms=keyterms)
 
     # ---------- Sarvam Prism (Decisions API) and Sarvam Dictate ----------
 
@@ -438,7 +442,7 @@ class RealSarvam:
                                 "probabilities": {k: _prob(v) for k, v in probs.items()}}
         return out
 
-    def dictate(self, wav: bytes, language_code: str | None = None) -> dict:
+    def dictate(self, wav: bytes, language_code: str | None = None, vocabulary: list[str] | None = None) -> dict:
         """Clean text from one clip of up to 30 s with Sarvam Dictate
         (``client.dictate.transcribe``, POST /v2/dictate). ``text`` is the finished
         version; when the finishing step fails Dictate returns the raw transcript in
@@ -449,6 +453,8 @@ class RealSarvam:
         kwargs = {"file": ("letter.wav", wav, "audio/wav"), "model": config.DICTATE_MODEL}
         if language_code:
             kwargs["language_code"] = config.DICTATE_LANGUAGE_ALIASES.get(language_code, language_code)
+        if vocabulary:
+            kwargs["vocabulary"] = [{"word": w} for w in vocabulary]
         res = _call("dictate", self._client.dictate.transcribe, **kwargs)
         transcript = (_field(res, "transcript") or "").strip()
         text = (_field(res, "text") or "").strip() or transcript

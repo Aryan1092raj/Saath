@@ -105,7 +105,7 @@ def typed_language(provider, text: str, profile: str) -> str:
 
 
 async def run_note(*, provider, sender: dict, recipient: dict, wav: bytes | None = None,
-                   text: str | None = None) -> dict:
+                   text: str | None = None, names: list[str] | None = None) -> dict:
     """Speech -> text -> translation -> speech in the sender's voice, for an async note.
     A typed note (``text`` instead of ``wav``) skips the first step.
 
@@ -117,7 +117,8 @@ async def run_note(*, provider, sender: dict, recipient: dict, wav: bytes | None
         transcript = text
         source = await run_in_threadpool(typed_language, provider, text, sender["language"])
     else:
-        stt = await _call(provider.transcribe, wav, language_code=sender["language"], mode="codemix")
+        stt = await _call(provider.transcribe, wav, language_code=sender["language"], mode="codemix",
+                          keyterms=names)
         transcript = (stt.get("transcript") or "").strip() if isinstance(stt, dict) else ""
         if not transcript:
             raise ApiError(400, "no_audio", "No speech was heard in the recording")

@@ -39,7 +39,7 @@ def test_note_pipeline_bulbul(client, fake, pair):
     assert note["unread"] is True and note["read_at"] is None
     assert note["reply_to_id"] is None
     assert fake.names() == ["transcribe", "translate", "tts"]
-    assert fake.calls[0][2] == {"language_code": "hi-IN", "mode": "codemix"}
+    assert fake.calls[0][2] == {"language_code": "hi-IN", "mode": "codemix", "keyterms": ["Ravi", "Asha"]}
     assert fake.calls[2][1][1] == "ta-IN"
 
     audio = client.get(note["audio_url"])

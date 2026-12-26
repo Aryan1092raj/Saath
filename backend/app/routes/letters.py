@@ -16,7 +16,7 @@ from ..config import Settings
 from ..db import Database
 from ..deps import current_user, get_db, get_hub, get_settings, provider, rate_limited, require_self, signed_media
 from ..errors import ApiError, not_found
-from ..family_db import FamilyStore, content_key
+from ..family_db import FamilyStore, content_key, spoken_names
 from ..sessions import sign_url
 from ..ws import RoomHub
 
@@ -115,7 +115,8 @@ async def create_letter(
             raise ApiError(413, "audio_too_long", "The letter is too large to upload")
         chunks.append(data)
     keep, seconds = lt.check_chunks(chunks)
-    fields = await lt.run_letter(provider=sarvam, chunks=keep, sender=sender, recipient=recipient)
+    fields = await lt.run_letter(provider=sarvam, chunks=keep, sender=sender, recipient=recipient,
+                                 names=spoken_names(db, sender, [recipient]))
     return _store_letter(db, settings, {
         **fields,
         "sender_id": sender_id,

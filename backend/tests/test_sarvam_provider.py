@@ -210,7 +210,8 @@ def test_real_tts_default_speaker_and_truncation():
     long_text = ("यह एक वाक्य है। " * 400).strip()
     RealSarvam(client=client).tts(long_text, "hi-IN")
     kw = parts["tts"].calls[0]
-    assert kw["speaker"] == "aparna_hi_customer"
+    assert kw["speaker"] == "roopa_hi_companion"
+    assert kw["enable_preprocessing"] is True
     assert len(kw["text"]) <= 2500
     assert kw["text"].endswith("।")
 

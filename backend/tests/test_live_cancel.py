@@ -52,7 +52,7 @@ class ProviderStub:
     def __init__(self, stream) -> None:
         self.stream = stream
 
-    def open_stream(self, language_code=None):
+    def open_stream(self, language_code=None, keyterms=None):
         return self.stream
 
 

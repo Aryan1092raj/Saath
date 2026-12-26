@@ -22,6 +22,20 @@ DEFAULT_TTS_MODEL = "bulbul:v4-flash"
 # Bulbul v4 Flash rejects requests without a speaker. If BULBUL_MODEL is changed,
 # BULBUL_SPEAKER must name a speaker that model supports.
 DEFAULT_TTS_SPEAKER = "aparna_hi_customer"
+# Bulbul v4 Flash voices are built for one language each.
+TTS_SPEAKERS = {
+    "hi-IN": "roopa_hi_companion",
+    "en-IN": "shalini_en_companion",
+    "bn-IN": "roopa_bn_conversational",
+    "mr-IN": "ishita_mr_conversational",
+    "gu-IN": "pooja_gu_conversational",
+    "pa-IN": "anand_pa_conversation",
+    "te-IN": "sravani_te_companion",
+    "ta-IN": "nila_ta_customer",
+    "kn-IN": "sahana_kn_customer",
+    "ml-IN": "anagha_ml_companion",
+    "od-IN": "rashmita_or_companion",
+}
 
 STT_MAX_SECONDS = 30.0
 TTS_MAX_CHARS = 2500
@@ -46,8 +60,8 @@ def tts_model() -> str:
     return os.environ.get("BULBUL_MODEL") or DEFAULT_TTS_MODEL
 
 
-def tts_speaker() -> str:
-    return os.environ.get("BULBUL_SPEAKER") or DEFAULT_TTS_SPEAKER
+def tts_speaker(language_code: str) -> str:
+    return os.environ.get("BULBUL_SPEAKER") or TTS_SPEAKERS.get(language_code, DEFAULT_TTS_SPEAKER)
 
 
 def tts_dictionary() -> str | None:

@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import json
 import logging
 import os
 from contextlib import AsyncExitStack
@@ -183,8 +184,9 @@ BYTES_PER_CALL = 30 * SAMPLE_RATE * 2
 class RealStreamSession:
     """Saaras v4 realtime speech to text over the SDK's async WebSocket client."""
 
-    def __init__(self, language_code: str | None, client=None):
+    def __init__(self, language_code: str | None, client=None, keyterms: list[str] | None = None):
         self.language_code = realtime_language(language_code)
+        self.keyterms = keyterms
         self._client = client
         self._stack: AsyncExitStack | None = None
         self._ws = None
@@ -214,6 +216,7 @@ class RealStreamSession:
             "sample_rate": str(SAMPLE_RATE),
             "return_timestamps": "true",  # start_s / end_s on each final
             "silence_duration_ms": str(_env_int("SAATH_LIVE_SILENCE_MS", 800)),
+            **({"keyterms": json.dumps(self.keyterms, ensure_ascii=False)} if self.keyterms else {}),
         }
 
     async def start(self) -> None:

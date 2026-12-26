@@ -18,7 +18,7 @@ def test_turn_happy_path_bulbul(client, room, fake):
     assert unsigned(turn["audio_url"]) == f"/api/audio/{turn['id']}.wav"
     assert set(turn["timings_ms"]) == {"stt", "translate", "tts"}
     assert fake.names() == ["transcribe", "translate", "tts"]
-    assert fake.calls[0][2] == {"language_code": "hi-IN", "mode": "codemix"}
+    assert fake.calls[0][2] == {"language_code": "hi-IN", "mode": "codemix", "keyterms": ["Ravi", "Asha"]}
 
     audio = client.get(turn["audio_url"])
     assert audio.status_code == 200

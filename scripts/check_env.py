@@ -31,7 +31,7 @@ VARS: list[tuple[str, bool, str, str]] = [
     ("SAATH_DB_PATH", False, "backend/saath.db", "SQLite file"),
     ("SAATH_AUDIO_DIR", False, "backend/audio", "generated audio"),
     ("BULBUL_MODEL", False, "bulbul:v4-flash", "fallback TTS model"),
-    ("BULBUL_SPEAKER", False, "aparna_hi_customer", "fallback TTS speaker"),
+    ("BULBUL_SPEAKER", False, "a voice per language", "one TTS speaker for every language"),
     ("BULBUL_DICT_ID", False, "", "pronunciation dictionary for the fallback voice; empty: none"),
     ("SAATH_CARE_THRESHOLD", False, "0.6", "care note probability (0.3-0.95)"),
     ("SAATH_STT_AUTODETECT", False, "off", "let Saaras detect the spoken language"),

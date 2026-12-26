@@ -1003,8 +1003,8 @@ export function CallRoom({
     if (hint) return hint
     if (!micOk) return 'Microphone is off. You can still listen.'
     if (!partner) return 'Waiting for family. You can talk once they join.'
-    const keys = window.matchMedia?.('(pointer: fine)').matches ? ' (or hold Space)' : ''
-    return `Hold to talk${keys} · ${hearsLine}`
+    const keys = window.matchMedia?.('(pointer: fine)').matches ? ' (Space works too)' : ''
+    return `Tap to talk, tap again to send${keys} · ${hearsLine}`
   })()
 
   // While a dialog covers the room, keyboard focus and screen readers stay in it.
@@ -1197,7 +1197,8 @@ export function CallRoom({
                   Say <em>hello</em>.
                 </p>
                 <p className="muted">
-                  Hold the button and speak in <span lang={htmlLang(user.language)}>{nativeName(user.language)}</span>.{' '}
+                  Tap the button and speak in <span lang={htmlLang(user.language)}>{nativeName(user.language)}</span>. Tap
+                  again to send. Or hold the button while you speak.{' '}
                   {isGroup ? (
                     <>Everyone will hear it in their own language{user.voice_id ? ', in your voice.' : '.'}</>
                   ) : (
@@ -1257,7 +1258,7 @@ export function CallRoom({
                         {callingCompanion ? 'Calling Dost…' : 'Talk to Dost, our AI'}
                       </button>
                     </div>
-                    <p className="faint">Dost is an AI. She can look things up on the web, and she can make mistakes. She is not a doctor or counsellor.</p>
+                    <p className="faint">Dost is an AI. She can look things up on the web. She can make mistakes. She is not a doctor or counsellor.</p>
                   </div>
                 )}
               </>
@@ -1405,9 +1406,9 @@ export function CallRoom({
               recorder={recorder}
               variant="orb"
               disabled={!audioReady || !micOk || sending || ending || liveOn}
-              label={liveOn ? 'Live mode is on' : isGroup ? 'Hold to talk to everyone' : partner ? `Hold to talk to ${partner.name}` : 'Hold to talk'}
+              label={liveOn ? 'Live mode is on' : `Tap or hold to talk${isGroup ? ' to everyone' : partner ? ` to ${partner.name}` : ''}`}
               onRecorded={onRecorded}
-              onTooShort={() => setHint('Hold the button while you speak, then let go.')}
+              onTooShort={() => setHint('That was too short. Tap to talk, tap again to send. Or hold the button while you speak.')}
               onError={(err) => setError(err instanceof MicError ? err.message : describeError(err))}
               onPhase={onPhase}
               onLevel={onMicLevel}

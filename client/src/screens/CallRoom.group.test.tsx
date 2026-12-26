@@ -213,6 +213,11 @@ describe('a three-person call', () => {
     await flush()
     await space('keyup')
     await flush()
+    // A quick tap keeps recording. The second tap sends.
+    expect(keys).toHaveLength(0)
+    await space('keydown')
+    await space('keyup')
+    await flush()
     expect(keys).toHaveLength(1)
     await act(async () => button('Send again')!.click())
     await flush()

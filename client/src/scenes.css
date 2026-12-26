@@ -163,14 +163,51 @@
 }
 
 .orb-fallback span {
+  position: relative;
   width: 58%;
   aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(circle at 34% 28%, var(--ob), var(--oa) 72%);
-  box-shadow: 0 0 calc(20px + var(--orb-level) * 48px) calc(var(--orb-level) * 12px)
-    color-mix(in srgb, var(--oa) 45%, transparent);
-  transition: box-shadow 0.12s linear;
+  box-shadow: 0 0 28px color-mix(in srgb, var(--oa) 45%, transparent);
   animation: breathe 3.4s ease-in-out infinite;
+}
+
+/* Uneven discs turning at different speeds, so their edges roll like waves. The level only
+   changes scale and opacity. The largest stays inside the orb's own box at full level. */
+.orb-wave {
+  --size: 1.12;
+  --grow: 0.12;
+  position: absolute;
+  width: 58%;
+  aspect-ratio: 1;
+  border-radius: 43% 57% 52% 48% / 55% 46% 54% 45%;
+  border: 1.5px solid var(--ob);
+  background: color-mix(in srgb, var(--oa) 30%, transparent);
+  opacity: calc(0.5 + var(--orb-level) * 0.4);
+  scale: calc(var(--size) + var(--orb-level) * var(--grow));
+  pointer-events: none;
+  animation: orb-wave 9s linear infinite;
+}
+
+.orb-wave:nth-child(2) {
+  --size: 1.2;
+  --grow: 0.18;
+  opacity: calc(0.35 + var(--orb-level) * 0.4);
+  animation-duration: 13s;
+  animation-direction: reverse;
+}
+
+.orb-wave:nth-child(3) {
+  --size: 1.27;
+  --grow: 0.2;
+  opacity: calc(0.22 + var(--orb-level) * 0.4);
+  animation-duration: 17s;
+}
+
+@keyframes orb-wave {
+  to {
+    rotate: 1turn;
+  }
 }
 
 .orb-fallback.orb-thinking span {

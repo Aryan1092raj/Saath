@@ -121,7 +121,7 @@ html[data-easy='1'] .talk-btn svg {
 }
 
 html[data-easy='1'] .talk-btn::after {
-  content: var(--easy-hold, 'Hold to talk');
+  content: var(--easy-hold, 'Tap to talk');
   font-family: var(--font-body);
   font-size: 1.6rem;
   font-weight: 700;

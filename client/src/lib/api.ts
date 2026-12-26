@@ -86,7 +86,7 @@ export type VoiceVerdict = 'watermarked' | 'not_detected' | 'inconclusive'
 const FRIENDLY: Record<ErrorCode, string> = {
   out_of_credit: 'Saath has used up its translation credit for now. Please try again a little later.',
   rate_limited: 'Lots of people are talking right now. Wait a few seconds and try again.',
-  no_audio: "We couldn't hear anything. Hold the button and speak a little closer to the phone.",
+  no_audio: "We couldn't hear anything. Tap to talk, speak close to the phone, then tap again to send.",
   audio_too_long: 'That was longer than 30 seconds. Try saying it in two shorter parts.',
   no_consent: 'Please tick the consent box before we save your voice.',
   upstream_error: 'The translation service had a hiccup. Please try that again.',

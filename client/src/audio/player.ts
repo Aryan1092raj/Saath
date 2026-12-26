@@ -16,6 +16,7 @@ export class ClipQueue {
   private queue: QueuedClip[] = []
   private current: QueuedClip | null = null
   private unlocked = false
+  private retried = false
   // Loudness envelopes for visuals only. Computed from a separate fetch and
   // decode so playback itself is never routed through Web Audio.
   private envelopes = new Map<string | number, Float32Array | null>()
@@ -30,7 +31,14 @@ export class ClipQueue {
     this.audio.preload = 'auto'
     this.audio.addEventListener('ended', () => this.next())
     this.audio.addEventListener('error', () => {
-      if (this.current) this.onError?.(this.current)
+      if (!this.current) return
+      // A weak connection can drop one download: try the line once more before skipping it.
+      if (!this.retried) {
+        this.retried = true
+        this.play(this.current)
+        return
+      }
+      this.onError?.(this.current)
       this.next()
     })
   }
@@ -118,9 +126,14 @@ export class ClipQueue {
   private next(): void {
     const clip = this.queue.shift() ?? null
     this.current = clip
+    this.retried = false
     this.onChange?.(clip?.key ?? null)
     if (!clip) return
     this.analyse(clip)
+    this.play(clip)
+  }
+
+  private play(clip: QueuedClip): void {
     this.audio.src = clip.url
     this.audio.play().catch((err: unknown) => {
       // Autoplay got blocked again (e.g. tab was backgrounded on iOS): keep the

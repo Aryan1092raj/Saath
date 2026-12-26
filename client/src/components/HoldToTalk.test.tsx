@@ -62,11 +62,34 @@ async function mount(rec: ReturnType<typeof fakeRecorder>, extra?: React.ReactNo
 
 describe('HoldToTalk and the Space key', () => {
   it('records while Space is held on the page', async () => {
+    const now = vi.spyOn(performance, 'now').mockReturnValue(0)
     const rec = fakeRecorder()
     const onRecorded = await mount(rec)
     await key('keydown')
     expect(rec.start).toHaveBeenCalledTimes(1)
+    now.mockReturnValue(2000)
     await key('keyup')
+    now.mockRestore()
+    expect(rec.stop).toHaveBeenCalledTimes(1)
+    expect(onRecorded).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps recording after a quick tap, and sends on the next one', async () => {
+    const rec = fakeRecorder()
+    const onRecorded = await mount(rec)
+    const btn = container.querySelector<HTMLButtonElement>('.talk-btn')!
+    btn.setPointerCapture = () => undefined
+    const fire = (type: string) =>
+      act(async () => {
+        btn.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0 }))
+      })
+    await fire('pointerdown')
+    await fire('pointerup')
+    await fire('lostpointercapture')
+    expect(rec.stop).not.toHaveBeenCalled()
+    await fire('pointerdown')
+    await fire('pointerup')
+    expect(rec.start).toHaveBeenCalledTimes(1)
     expect(rec.stop).toHaveBeenCalledTimes(1)
     expect(onRecorded).toHaveBeenCalledTimes(1)
   })

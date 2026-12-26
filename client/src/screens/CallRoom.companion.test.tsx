@@ -97,7 +97,7 @@ describe('Dost (AI) on the waiting screen', () => {
     const select = container.querySelector<HTMLSelectElement>('.companion select')!
     expect(select.value).toBe('ta-IN')
     expect(Array.from(select.options).map((o) => o.value)).toContain('en-IN')
-    expect(container.textContent).toContain('Dost is an AI. She can look things up on the web, and she can make mistakes.')
+    expect(container.textContent).toContain('Dost is an AI. She can look things up on the web. She can make mistakes.')
     act(() => {
       select.value = 'hi-IN'
       select.dispatchEvent(new Event('change', { bubbles: true }))

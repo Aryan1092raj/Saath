@@ -20,6 +20,8 @@ interface Props {
 }
 
 const SIZE = 124
+/** A press shorter than this is a tap: recording goes on until the next tap. */
+const TAP_MS = 500
 
 function buzz(pattern: number | number[]) {
   try {
@@ -55,7 +57,7 @@ export function spaceIsForTalk(target: EventTarget | null, talkButton: HTMLEleme
 }
 
 /**
- * Press and hold to record (pointer or spacebar), release to send.
+ * Tap to record and tap again to send, or hold and release to send (pointer or spacebar).
  * Auto-stops at 29.5 s so the clip stays under the 30 s speech-to-text limit.
  */
 export function HoldToTalk({
@@ -77,6 +79,10 @@ export function HoldToTalk({
   const startedAt = useRef(0)
   const raf = useRef<number | null>(null)
   const btnRef = useRef<HTMLButtonElement>(null)
+  // A quick tap keeps recording (latched) until the next press. Holding records until release.
+  const latched = useRef(false)
+  const pressing = useRef(false)
+  const pressedAt = useRef(0)
   // True while a Space press that started a recording is held down.
   const spaceHeld = useRef(false)
   const onLevelRef = useRef(onLevel)
@@ -102,6 +108,7 @@ export function HoldToTalk({
   }, [recorder])
 
   const finish = useCallback(async () => {
+    latched.current = false
     if (phaseRef.current === 'starting') {
       releaseEarly.current = true
       return
@@ -156,6 +163,29 @@ export function HoldToTalk({
     raf.current = requestAnimationFrame(tick)
   }, [disabled, recorder, onError, onTooShort, setP, tick])
 
+  const press = useCallback(() => {
+    if (latched.current) {
+      void finish()
+      return
+    }
+    pressing.current = true
+    pressedAt.current = performance.now()
+    void begin()
+  }, [begin, finish])
+
+  const release = useCallback(() => {
+    if (!pressing.current) return
+    pressing.current = false
+    if (phaseRef.current === 'idle') return
+    if (performance.now() - pressedAt.current < TAP_MS) latched.current = true
+    else void finish()
+  }, [finish])
+
+  // The button can be switched off mid-turn (Live, end of call): don't leave the mic on.
+  useEffect(() => {
+    if (disabled) void finish()
+  }, [disabled, finish])
+
   // Spacebar on desktop.
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -167,13 +197,13 @@ export function HoldToTalk({
       if (e.repeat || disabled || !spaceIsForTalk(e.target, btnRef.current)) return
       e.preventDefault()
       spaceHeld.current = true
-      void begin()
+      press()
     }
     const up = (e: KeyboardEvent) => {
       if (e.code !== 'Space' || !spaceHeld.current) return
       spaceHeld.current = false
       e.preventDefault()
-      void finish()
+      release()
     }
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
@@ -181,7 +211,7 @@ export function HoldToTalk({
       window.removeEventListener('keydown', down)
       window.removeEventListener('keyup', up)
     }
-  }, [begin, finish, disabled])
+  }, [press, release, disabled])
 
   // Release if the tab is hidden mid-recording.
   useEffect(() => {
@@ -218,17 +248,20 @@ export function HoldToTalk({
         onPointerDown={(e) => {
           if (e.button !== 0) return
           e.currentTarget.setPointerCapture(e.pointerId)
-          void begin()
+          press()
         }}
-        onPointerUp={() => void finish()}
-        onPointerCancel={() => void finish()}
-        onLostPointerCapture={() => void finish()}
+        onPointerUp={release}
+        onPointerCancel={() => {
+          pressing.current = false
+          void finish()
+        }}
+        onLostPointerCapture={release}
         onContextMenu={(e) => e.preventDefault()}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' && !e.repeat) void begin()
+          if (e.key === 'Enter' && !e.repeat) press()
         }}
         onKeyUp={(e) => {
-          if (e.key === 'Enter') void finish()
+          if (e.key === 'Enter') release()
         }}
       >
         <MicIcon />

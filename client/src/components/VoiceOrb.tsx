@@ -9,7 +9,7 @@ const OrbScene = lazy(() => import('../three/VoiceOrbScene'))
 
 export type { OrbMode }
 
-/** Gradient orb for when WebGL is unavailable. Scales with the level through a CSS variable. */
+/** Gradient orb with waves for when WebGL is unavailable or too heavy. Both grow with the level through a CSS variable. */
 function FallbackOrb({ mode, getLevel, reduced, rings }: { mode: OrbMode; getLevel?: () => number; reduced: boolean; rings: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -27,7 +27,10 @@ function FallbackOrb({ mode, getLevel, reduced, rings }: { mode: OrbMode; getLev
   }, [getLevel, reduced])
   return (
     <div ref={ref} className={`orb-fallback orb-${mode}`} aria-hidden="true">
-      {rings && SPEAKER_MODES.includes(mode) && (
+      <i className="orb-wave" />
+      <i className="orb-wave" />
+      <i className="orb-wave" />
+      {rings &&SPEAKER_MODES.includes(mode) && (
         <>
           <i className="orb-ring" />
           <i className="orb-ring" />

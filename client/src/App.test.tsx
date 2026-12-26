@@ -134,6 +134,33 @@ describe('App', () => {
     expect(calls.find((c) => c.url.endsWith('/companion'))?.body).toEqual({ language: 'hi-IN' })
   })
 
+  it('opens a contact link on the save form and asks once', async () => {
+    window.history.replaceState(null, '', '/?contact=abcdefghij12')
+    localStorage.setItem('saath.session', JSON.stringify({ user: { id: 1, name: 'Asha', language: 'en-IN', voice_id: null }, token: 't1' }))
+    const calls: { url: string; body: unknown }[] = []
+    const nani = { id: 2, name: 'Nani', language: 'ta-IN' }
+    setFetcher(async (url, init) => {
+      const path = String(url)
+      calls.push({ url: `${init?.method ?? 'GET'} ${path}`, body: typeof init?.body === 'string' ? JSON.parse(init.body) : null })
+      if (path === '/api/contact-link') return json(200, { code: 'mine-mine-mine' })
+      if (path === '/api/contact-link/abcdefghij12') return json(200, { user: nani, state: init?.method === 'POST' ? 'waiting' : 'new' })
+      if (path === '/api/contact-requests') return json(200, { incoming: [], outgoing: [] })
+      return json(200, { family: [] })
+    })
+    await render()
+    await act(async () => new Promise((r) => setTimeout(r, 0)))
+    expect(container.textContent).toContain('Save Nani')
+    await act(async () => button('Nani')!.click())
+    await act(async () => button('Save contact')!.click())
+    await act(async () => new Promise((r) => setTimeout(r, 0)))
+    expect(calls.filter((c) => c.url.endsWith('/abcdefghij12'))).toEqual([
+      { url: 'GET /api/contact-link/abcdefghij12', body: null },
+      { url: 'POST /api/contact-link/abcdefghij12', body: { nickname: 'Nani' } },
+    ])
+    expect(container.textContent).toContain('Request sent. Nani joins your contacts once they accept.')
+    expect(window.location.search).toBe('')
+  })
+
   it('opens a shared room link straight into the call', async () => {
     localStorage.setItem('saath.session', JSON.stringify({ user: { id: 1, name: 'Asha', language: 'en-IN', voice_id: 'v1' }, token: 't1' }))
     window.history.replaceState(null, '', '/?room=abc123')

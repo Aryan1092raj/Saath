@@ -31,7 +31,7 @@ router = APIRouter(prefix="/api")
 SCREENS = (
     "welcome", "voice", "guide", "home", "call", "summary", "notes", "record-note", "letters", "care",
     "family", "history", "wishes", "memory-book", "settings", "schedules", "faq", "privacy", "terms", "not-found",
-    "family-time", "chats",
+    "family-time", "chats", "contacts",
 )
 ACTIONS = (
     "signed_up", "voice_set_up", "call_started", "call_ended", "letter_sent", "wish_sent", "note_sent",

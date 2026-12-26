@@ -57,7 +57,9 @@ import { Chats } from './screens/Chats'
 import { DostBuddy } from './components/Dost'
 import { DostLive } from './components/DostLive'
 import { dostLiveApi } from './lib/dostLiveApi'
-import { familyCode } from './lib/chatApi'
+import { familyCode, type Chat } from './lib/chatApi'
+import { contactTarget } from './lib/contactsApi'
+import { Contacts } from './screens/Contacts'
 import { History } from './screens/History'
 import { StorageNotice } from './components/StorageNotice'
 import { Assistant } from './components/Assistant'
@@ -72,7 +74,8 @@ type Screen =
   /** The family circle; `focusId` is someone picked on Home. */
   | { name: 'family'; focusId?: string }
   | { name: 'history' }
-  | { name: 'chats' }
+  | { name: 'chats'; open?: Chat }
+  | { name: 'contacts' }
   /** `companion`: opened to talk to Dost, who speaks this language. */
   | { name: 'call'; code: string; companion?: LangCode }
   | { name: 'summary'; partnerName: string | null; code?: string; userId?: EndedInfo['userId'] }
@@ -93,7 +96,7 @@ const pageFromHash = (): Page | null => pageFromLocation()
 const DEFAULT_TITLE = 'Saath · talk to family in their language'
 /** The pages Dost waits at the foot of. */
 const DOST_VIEWS = new Set<Screen['name']>([
-  'home', 'family', 'history', 'summary', 'notes', 'letters', 'care', 'wishes', 'memory-book', 'schedules', 'family-time',
+  'home', 'family', 'contacts', 'history', 'summary', 'notes', 'letters', 'care', 'wishes', 'memory-book', 'schedules', 'family-time',
 ])
 
 const TITLES: Record<Screen['name'] | Page | 'not-found', string> = {
@@ -102,6 +105,7 @@ const TITLES: Record<Screen['name'] | Page | 'not-found', string> = {
   guide: 'How Saath works',
   home: 'Home',
   family: 'Family',
+  contacts: 'Contacts',
   chats: 'Family chat',
   history: 'Past calls',
   call: 'Call',
@@ -131,9 +135,14 @@ function familyFromUrl(): string | null {
   return familyCode(new URLSearchParams(window.location.search).get('family') ?? '')
 }
 
-function clearFamilyFromUrl() {
+/** Whose contact link was opened (`/?contact=...`): their code, or the id of someone already saved. */
+function contactFromUrl(): string | null {
+  return contactTarget(new URLSearchParams(window.location.search).get('contact') ?? '')
+}
+
+function clearFromUrl(param: 'family' | 'contact') {
   const url = new URL(window.location.href)
-  url.searchParams.delete('family')
+  url.searchParams.delete(param)
   window.history.replaceState(null, '', url)
 }
 
@@ -163,11 +172,13 @@ export function App() {
   const [signInNote, setSignInNote] = useState<string | null>(() => (hasLegacySignIn() ? LEGACY_NOTE : null))
   const [pendingRoom, setPendingRoom] = useState<string | null>(() => roomFromUrl())
   const [familyInvite, setFamilyInvite] = useState<string | null>(() => familyFromUrl())
+  const [contact, setContact] = useState<string | null>(() => contactFromUrl())
   const [screen, setScreenNow] = useState<Screen>(() => {
     const u = loadUser()
     if (!u) return { name: 'welcome' }
     const room = roomFromUrl()
-    return room ? { name: 'call', code: room } : familyFromUrl() ? { name: 'family' } : { name: 'home' }
+    if (room) return { name: 'call', code: room }
+    return { name: familyFromUrl() ? 'family' : contactFromUrl() ? 'contacts' : 'home' }
   })
   // The page is painted before React draws, so 3D scenes find the right colours.
   const [theme, setTheme] = useState<Theme>(() => {
@@ -345,8 +356,13 @@ export function App() {
       const code = pendingRoom
       setPendingRoom(null)
       setScreen({ name: 'call', code })
-    } else setScreen({ name: familyInvite ? 'family' : 'home' })
-  }, [pendingRoom, familyInvite, setScreen])
+    } else setScreen({ name: familyInvite ? 'family' : contact ? 'contacts' : 'home' })
+  }, [pendingRoom, familyInvite, contact, setScreen])
+
+  const contactUsed = useCallback(() => {
+    setContact(null)
+    clearFromUrl('contact')
+  }, [])
 
   /** New people see the guide once, then go on to their call or Home. */
   const afterOnboarding = useCallback(() => {
@@ -431,7 +447,7 @@ export function App() {
   const mainNav: NavItem[] = inApp
     ? [
         link('home', 'Home', { name: 'home' }),
-        { ...link('family', 'Family', { name: 'family' }), current: !activePage && (screen.name === 'family' || screen.name === 'chats') },
+        { ...link('family', 'Family', { name: 'family' }), current: !activePage && ['family', 'contacts', 'chats'].includes(screen.name) },
         link('history', 'History', { name: 'history' }),
         link('family-time', 'Find a time', { name: 'family-time' }),
       ]
@@ -627,9 +643,10 @@ export function App() {
               invite={familyInvite}
               onInviteUsed={() => {
                 setFamilyInvite(null)
-                clearFamilyFromUrl()
+                clearFromUrl('family')
               }}
               onOpenChats={() => setScreen({ name: 'chats' })}
+              onOpenContacts={() => setScreen({ name: 'contacts' })}
               onEnterCall={(code) => setScreen({ name: 'call', code })}
               onHome={() => setScreen({ name: 'home' })}
               onRecordNote={(to) => setScreen({ name: 'record-note', to, from: 'family' })}
@@ -639,7 +656,28 @@ export function App() {
             />
           )}
 
-          {screen.name === 'chats' && user && <Chats user={user} onOpenFamily={() => setScreen({ name: 'family' })} />}
+          {screen.name === 'contacts' && user && (
+            <Contacts
+              user={user}
+              link={contact}
+              onLinkUsed={contactUsed}
+              onOpenPeople={() => setScreen({ name: 'family' })}
+              onOpenChats={(open) => setScreen({ name: 'chats', open })}
+              onEnterCall={(code) => setScreen({ name: 'call', code })}
+              onRinging={onRinging}
+              onLetter={(userId) => setScreen({ name: 'letters', writeTo: { userId } })}
+              onPlan={(withId) => setScreen({ name: 'schedules', withId })}
+            />
+          )}
+
+          {screen.name === 'chats' && user && (
+            <Chats
+              user={user}
+              initial={screen.open}
+              onOpenFamily={() => setScreen({ name: 'family' })}
+              onOpenContacts={() => setScreen({ name: 'contacts' })}
+            />
+          )}
 
           {screen.name === 'history' && user && <History user={user} onHome={() => setScreen({ name: 'home' })} />}
 

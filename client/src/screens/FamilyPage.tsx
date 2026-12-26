@@ -21,6 +21,7 @@ export function FamilyPage({
   invite = null,
   onInviteUsed,
   onOpenChats,
+  onOpenContacts,
   onEnterCall,
   onHome,
   onRecordNote,
@@ -35,6 +36,7 @@ export function FamilyPage({
   invite?: string | null
   onInviteUsed?: () => void
   onOpenChats?: () => void
+  onOpenContacts?: () => void
   onEnterCall: (code: string) => void
   onHome: () => void
   onRecordNote: (to: NoteTarget) => void
@@ -145,7 +147,7 @@ export function FamilyPage({
           </button>
         )}
       </header>
-      {onOpenChats && <FamilyTabs current="people" onChats={onOpenChats} />}
+      {onOpenChats && <FamilyTabs current="people" onContacts={onOpenContacts} onChats={onOpenChats} />}
 
       {error && <Notice onClose={() => setError(null)}>{error}</Notice>}
 

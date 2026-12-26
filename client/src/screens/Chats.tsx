@@ -370,10 +370,21 @@ function Thread({ user, chat, names, onBack }: {
 }
 
 /** Family chats: everyone writes and reads in their own language. */
-export function Chats({ user, onOpenFamily }: { user: User; onOpenFamily: () => void }) {
+export function Chats({
+  user,
+  initial = null,
+  onOpenFamily,
+  onOpenContacts,
+}: {
+  user: User
+  /** A chat to open at once, picked from a contact. */
+  initial?: Chat | null
+  onOpenFamily: () => void
+  onOpenContacts?: () => void
+}) {
   const names = useFamilyNames(user.id)
   const [chats, setChats] = useState<Chat[] | null>(null)
-  const [open, setOpen] = useState<Chat | null>(null)
+  const [open, setOpen] = useState<Chat | null>(initial)
   const [making, setMaking] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -414,7 +425,7 @@ export function Chats({ user, onOpenFamily }: { user: User; onOpenFamily: () => 
           </button>
         )}
       </header>
-      <FamilyTabs current="chats" onPeople={onOpenFamily} />
+      <FamilyTabs current="chats" onPeople={onOpenFamily} onContacts={onOpenContacts} />
       {error && <Notice onRetry={() => void load()}>{error}</Notice>}
       {making && (
         <NewChat userId={user.id} onMade={setOpen} onCancel={() => setMaking(false)} onOpenFamily={onOpenFamily} />

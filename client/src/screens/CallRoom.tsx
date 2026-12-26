@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
-import { ClipQueue } from '../audio/player'
+import { ClipQueue, type QueuedClip } from '../audio/player'
 import { MicError, Recorder, type Recording } from '../audio/recorder'
 import { LiveController } from '../audio/streamSession'
 import {
@@ -141,6 +141,13 @@ export function mergeFeed(turns: Turn[], shares: Share[]): FeedItem[] {
     .sort((a, b) => (a.item.at && b.item.at && a.item.at !== b.item.at ? (a.item.at < b.item.at ? -1 : 1) : a.i - b.i))
     .map(({ item }) => item)
 }
+
+/** What to play for a turn: its audio, or the phone's own voice when Sarvam made none. */
+const clipOf = (t: Turn): QueuedClip => ({
+  key: t.id,
+  url: audioUrl(t.audio_url) || null,
+  say: t.translation ? { text: t.translation, language: t.target_language } : undefined,
+})
 
 /** A recording that didn't go through, kept so it can be sent again without speaking again. */
 interface UnsentRecording {
@@ -291,12 +298,22 @@ export function CallRoom({
       const speaker = String(turn.speaker_id)
       setProcessing((p) => ({ ...p, [speaker]: false }))
       setPartials((p) => without(p, speaker))
-      if (same(turn.listener_id, user.id)) {
-        const url = audioUrl(turn.audio_url)
-        if (url) player.enqueue({ key: turn.id, url })
+      if (same(turn.speaker_id, user.id)) return
+      if (turn.rendition_missing) {
+        // I joined while it was being translated, or my language failed: ask for mine once.
+        // If this fails too, the line keeps its "Translate for me" button.
+        api
+          .translateTurn(code, turn.id)
+          .then((mine) => {
+            setTurns((prev) => prev.map((t) => (same(t.id, mine.id) ? mine : t)))
+            player.enqueue(clipOf(mine))
+          })
+          .catch(() => undefined)
+      } else if (same(turn.listener_id, user.id)) {
+        player.enqueue(clipOf(turn))
       }
     },
-    [player, user.id],
+    [code, player, user.id],
   )
 
   const addShare = useCallback((share: Share) => {
@@ -740,8 +757,7 @@ export function CallRoom({
     try {
       const turn = await api.translateTurn(code, id)
       setTurns((prev) => prev.map((t) => (same(t.id, id) ? turn : t)))
-      const url = audioUrl(turn.audio_url)
-      if (url) player.enqueue({ key: turn.id, url })
+      player.enqueue(clipOf(turn))
     } catch (err) {
       setError(describeError(err))
     } finally {
@@ -1320,11 +1336,11 @@ export function CallRoom({
               )}
               {!missing && cap?.translation && <p className="roman roman-translation">{cap.translation}</p>}
               <div className="meta">
-                {url && (
+                {(url || (!mine && !missing && t.translation)) && (
                   <button
                     type="button"
                     className="replay"
-                    onClick={() => player.playNow({ key: t.id, url })}
+                    onClick={() => player.playNow(clipOf(t))}
                     title={t.voice === 'cloned' ? 'AI voice, watermarked by Sarvam' : undefined}
                   >
                     {playing ? <SpeakerIcon /> : <PlayIcon />} {playing ? 'Playing' : 'Replay'}

@@ -147,6 +147,7 @@ export function HoldToTalk({
     try {
       await recorder.start()
     } catch (err) {
+      latched.current = false
       setP('idle')
       onError(err)
       return

@@ -91,3 +91,27 @@ it('returns the recording on a browser without AudioWorkletNode', async () => {
   expect(rec.stop()).not.toBeNull()
   rec.close()
 })
+
+it("stops as soon as the audio thread has handed over its last samples", async () => {
+  class Worklet {
+    port = {
+      onmessage: null as ((e: { data: unknown }) => void) | null,
+      postMessage: () => {
+        this.port.onmessage!({ data: new Float32Array(4800).fill(0.2) })
+        this.port.onmessage!({ data: 'flushed' })
+      },
+    }
+    connect = vi.fn()
+    disconnect = vi.fn()
+  }
+  vi.stubGlobal('AudioWorkletNode', Worklet)
+  vi.stubGlobal('AudioContext', class extends FakeCtx { audioWorklet = { addModule: async () => undefined } })
+  vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL: () => undefined }))
+  getUserMedia.mockResolvedValue({ getTracks: () => [{ stop }] })
+  const rec = new Recorder()
+  await rec.start()
+  vi.useFakeTimers() // a wait on the clock would hang here
+  expect((await rec.stop())?.seconds).toBeCloseTo(0.1)
+  vi.useRealTimers()
+  rec.close()
+})

@@ -23,7 +23,7 @@ export class MicError extends Error {
 // Batches 128-frame render quanta into ~4096-frame posts to keep message traffic low.
 const WORKLET_SOURCE = `
 class SaathCapture extends AudioWorkletProcessor {
-  constructor() { super(); this.buf = new Float32Array(4096); this.n = 0; this.port.onmessage = (e) => { if (e.data === 'flush') this.flush(); }; }
+  constructor() { super(); this.buf = new Float32Array(4096); this.n = 0; this.port.onmessage = (e) => { if (e.data === 'flush') { this.flush(); this.port.postMessage('flushed'); } }; }
   flush() { if (this.n > 0) { this.port.postMessage(this.buf.slice(0, this.n)); this.n = 0; } }
   process(inputs) {
     const ch = inputs[0] && inputs[0][0];
@@ -65,6 +65,7 @@ export class Recorder {
   private chunks: Float32Array[] = []
   private recording = false
   private workletUrl: string | null = null
+  private onFlushed: (() => void) | null = null
   // One open at a time; close() bumps the generation so an open still waiting on the
   // permission prompt lets the microphone go again instead of keeping it on.
   private opening: Promise<void> | null = null
@@ -139,7 +140,10 @@ export class Recorder {
         this.workletUrl = URL.createObjectURL(new Blob([WORKLET_SOURCE], { type: 'application/javascript' }))
         await ctx.audioWorklet.addModule(this.workletUrl)
         const node = new AudioWorkletNode(ctx, 'saath-capture', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1 })
-        node.port.onmessage = (e: MessageEvent<Float32Array>) => onSamples(e.data)
+        node.port.onmessage = (e: MessageEvent<Float32Array | 'flushed'>) => {
+          if (e.data === 'flushed') this.onFlushed?.()
+          else onSamples(e.data)
+        }
         this.node = node
       } catch {
         this.node = null
@@ -169,8 +173,13 @@ export class Recorder {
     if (!this.recording || !this.ctx) return null
     // Let the worklet hand over its partial buffer before we stop collecting.
     if (typeof AudioWorkletNode !== 'undefined' && this.node instanceof AudioWorkletNode) {
-      this.node.port.postMessage('flush')
-      await new Promise((r) => setTimeout(r, 60))
+      const port = this.node.port
+      await new Promise<void>((done) => {
+        this.onFlushed = done
+        setTimeout(done, 200) // in case the audio thread never answers
+        port.postMessage('flush')
+      })
+      this.onFlushed = null
     }
     this.recording = false
     this.onLevel?.(0)

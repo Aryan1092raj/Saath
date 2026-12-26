@@ -178,10 +178,22 @@ describe('a three-person call', () => {
     expect(played).toEqual([])
   })
 
+  it('asks for my language by itself when I joined while a line was being translated', async () => {
+    await renderCall()
+    await joinAudio()
+    played = []
+    setFetcher(async () => json(200, { ...PAPA_TURN, id: 25, translation: 'I will come on Sunday', audio_url: '/api/audio/25/en-IN.wav' }))
+    await push({ type: 'turn', turn: { ...PAPA_TURN, id: 25, rendition_missing: true, audio_url: null, translation: '[ta-IN] x' } })
+    await flush()
+    expect(container.textContent).toContain('I will come on Sunday')
+    expect(played.join()).toContain('/api/audio/25/en-IN.wav')
+  })
+
   it('translates an earlier message on request', async () => {
     await renderCall()
     await joinAudio()
     played = []
+    setFetcher(async () => json(502, {})) // the automatic try fails
     await push({ type: 'turn', turn: { ...PAPA_TURN, id: 23, rendition_missing: true, audio_url: null, translation: '[ta-IN] x' } })
     let url = ''
     setFetcher(async (u) => {

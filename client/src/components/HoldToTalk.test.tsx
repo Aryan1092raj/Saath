@@ -94,6 +94,18 @@ describe('HoldToTalk and the Space key', () => {
     expect(onRecorded).toHaveBeenCalledTimes(1)
   })
 
+  it('starts on the first tap after the microphone failed to open', async () => {
+    const rec = fakeRecorder()
+    let refuse!: (err: Error) => void
+    vi.mocked(rec.start).mockImplementationOnce(() => new Promise((_, no) => (refuse = no)))
+    await mount(rec)
+    await key('keydown')
+    await key('keyup')
+    await act(async () => refuse(new Error('denied')))
+    await key('keydown')
+    expect(rec.start).toHaveBeenCalledTimes(2)
+  })
+
   it('leaves Space to another focused button', async () => {
     const rec = fakeRecorder()
     await mount(rec, <button type="button">End call</button>)

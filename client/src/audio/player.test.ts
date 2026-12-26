@@ -27,3 +27,25 @@ it('tries a failed line once more, then reports it and plays the next', async ()
   expect(played.slice(1)).toEqual(['a.wav', 'a.wav', 'b.wav'])
   vi.unstubAllGlobals()
 })
+
+it("reads a line with the phone's voice when it has no audio, then goes on", async () => {
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined)
+  vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
+  vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x/silent', revokeObjectURL: () => undefined }))
+  const spoken: { text: string; lang: string; onend?: () => void }[] = []
+  vi.stubGlobal('SpeechSynthesisUtterance', class { lang = ''; constructor(readonly text: string) {} })
+  vi.stubGlobal('speechSynthesis', { getVoices: () => [{ lang: 'hi_IN' }], speak: (u: never) => spoken.push(u), cancel: vi.fn() })
+  const q = new ClipQueue()
+  const keys: unknown[] = []
+  q.onChange = (key) => keys.push(key)
+  q.onError = vi.fn()
+  await q.unlock()
+  q.enqueue({ key: 1, url: null, say: { text: 'नमस्ते', language: 'hi-IN' } })
+  q.enqueue({ key: 2, url: null, say: { text: 'வணக்கம்', language: 'ta-IN' } }) // no Tamil voice here
+  expect(spoken.map((u) => [u.text, u.lang])).toEqual([['नमस्ते', 'hi-IN']])
+  expect(q.onError).not.toHaveBeenCalled()
+  spoken[0].onend!()
+  expect(q.onError).toHaveBeenCalledTimes(1)
+  expect(keys).toEqual([null, 1, 2, null])
+  vi.unstubAllGlobals()
+})

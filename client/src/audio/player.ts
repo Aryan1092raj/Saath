@@ -3,7 +3,9 @@ import { levelAt, loudnessEnvelope } from './levels'
 
 export interface QueuedClip {
   key: string | number
-  url: string
+  /** Null when Sarvam could not make the voice: the device reads `say` instead. */
+  url: string | null
+  say?: { text: string; language: string }
 }
 
 /**
@@ -17,6 +19,8 @@ export class ClipQueue {
   private current: QueuedClip | null = null
   private unlocked = false
   private retried = false
+  private rate = 1
+  private speechTimer: ReturnType<typeof setTimeout> | null = null
   // Loudness envelopes for visuals only. Computed from a separate fetch and
   // decode so playback itself is never routed through Web Audio.
   private envelopes = new Map<string | number, Float32Array | null>()
@@ -29,9 +33,11 @@ export class ClipQueue {
   constructor() {
     this.audio = new Audio()
     this.audio.preload = 'auto'
-    this.audio.addEventListener('ended', () => this.next())
+    this.audio.addEventListener('ended', () => {
+      if (this.current?.url) this.next()
+    })
     this.audio.addEventListener('error', () => {
-      if (!this.current) return
+      if (!this.current?.url) return
       // A weak connection can drop one download: try the line once more before skipping it.
       if (!this.retried) {
         this.retried = true
@@ -75,6 +81,7 @@ export class ClipQueue {
 
   /** Playback speed, now and for every later clip. Browsers keep the voice's pitch. */
   setRate(rate: number): void {
+    this.rate = rate
     this.audio.defaultPlaybackRate = rate // each new `src` starts again from the default
     this.audio.playbackRate = rate
   }
@@ -83,6 +90,7 @@ export class ClipQueue {
   playNow(clip: QueuedClip): void {
     this.queue = this.queue.filter((c) => c.key !== clip.key)
     this.audio.pause()
+    this.hush()
     this.current = null
     this.queue.unshift(clip)
     this.next()
@@ -93,7 +101,8 @@ export class ClipQueue {
    * soft synthetic pulse while the clip's envelope is still being worked out.
    */
   getLevel(): number {
-    if (!this.current || this.audio.paused) return 0
+    if (!this.current || (this.current.url && this.audio.paused)) return 0
+    if (!this.current.url) return 0.35 + 0.2 * Math.sin(performance.now() / 110)
     const env = this.envelopes.get(this.current.key)
     const t = this.audio.currentTime
     if (env) return levelAt(env, t)
@@ -101,13 +110,14 @@ export class ClipQueue {
   }
 
   private analyse(clip: QueuedClip): void {
-    if (this.envelopes.has(clip.key)) return
+    const { url } = clip
+    if (!url || this.envelopes.has(clip.key)) return
     const Offline = (globalThis as { OfflineAudioContext?: typeof OfflineAudioContext }).OfflineAudioContext
     if (!Offline || typeof fetch !== 'function') return
     this.envelopes.set(clip.key, null)
     void (async () => {
       try {
-        const res = await fetch(clip.url)
+        const res = await fetch(url)
         if (!res.ok) return
         const buf = await res.arrayBuffer()
         const decoded = await new Offline(1, 1, 16000).decodeAudioData(buf)
@@ -133,7 +143,45 @@ export class ClipQueue {
     this.play(clip)
   }
 
+  /** The phone's own voice reads the line. Skipped, with a notice, when it has none for the language. */
+  private speak(clip: QueuedClip): void {
+    const over = (ok: boolean) => {
+      if (this.current !== clip) return
+      this.hush()
+      if (!ok) this.onError?.(clip)
+      this.next()
+    }
+    const synth = window.speechSynthesis
+    const base = clip.say?.language.split('-')[0]
+    const voices = synth?.getVoices() ?? []
+    const voice = voices.find((v) => v.lang.split(/[-_]/)[0] === base)
+    if (!synth || !clip.say || (voices.length && !voice)) {
+      over(false)
+      return
+    }
+    const line = new SpeechSynthesisUtterance(clip.say.text)
+    line.lang = clip.say.language
+    if (voice) line.voice = voice
+    line.rate = this.rate
+    line.onend = () => over(true)
+    line.onerror = () => over(false)
+    // Some browsers never report the end; don't let that hold up the lines behind it.
+    this.speechTimer = setTimeout(() => over(true), 5000 + (clip.say.text.length * 150) / this.rate)
+    synth.speak(line)
+  }
+
+  private hush(): void {
+    if (!this.speechTimer) return
+    clearTimeout(this.speechTimer)
+    this.speechTimer = null
+    window.speechSynthesis.cancel()
+  }
+
   private play(clip: QueuedClip): void {
+    if (!clip.url) {
+      this.speak(clip)
+      return
+    }
     this.audio.src = clip.url
     this.audio.play().catch((err: unknown) => {
       // Autoplay got blocked again (e.g. tab was backgrounded on iOS): keep the
@@ -152,6 +200,7 @@ export class ClipQueue {
     this.queue = []
     this.current = null
     this.audio.pause()
+    this.hush()
     this.onChange?.(null)
   }
 }

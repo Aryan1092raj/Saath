@@ -67,8 +67,10 @@ export interface LiveHandlers {
   onError: (code: string, message: string) => void
 }
 
-/** Frames waiting to be sent beyond this are dropped rather than lagging behind. */
+/** Hand the socket no more than this at once; the rest waits in the backlog. */
 const MAX_BUFFERED_BYTES = 64_000
+/** Speech kept while there is no connection: 30 s of 16 kHz PCM16. The oldest goes first. */
+const MAX_BACKLOG_BYTES = 960_000
 const MAX_RECONNECTS = 5
 
 export class LiveSocket {
@@ -82,6 +84,8 @@ export class LiveSocket {
   private readyAt = 0
   private lastError: { code: string; message: string } | null = null
   private heartbeat: Heartbeat | null = null
+  private backlog: ArrayBuffer[] = []
+  private backlogBytes = 0
   dropped = 0
 
   constructor(
@@ -123,6 +127,7 @@ export class LiveSocket {
         this.ready = true
         this.readyAt = Date.now()
         this.handlers.onStatus('live')
+        this.drain()
         this.heartbeat?.stop()
         this.heartbeat = new Heartbeat(ws, () => {
           abandon(ws)
@@ -183,6 +188,8 @@ export class LiveSocket {
     if (this.finished) return
     this.finished = true
     this.ready = false
+    this.backlog = []
+    this.backlogBytes = 0
     this.heartbeat?.stop()
     if (this.timer) clearTimeout(this.timer)
     if (this.stopTimer) clearTimeout(this.stopTimer)
@@ -199,16 +206,27 @@ export class LiveSocket {
     this.handlers.onEnded(reason, message)
   }
 
-  /** Send one PCM16 frame. Dropped while not ready or when the socket is backed up. */
+  /** Send one PCM16 frame, or keep it until the connection is back. True when nothing is waiting. */
   sendFrame(frame: ArrayBuffer): boolean {
-    const ws = this.ws
-    if (!ws || !this.ready || ws.readyState !== 1) return false
-    if (ws.bufferedAmount > MAX_BUFFERED_BYTES) {
+    if (this.finished || this.stopping) return false
+    this.backlog.push(frame)
+    this.backlogBytes += frame.byteLength
+    while (this.backlogBytes > MAX_BACKLOG_BYTES) {
+      this.backlogBytes -= this.backlog.shift()!.byteLength
       this.dropped++
-      return false
     }
-    ws.send(frame)
-    return true
+    this.drain()
+    return this.backlog.length === 0
+  }
+
+  private drain(): void {
+    const ws = this.ws
+    if (!ws || !this.ready) return
+    while (this.backlog.length && ws.readyState === 1 && ws.bufferedAmount <= MAX_BUFFERED_BYTES) {
+      const frame = this.backlog.shift()!
+      this.backlogBytes -= frame.byteLength
+      ws.send(frame)
+    }
   }
 
   /** Ask the server to finish the current sentence, then close. Gives up waiting after 5 s. */

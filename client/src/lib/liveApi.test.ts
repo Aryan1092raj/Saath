@@ -81,14 +81,36 @@ describe('LiveSocket', () => {
     expect(ws.binaryType).toBe('arraybuffer')
     ws.open()
     expect(ws.sent).toEqual([JSON.stringify({ type: 'start' })])
-    expect(sock.sendFrame(new ArrayBuffer(3200))).toBe(false)
+    const early = new ArrayBuffer(3200)
+    expect(sock.sendFrame(early)).toBe(false)
     ws.push({ type: 'live_ready', language_code: 'hi-IN' })
+    expect(ws.sent).toContain(early)
     expect(statuses.at(-1)).toBe('live')
     expect(sock.sendFrame(new ArrayBuffer(3200))).toBe(true)
     expect(ws.sent.at(-1)).toBeInstanceOf(ArrayBuffer)
 
     ws.bufferedAmount = 100_000
     expect(sock.sendFrame(new ArrayBuffer(3200))).toBe(false)
+    expect(sock.dropped).toBe(0)
+  })
+
+  it('keeps what was said while reconnecting, in order, up to 30 seconds', () => {
+    const sock = make()
+    const [first] = FakeWs.instances
+    first.open()
+    first.push({ type: 'live_ready' })
+    first.drop()
+    const said = [1, 2, 3].map((n) => new Uint8Array([n, 0]).buffer)
+    said.forEach((f) => sock.sendFrame(f))
+    vi.advanceTimersByTime(20_000)
+    const again = FakeWs.instances[1]
+    again.open()
+    expect(again.sent).toHaveLength(1)
+    again.push({ type: 'live_ready' })
+    expect(again.sent.filter((m) => m instanceof ArrayBuffer)).toEqual(said)
+
+    again.drop()
+    for (let i = 0; i < 31; i++) sock.sendFrame(new ArrayBuffer(32_000))
     expect(sock.dropped).toBe(1)
   })
 

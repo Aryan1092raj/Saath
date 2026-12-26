@@ -7,7 +7,7 @@
 # ---------- stage 1: build the client ----------
 FROM node:22-slim AS client
 WORKDIR /app/client
-COPY client/package.json client/package-lock.json ./
+COPY client/package.json client/package-lock.json client/.npmrc ./
 RUN npm ci --no-audit --no-fund
 COPY client/ ./
 # Optional: the site's public https address, for link previews and sitemap.xml

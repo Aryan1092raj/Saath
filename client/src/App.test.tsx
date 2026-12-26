@@ -107,6 +107,33 @@ describe('App', () => {
     expect(button('Save my voice')).toBeUndefined() // only after a recording
   })
 
+  it('opens the demo as a translated call with Dost, and a retry keeps the same guest', async () => {
+    const calls: { url: string; body: unknown }[] = []
+    let roomFails = true
+    const guest = { id: 11, name: 'Guest', language: 'en-IN', voice_id: null }
+    setFetcher(async (url, init) => {
+      const path = String(url)
+      calls.push({ url: path, body: typeof init?.body === 'string' ? JSON.parse(init.body) : null })
+      if (path === '/api/users') return json(200, { ...guest, token: 'tok-11' })
+      if (path === '/api/rooms' && roomFails) {
+        roomFails = false
+        return json(502, { error: { code: 'upstream_error', message: 'Try again' } })
+      }
+      return json(200, { code: 'ABC123', host_user_id: 11, status: 'active', users: [guest], online: [11], turns: [] })
+    })
+    await render()
+    await act(async () => button('Try a demo call')!.click())
+    await act(async () => new Promise((r) => setTimeout(r, 0)))
+    expect(container.querySelector('[role="alert"]')).not.toBeNull()
+    await act(async () => button('Try a demo call')!.click())
+    await act(async () => new Promise((r) => setTimeout(r, 0)))
+    expect(calls.filter((c) => c.url === '/api/users')).toEqual([{ url: '/api/users', body: { name: 'Guest', language: 'en-IN' } }])
+
+    await act(async () => button('Join with audio')!.click())
+    await act(async () => new Promise((r) => setTimeout(r, 0)))
+    expect(calls.find((c) => c.url.endsWith('/companion'))?.body).toEqual({ language: 'hi-IN' })
+  })
+
   it('opens a shared room link straight into the call', async () => {
     localStorage.setItem('saath.session', JSON.stringify({ user: { id: 1, name: 'Asha', language: 'en-IN', voice_id: 'v1' }, token: 't1' }))
     window.history.replaceState(null, '', '/?room=abc123')

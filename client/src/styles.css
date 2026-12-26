@@ -984,6 +984,10 @@ html:is([data-lite='1'], [data-easy='1']) .topbar {
   margin-bottom: var(--s2);
 }
 
+.form-card .btn-block + .faint {
+  margin-top: var(--s2);
+}
+
 .input-row {
   display: flex;
   gap: var(--s2);

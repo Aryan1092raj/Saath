@@ -161,15 +161,15 @@ const RESENDABLE = new Set(['network', 'upstream_error', 'rate_limited', 'unknow
 export function CallRoom({
   user,
   code,
-  withCompanion = false,
+  withCompanion,
   starters,
   onEnded,
   onLeave,
 }: {
   user: User
   code: string
-  /** Opened to talk to Dost, so she is asked in as soon as the sound is ready. */
-  withCompanion?: boolean
+  /** Opened to talk to Dost in this language, so she is asked in as soon as the sound is ready. */
+  withCompanion?: LangCode
   starters: string[]
   onEnded: (info: EndedInfo) => void
   onLeave: () => void
@@ -908,12 +908,11 @@ export function CallRoom({
       setCallingCompanion(false)
     }
   }
-  // Someone who came to talk to her hears her in their own language.
   const companionAsked = useRef(false)
   useEffect(() => {
     if (!withCompanion || !audioReady || !isHost || companionAsked.current) return
     companionAsked.current = true
-    if (!partner) void talkToCompanion(user.language)
+    if (!partner) void talkToCompanion(withCompanion)
   })
 
   // One level source for the orb: your mic while you hold (or in live mode), otherwise whatever is playing.

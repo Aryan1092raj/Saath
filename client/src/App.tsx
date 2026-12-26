@@ -30,7 +30,7 @@ import { Settings } from './screens/Settings'
 import { Notice } from './components/Notice'
 import { accountApi } from './lib/accountApi'
 import { clearSession, hasLegacySignIn, onSignedOut } from './lib/session'
-import { isLangCode } from './lib/languages'
+import { isLangCode, type LangCode } from './lib/languages'
 import './settings.css'
 import type { NoteTarget } from './lib/familyApi'
 import { withViewTransition } from './hooks/viewTransition'
@@ -73,8 +73,8 @@ type Screen =
   | { name: 'family'; focusId?: string }
   | { name: 'history' }
   | { name: 'chats' }
-  /** `companion`: opened to talk to Dost. */
-  | { name: 'call'; code: string; companion?: boolean }
+  /** `companion`: opened to talk to Dost, who speaks this language. */
+  | { name: 'call'; code: string; companion?: LangCode }
   | { name: 'summary'; partnerName: string | null; code?: string; userId?: EndedInfo['userId'] }
   | { name: 'notes' }
   | { name: 'record-note'; to: NoteTarget; from: 'home' | 'family' | 'notes' }
@@ -376,7 +376,16 @@ export function App() {
     }
     const { code } = await api.createRoom(user.id)
     if (activePage) closePage()
-    setScreen({ name: 'call', code, companion: true })
+    setScreen({ name: 'call', code, companion: user.language })
+  }
+
+  /** The landing's demo: a guest who speaks English calls Dost, who speaks Hindi, so the call is translated. */
+  const startDemo = async () => {
+    // Already saved when only opening the call failed last time.
+    const guest = user ?? (await api.createUser('Guest', 'en-IN'))
+    if (!user) updateUser({ ...guest, voice_id: guest.voice_id ?? null })
+    const { code } = await api.createRoom(guest.id)
+    setScreen({ name: 'call', code, companion: 'hi-IN' })
   }
 
   const inCall = screen.name === 'call'
@@ -544,6 +553,7 @@ export function App() {
           {screen.name === 'welcome' && (
             <Welcome
               invited={pendingRoom}
+              onDemo={startDemo}
               onDone={(u) => {
                 track('signed_up')
                 updateUser(u)
@@ -704,6 +714,7 @@ export function App() {
                 const { code } = await api.createRoom(user.id)
                 setScreen({ name: 'call', code })
               }}
+              onPlanNext={user ? (withId) => setScreen({ name: 'schedules', withId }) : undefined}
               onOpenCare={user ? () => setScreen({ name: 'care' }) : undefined}
               onOpenLetters={
                 user ? () => setScreen({ name: 'letters', writeTo: { roomCode: screen.code ?? null } }) : undefined
@@ -714,7 +725,6 @@ export function App() {
         {inApp && !lost && !activePage && DOST_VIEWS.has(screen.name) && <DostBuddy key={`dost-${screenKey}`} onCall={callDost} />}
       </main>
       {user && (
-              onPlanNext={user ? (withId) => setScreen({ name: 'schedules', withId }) : undefined}
         <CallAlerts
           user={user}
           active={!inCall && screen.name !== 'welcome' && screen.name !== 'voice'}

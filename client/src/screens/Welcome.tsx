@@ -4,7 +4,7 @@ import type { LangCode } from '../lib/languages'
 import { LanguageGrid } from '../components/LanguageGrid'
 import { LanguageBridge, type BridgeSide } from '../components/LanguageBridge'
 import { Notice } from '../components/Notice'
-import { ArrowIcon, BackIcon, DownIcon } from '../components/Icons'
+import { ArrowIcon, BackIcon, DownIcon, PhoneIcon } from '../components/Icons'
 import { prefersReducedMotion } from '../three/support'
 import { WelcomeLanding } from './WelcomeLanding'
 import { GoogleSignIn } from '../components/GoogleSignIn'
@@ -37,7 +37,16 @@ export const SAMPLES: Record<
   },
 }
 
-export function Welcome({ invited, onDone }: { invited: string | null; onDone: (user: User) => void }) {
+export function Welcome({
+  invited,
+  onDemo,
+  onDone,
+}: {
+  invited: string | null
+  /** Opens a translated call with Dost, with no sign-up. */
+  onDemo: () => Promise<void>
+  onDone: (user: User) => void
+}) {
   const [step, setStep] = useState<0 | 1>(0)
   const [name, setName] = useState('')
   const [language, setLanguage] = useState<LangCode | null>(null)
@@ -104,6 +113,17 @@ export function Welcome({ invited, onDone }: { invited: string | null; onDone: (
   const nextFromName = (e: FormEvent) => {
     e.preventDefault()
     if (name.trim()) setStep(1)
+  }
+
+  const demo = async () => {
+    setBusy(true)
+    setError(null)
+    try {
+      await onDemo()
+    } catch (err) {
+      setError(describeError(err))
+      setBusy(false)
+    }
   }
 
   const create = async () => {
@@ -178,6 +198,14 @@ export function Welcome({ invited, onDone }: { invited: string | null; onDone: (
                 </button>
               </div>
             </div>
+            {!invited && (
+              <div className="field">
+                <button type="button" className="btn btn-ghost btn-block" onClick={demo} disabled={busy} aria-busy={busy || undefined}>
+                  <PhoneIcon /> {busy ? 'Opening the demo…' : 'Try a demo call'}
+                </button>
+                <p className="faint">No sign-up. Dost, our AI, speaks Hindi and you hear her in English.</p>
+              </div>
+            )}
           </form>
         </div>
 

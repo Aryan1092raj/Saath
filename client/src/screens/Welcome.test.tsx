@@ -19,7 +19,7 @@ let gis: GoogleAccountsId
 const flush = () => act(async () => new Promise((r) => setTimeout(r, 0)))
 
 async function render(onDone = vi.fn()) {
-  await act(async () => root.render(<Welcome invited={null} onDone={onDone} />))
+  await act(async () => root.render(<Welcome invited={null} onDemo={async () => {}} onDone={onDone} />))
   await flush()
   await flush()
   return onDone

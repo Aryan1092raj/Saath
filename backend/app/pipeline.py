@@ -90,7 +90,7 @@ def _count_words(n: int) -> str:
 
 
 # Tokens the call transcript may use in the memory prompt (on top of the char cap).
-MEMORY_TRANSCRIPT_TOKENS = 12000
+MEMORY_TRANSCRIPT_TOKENS = 20000
 
 
 MEMORY_SYSTEM = (
@@ -99,7 +99,8 @@ MEMORY_SYSTEM = (
     "entry both of them will read, and the questions that help them pick up the thread next time.\n\n"
     "The transcript comes from speech recognition and machine translation, so it has mistakes. The original "
     "words are the evidence and the translation is only a hint. When a line makes no sense beside its "
-    "neighbours, treat it as misheard and leave it out.\n\n"
+    "neighbours, treat it as misheard and leave it out. "
+    "Leave out hellos, sound checks and one-word replies unless they are all there was.\n\n"
     "A good entry sounds like a relative who was in the room: plain, specific and accurate. It keeps the "
     "concrete things (the pain, the exam date, the mangoes from the garden) and says "
     "whose they are. A plan stays as firm or as doubtful as the speaker made it. Report what people said, "
@@ -126,6 +127,8 @@ def build_memory_prompt(turns: list[dict], users: dict[int, dict]) -> list[dict]
         lines, max_chars=MEMORY_MAX_TRANSCRIPT_CHARS - guard.wrap_overhead("transcript"),
         max_tokens=MEMORY_TRANSCRIPT_TOKENS,
     )
+    length = ("1-3 sentences" if len(turns) < 20 else "3-5 sentences" if len(turns) < 60 else
+              "5-7 short sentences, covering each main topic in the order it came up,")
     people = ", ".join(
         f"{guard.neutralize(u['name'])} speaks {LANGUAGES.get(u['language'], u['language'])}" for u in users.values()
     )
@@ -141,7 +144,7 @@ def build_memory_prompt(turns: list[dict], users: dict[int, dict]) -> list[dict]
                 "Each line inside the transcript tags shows what was said and its translation.\n\n"
                 f"{guard.wrap('transcript', transcript)}\n\n"
                 "Reply with one JSON object and nothing else, with exactly these keys:\n"
-                '"summary": 1-3 sentences in simple English about what they talked about, using their names.\n'
+                f'"summary": {length} in simple English about what they talked about, using their names.\n'
                 '"follow_ups": a list of up to 3 short questions for the next call, each about something said '
                 "in this one and naming the person it is put to. Cover each person's news before asking twice about one.\n"
                 '"mood": one plain English word for how the call felt, such as calm when nothing stands out.\n'
@@ -164,7 +167,7 @@ async def write_memory(*, provider, turns: list[dict], users: dict[int, dict]) -
     if not turns:
         return fallback_memory(0), True, "no_turns"
     try:
-        raw = await run_in_threadpool(provider.chat_json, build_memory_prompt(turns, users), max_tokens=800)
+        raw = await run_in_threadpool(provider.chat_json, build_memory_prompt(turns, users), max_tokens=1600)
     except Exception as exc:
         code = getattr(exc, "code", None)
         reason = code if code in SARVAM_STATUS else "upstream_error"

@@ -32,7 +32,7 @@ VOICE_CHECK_MAX_BYTES = 10_000_000  # Sarvam accepts no bigger clip
 VOICE_CHECK_MAX_SECONDS = 120.0  # Sarvam looks at no more than this
 CLONE_MAX_CHARS = 1000  # voice cloning REST text limit
 TTS_MAX_CHARS = 2500  # Bulbul REST text limit
-MEMORY_MAX_TRANSCRIPT_CHARS = 12000  # bound the prompt sent to Sarvam 105B
+MEMORY_MAX_TRANSCRIPT_CHARS = 40000  # bound the prompt sent to Sarvam 105B
 
 
 @dataclass(frozen=True)

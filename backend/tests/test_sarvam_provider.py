@@ -398,7 +398,22 @@ def test_translate_in_context_sends_earlier_turns_and_a_short_timeout():
     said = kw["messages"][1]["content"]
     assert said.count("</line>") == said.count("</earlier>") == 1  # speech can't close a tag
     assert said.index("मेरी बेटी आ रही है।") < said.index("</earlier>")
-    assert kw["request_options"] == {"timeout_in_seconds": 5, "max_retries": 0}
+    assert kw["request_options"] == {"timeout_in_seconds": 3, "max_retries": 0}
+
+
+def test_translate_in_context_uses_sarvam_105b_when_deepseek_is_limited(monkeypatch):
+    client, parts = stub_client(chat=chat_answer("ठीक है।"))
+    answer, asked = parts["chat"], []
+
+    def limited_first(**kw):
+        asked.append(kw["model"])
+        if len(asked) == 1:
+            raise SarvamError("rate_limited", "slow down")
+        return answer(**kw)
+
+    monkeypatch.setattr(client.chat, "completions_v2", limited_first)
+    assert RealSarvam(client=client).translate_in_context("ok", "en-IN", "hi-IN", []) == "ठीक है।"
+    assert asked == ["deepseekv4.1-flash-1214", "sarvam-105b"]
 
 
 @pytest.mark.parametrize("content, finish", [

@@ -196,10 +196,11 @@ def _list(db: Database, user_id: int) -> dict:
     at = utc_now()
     store = FamilyStore(db)
     nicknames = store.nicknames(user_id)
+    removed = store.removed(user_id)
     with db.tx() as c:
         rows = [dict(r) for r in c.execute(
             "SELECT * FROM call_schedules WHERE owner_id = ? OR with_user_id = ? ORDER BY id", (user_id, user_id)
-        ).fetchall()]
+        ).fetchall() if not {r["owner_id"], r["with_user_id"]} & removed]
     items = [x for x in (schedule_out(db, store, r, user_id, at, nicknames) for r in rows) if x]
     items_by_time = sorted((x for x in items if x["next_at"]), key=lambda x: x["next_at"])
     return {

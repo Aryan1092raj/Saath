@@ -24,7 +24,7 @@ from .routes import ops as ops_routes
 from .routes import rings as rings_routes, schedules as schedules_routes
 from .routes import assistant as assistant_routes, dost_live as dost_live_routes
 from .routes import events as events_routes, family_groups as family_groups_routes, family_times as family_times_routes
-from .routes import family_chat as family_chat_routes
+from .routes import contacts as contacts_routes, family_chat as family_chat_routes
 from . import web
 from .limits import LimitsMiddleware, ProxySecretMiddleware
 from .sessions import RateLimiter, configure_media, load_secret
@@ -78,6 +78,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(family_groups_routes.router)
     app.include_router(family_times_routes.router)
     app.include_router(family_chat_routes.router)
+    app.include_router(contacts_routes.router)
     app.include_router(rings_routes.router)
     app.include_router(events_routes.router)
     app.include_router(assistant_routes.router)

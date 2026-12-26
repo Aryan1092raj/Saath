@@ -65,7 +65,7 @@ def my_invite(db: Database = Depends(get_db), me: dict = Depends(current_user)):
 
 def _inviter(c, code: str, me: dict) -> dict:
     person = family_chat.inviter(c, code)
-    if not person:
+    if not person or family_chat.has_removed(c, person["id"], me["id"]):
         raise ApiError(404, "not_found", "This family link no longer works. Ask them for a new one")
     if person["id"] == me["id"]:
         raise ApiError(400, "bad_input", "This is your own link. Send it to someone in your family")

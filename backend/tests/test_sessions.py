@@ -159,6 +159,13 @@ def private_routes(w: dict) -> list[tuple[str, str, dict]]:
         ("GET", "/api/family-invite", {}),
         ("GET", "/api/family-invite/nocode", {}),
         ("POST", "/api/family-invite/nocode", {}),
+        ("GET", "/api/contact-link", {}),
+        ("POST", "/api/contact-link", {}),
+        ("GET", "/api/contact-link/nocode", {}),
+        ("POST", "/api/contact-link/nocode", {"json": {"nickname": None}}),
+        ("GET", "/api/contact-requests", {}),
+        ("POST", f"/api/contact-requests/{w['ravi']['id']}/accept", {}),
+        ("DELETE", f"/api/contacts/{w['ravi']['id']}", {}),
         ("GET", "/api/chats", {}),
         ("POST", "/api/chats", {"json": {"name": "G", "member_ids": [w["ravi"]["id"]]}}),
         ("GET", f"/api/chats/{w['chat']}", {}),
@@ -230,7 +237,9 @@ def test_cross_user_access_is_refused(client, world):
         if path.startswith("/api/auth/"):
             continue  # these act on Zed's own session
         if (method, path) in (("GET", "/api/family-times"), ("GET", "/api/family-groups"),
-                              ("GET", "/api/family-invite"), ("GET", "/api/chats")):
+                              ("GET", "/api/family-invite"), ("GET", "/api/chats"),
+                              ("GET", "/api/contact-link"), ("POST", "/api/contact-link"),
+                              ("GET", "/api/contact-requests")):
             continue  # Zed's own lists; their own test files check they leave out other people's
         if path in ("/api/ice-servers", "/api/assistant", "/api/voice-check"):
             continue  # these name no one else's things; test_assistant.py covers whose family is used

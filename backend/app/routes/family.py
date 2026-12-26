@@ -79,7 +79,8 @@ def build_family(db: Database, store: FamilyStore, user_id: int, tz: int) -> lis
     nicknames = store.nicknames(user_id)
     unread = store.unread_counts(user_id)
     people: dict[int, dict] = {}
-    rows = store.calls_with_others(user_id)
+    removed = store.removed(user_id)
+    rows = [r for r in store.calls_with_others(user_id) if int(r["other_id"]) not in removed]
     users = store.users_by_id(int(r["other_id"]) for r in rows)
     for row in rows:
         other_id = int(row["other_id"])

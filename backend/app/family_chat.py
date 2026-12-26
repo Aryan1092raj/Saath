@@ -1,7 +1,9 @@
 """Family links and family chats: the tables, and what they mean.
 
 A family link makes two people family before their first call. It is made when one opens the
-other's invite, whose code stops working after a week. A chat is a named group whose messages
+other's invite, whose code stops working after a week, or when someone says yes to a request
+sent from their contact link, which works until they replace it. Removing a contact undoes both,
+and shared calls no longer count, until the one who removed them opens a link of theirs. A chat is a named group whose messages
 each person reads in their own language. Someone added later sees messages from then on.
 """
 
@@ -22,6 +24,23 @@ CREATE TABLE IF NOT EXISTS family_invites (
     user_id INTEGER PRIMARY KEY REFERENCES users(id),
     code TEXT NOT NULL UNIQUE,
     expires_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS contact_links (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id),
+    code TEXT NOT NULL UNIQUE
+);
+CREATE TABLE IF NOT EXISTS contact_requests (
+    from_id INTEGER NOT NULL REFERENCES users(id),
+    to_id INTEGER NOT NULL REFERENCES users(id),
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (from_id, to_id)
+);
+CREATE INDEX IF NOT EXISTS contact_requests_to ON contact_requests(to_id);
+CREATE TABLE IF NOT EXISTS contact_removed (
+    owner_id INTEGER NOT NULL REFERENCES users(id),
+    other_id INTEGER NOT NULL REFERENCES users(id),
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (owner_id, other_id)
 );
 CREATE TABLE IF NOT EXISTS chats (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -88,6 +107,59 @@ def inviter(c: sqlite3.Connection, code: str) -> dict | None:
 def link(c: sqlite3.Connection, a: int, b: int) -> None:
     c.executemany("INSERT OR IGNORE INTO family_links (user_id, other_id, created_at) VALUES (?, ?, ?)",
                   [(a, b, _utc().isoformat()), (b, a, _utc().isoformat())])
+    both = (a, b, b, a)
+    c.execute("DELETE FROM contact_requests WHERE (from_id = ? AND to_id = ?) OR (from_id = ? AND to_id = ?)", both)
+    c.execute("DELETE FROM contact_removed WHERE (owner_id = ? AND other_id = ?) OR (owner_id = ? AND other_id = ?)", both)
+
+
+def contact_code(c: sqlite3.Connection, user_id: int, *, fresh: bool = False) -> str:
+    """This person's contact link code. `fresh` replaces it, and the old one stops working."""
+    if fresh:
+        c.execute("DELETE FROM contact_links WHERE user_id = ?", (user_id,))
+    c.execute("INSERT OR IGNORE INTO contact_links (user_id, code) VALUES (?, ?)", (user_id, secrets.token_urlsafe(12)))
+    return c.execute("SELECT code FROM contact_links WHERE user_id = ?", (user_id,)).fetchone()["code"]
+
+
+def contact_owner(c: sqlite3.Connection, code: str) -> dict | None:
+    row = c.execute("SELECT u.* FROM contact_links l JOIN users u ON u.id = l.user_id "
+                    "WHERE l.code = ? AND u.deleted_at IS NULL", (code,)).fetchone()
+    return dict(row) if row else None
+
+
+def has_removed(c: sqlite3.Connection, owner_id: int, other_id: int) -> bool:
+    return c.execute("SELECT 1 FROM contact_removed WHERE owner_id = ? AND other_id = ?",
+                     (owner_id, other_id)).fetchone() is not None
+
+
+def has_asked(c: sqlite3.Connection, from_id: int, to_id: int) -> bool:
+    return c.execute("SELECT 1 FROM contact_requests WHERE from_id = ? AND to_id = ?",
+                     (from_id, to_id)).fetchone() is not None
+
+
+def ask(c: sqlite3.Connection, from_id: int, to_id: int) -> None:
+    c.execute("INSERT OR IGNORE INTO contact_requests (from_id, to_id, created_at) VALUES (?, ?, ?)",
+              (from_id, to_id, _utc().isoformat()))
+
+
+def decline(c: sqlite3.Connection, from_id: int, to_id: int) -> None:
+    c.execute("DELETE FROM contact_requests WHERE from_id = ? AND to_id = ?", (from_id, to_id))
+
+
+def requests_for(c: sqlite3.Connection, user_id: int) -> dict[str, list[dict]]:
+    """People waiting for this person's answer, and people this person is waiting for, newest first."""
+    def people(mine: str, theirs: str) -> list[dict]:
+        return [dict(r) for r in c.execute(
+            f"SELECT u.id, u.name, u.language FROM contact_requests q JOIN users u ON u.id = q.{theirs} "
+            f"WHERE q.{mine} = ? AND u.deleted_at IS NULL ORDER BY q.created_at DESC", (user_id,))]
+    return {"incoming": people("to_id", "from_id"), "outgoing": people("from_id", "to_id")}
+
+
+def remove(c: sqlite3.Connection, owner_id: int, other_id: int) -> None:
+    both = (owner_id, other_id, other_id, owner_id)
+    c.execute("DELETE FROM family_links WHERE (user_id = ? AND other_id = ?) OR (user_id = ? AND other_id = ?)", both)
+    c.execute("DELETE FROM contact_requests WHERE (from_id = ? AND to_id = ?) OR (from_id = ? AND to_id = ?)", both)
+    c.execute("INSERT OR IGNORE INTO contact_removed (owner_id, other_id, created_at) VALUES (?, ?, ?)",
+              (owner_id, other_id, _utc().isoformat()))
 
 
 def leave(c: sqlite3.Connection, chat_id: int, user_id: int) -> bool:
@@ -105,4 +177,7 @@ def delete_user_rows(c: sqlite3.Connection, user_id: int) -> int:
         leave(c, r["chat_id"], user_id)
     c.execute("DELETE FROM family_links WHERE user_id = ? OR other_id = ?", (user_id, user_id))
     c.execute("DELETE FROM family_invites WHERE user_id = ?", (user_id,))
+    c.execute("DELETE FROM contact_links WHERE user_id = ?", (user_id,))
+    c.execute("DELETE FROM contact_requests WHERE from_id = ? OR to_id = ?", (user_id, user_id))
+    c.execute("DELETE FROM contact_removed WHERE owner_id = ? OR other_id = ?", (user_id, user_id))
     return n

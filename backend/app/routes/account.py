@@ -21,6 +21,7 @@ from ..config import Settings
 from ..db import Database, now
 from ..deps import current_user, get_db, get_settings, require_self
 from ..errors import ApiError
+from ..family_chat import requests_for
 from ..family_groups import groups_of
 from ..letters import is_sealed
 from ..live_hub import get_registry
@@ -203,6 +204,10 @@ def build_export(db: Database, user_id: int) -> dict:
             ],
             "family_links": [name(r["other_id"]) for r in _rows(
                 c, "SELECT other_id FROM family_links WHERE user_id = ? ORDER BY other_id", (user_id,))],
+            "contact_requests": {way: [p["name"] for p in people]
+                                 for way, people in requests_for(c, user_id).items()},
+            "contacts_removed": [name(r["other_id"]) for r in _rows(
+                c, "SELECT other_id FROM contact_removed WHERE owner_id = ? ORDER BY other_id", (user_id,))],
             "chat_messages": [
                 {"chat": r["name"], "text": r["text"], "at": r["created_at"]}
                 for r in _rows(c, "SELECT m.*, c.name FROM chat_messages m JOIN chats c ON c.id = m.chat_id "

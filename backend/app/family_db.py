@@ -90,7 +90,16 @@ class FamilyStore:
             return [int(r["other_id"]) for r in c.execute(
                 "SELECT other_id FROM family_links WHERE user_id = ? ORDER BY created_at DESC, other_id", (user_id,))]
 
+    def removed(self, user_id: int) -> set[int]:
+        """Contacts this person removed, and people who removed them."""
+        with self.db.tx() as c:
+            return {int(r["id"]) for r in c.execute(
+                "SELECT other_id AS id FROM contact_removed WHERE owner_id = ? "
+                "UNION SELECT owner_id FROM contact_removed WHERE other_id = ?", (user_id, user_id))}
+
     def is_family(self, user_id: int, other_id: int) -> bool:
+        if other_id in self.removed(user_id):
+            return False
         with self.db.tx() as c:
             row = c.execute(
                 "SELECT 1 FROM room_people a JOIN room_people b ON b.room_code = a.room_code "

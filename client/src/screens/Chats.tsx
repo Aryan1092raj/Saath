@@ -9,6 +9,7 @@ import { BackIcon, NoteIcon } from '../components/Icons'
 import { Notice } from '../components/Notice'
 import { SkeletonList } from '../components/Skeleton'
 import { useFamilyNames } from '../hooks/useFamilyNames'
+import { usePoll } from '../hooks/usePoll'
 import '../chats.css'
 
 const LIST_POLL_MS = 10_000
@@ -24,23 +25,6 @@ const clock = (iso: string) => {
     hour: 'numeric',
     minute: '2-digit',
   })
-}
-
-/** Runs now and then again and again, but not while the tab is hidden. */
-function usePoll(run: () => Promise<void>, ms: number) {
-  useEffect(() => {
-    let timer: number | undefined
-    let alive = true
-    const tick = async () => {
-      if (!document.hidden) await run()
-      if (alive) timer = window.setTimeout(tick, ms)
-    }
-    void tick()
-    return () => {
-      alive = false
-      window.clearTimeout(timer)
-    }
-  }, [run, ms])
 }
 
 function PeoplePicker({

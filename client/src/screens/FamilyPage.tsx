@@ -22,6 +22,7 @@ export function FamilyPage({
   onInviteUsed,
   onOpenChats,
   onOpenContacts,
+  onContactLink,
   onEnterCall,
   onHome,
   onRecordNote,
@@ -37,6 +38,7 @@ export function FamilyPage({
   onInviteUsed?: () => void
   onOpenChats?: () => void
   onOpenContacts?: () => void
+  onContactLink?: (target: string) => void
   onEnterCall: (code: string) => void
   onHome: () => void
   onRecordNote: (to: NoteTarget) => void
@@ -154,6 +156,7 @@ export function FamilyPage({
       {(mustAdd || adding) && (
         <FamilyConnect
           invite={invite}
+          onContactLink={onContactLink}
           onConnected={(person) => {
             setAdding(false)
             setNameId(String(person.id))

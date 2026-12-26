@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { cleanRoomCode, describeError, type User } from '../lib/api'
 import { ContactRequests } from '../components/ContactRequests'
+import { EasyContact } from '../components/EasyContact'
+import { contactLink, contactsApi } from '../lib/contactsApi'
 import { familyApi, type FamilyMember, type VoiceNote } from '../lib/familyApi'
 import { audioUrl } from '../lib/api'
 import { callAndRing, elderApi, formatNext, type Ring, type Schedule } from '../lib/elderApi'
@@ -31,15 +33,21 @@ export function EasyHome({
   onEnterCall,
   onRinging,
   onOpenSettings,
+  link = null,
+  onLinkUsed,
 }: {
   user: User
   onEnterCall: (code: string) => void
   onRinging?: (ring: Ring, name: string) => void
   onOpenSettings: () => void
+  /** From an opened contact link. */
+  link?: string | null
+  onLinkUsed?: () => void
 }) {
   const lang = user.language
   const t = (key: EasyKey, name?: string) => easyT(lang, key, { name })
   const [family, setFamily] = useState<FamilyMember[] | null>(null)
+  const [linkCopied, setLinkCopied] = useState(false)
   const [familyFailed, setFamilyFailed] = useState(false)
   const [tryAgain, setTryAgain] = useState(0)
   const [notes, setNotes] = useState<VoiceNote[]>([])
@@ -124,6 +132,20 @@ export function EasyHome({
     }
   }
 
+  const sendLink = async () => {
+    try {
+      const url = contactLink(await contactsApi.myLink())
+      if (navigator.share) await navigator.share({ title: 'Saath', url })
+      else {
+        await navigator.clipboard.writeText(url)
+        setLinkCopied(true)
+      }
+    } catch (err) {
+      // AbortError: they closed the share sheet.
+      if (!(err instanceof DOMException && err.name === 'AbortError')) setError(t('tryAgain'))
+    }
+  }
+
   const join = (e: FormEvent) => {
     e.preventDefault()
     const c = cleanRoomCode(code)
@@ -148,7 +170,11 @@ export function EasyHome({
         </div>
       )}
 
-      <ContactRequests lang={lang} onAccepted={() => setTryAgain((n) => n + 1)} />
+      {link && onLinkUsed ? (
+        <EasyContact link={link} lang={lang} onDone={onLinkUsed} onSaved={() => setTryAgain((n) => n + 1)} />
+      ) : (
+        <ContactRequests lang={lang} onAccepted={() => setTryAgain((n) => n + 1)} />
+      )}
 
       {next && (
         <section className="easy-next" aria-label={t('nextCall')}>
@@ -195,6 +221,9 @@ export function EasyHome({
             })}
           </ul>
         )}
+        <button type="button" className="easy-small-btn" aria-live="polite" onClick={() => void sendLink()}>
+          {t(linkCopied ? 'copied' : 'sendLink')}
+        </button>
       </section>
 
       <section className="easy-notes" aria-label={t('voiceNotes')}>

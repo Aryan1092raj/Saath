@@ -165,6 +165,7 @@ def private_routes(w: dict) -> list[tuple[str, str, dict]]:
         ("POST", "/api/contact-link/nocode", {"json": {"nickname": None}}),
         ("GET", "/api/contact-requests", {}),
         ("POST", f"/api/contact-requests/{w['ravi']['id']}/accept", {}),
+        ("DELETE", f"/api/contact-requests/{w['ravi']['id']}", {}),
         ("DELETE", f"/api/contacts/{w['ravi']['id']}", {}),
         ("GET", "/api/chats", {}),
         ("POST", "/api/chats", {"json": {"name": "G", "member_ids": [w["ravi"]["id"]]}}),

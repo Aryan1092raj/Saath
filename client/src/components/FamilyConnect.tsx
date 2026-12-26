@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { describeError, type User } from '../lib/api'
 import { familyCode, familyLink, inviteApi } from '../lib/chatApi'
+import { contactTarget, linkCheck } from '../lib/contactsApi'
 import { CheckIcon, CopyIcon, ShareIcon } from './Icons'
 import { Notice } from './Notice'
 
@@ -8,10 +9,13 @@ import { Notice } from './Notice'
 export function FamilyConnect({
   invite = null,
   onConnected,
+  onContactLink,
 }: {
   /** The code from a family link that was opened. */
   invite?: string | null
   onConnected: (person: User) => void
+  /** They pasted a lasting contact link, which Contacts opens. */
+  onContactLink?: (target: string) => void
 }) {
   const [mine, setMine] = useState<string | null>(null)
   const [from, setFrom] = useState<User | null>(null)
@@ -24,7 +28,7 @@ export function FamilyConnect({
     let alive = true
     const failed = (err: unknown) => alive && setError(describeError(err))
     inviteApi.mine().then((i) => alive && setMine(i.code), failed)
-    if (invite) inviteApi.see(invite).then((r) => alive && setFrom(r.user), failed)
+    if (invite) linkCheck(inviteApi.see(invite)).then((r) => alive && setFrom(r.user), failed)
     return () => {
       alive = false
     }
@@ -34,7 +38,7 @@ export function FamilyConnect({
     setBusy(true)
     setError(null)
     try {
-      const { user } = await inviteApi.accept(code)
+      const { user } = await linkCheck(inviteApi.accept(code))
       setFrom(null)
       setPasted('')
       onConnected(user)
@@ -48,8 +52,9 @@ export function FamilyConnect({
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const code = familyCode(pasted)
-    if (code) void connect(code)
-    else if (pasted.includes('contact=')) setError('That is a contact link. Paste it under Add contact, in Contacts.')
+    const contact = pasted.includes('contact=') ? contactTarget(pasted) : null
+    if (contact && onContactLink) onContactLink(contact)
+    else if (code) void connect(code)
     else setError('That is not a family link. Ask them to copy it from their Family page.')
   }
 

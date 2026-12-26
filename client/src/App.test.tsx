@@ -149,9 +149,9 @@ describe('App', () => {
     })
     await render()
     await act(async () => new Promise((r) => setTimeout(r, 0)))
-    expect(container.textContent).toContain('Save Nani')
+    expect(container.textContent).toContain('Add Nani')
     await act(async () => button('Nani')!.click())
-    await act(async () => button('Save contact')!.click())
+    await act(async () => button('Send request')!.click())
     await act(async () => new Promise((r) => setTimeout(r, 0)))
     expect(calls.filter((c) => c.url.endsWith('/abcdefghij12'))).toEqual([
       { url: 'GET /api/contact-link/abcdefghij12', body: null },

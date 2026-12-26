@@ -58,7 +58,7 @@ import { DostBuddy } from './components/Dost'
 import { DostLive } from './components/DostLive'
 import { dostLiveApi } from './lib/dostLiveApi'
 import { familyCode, type Chat } from './lib/chatApi'
-import { contactTarget } from './lib/contactsApi'
+import { contactTarget, isSavedId } from './lib/contactsApi'
 import { Contacts } from './screens/Contacts'
 import { History } from './screens/History'
 import { StorageNotice } from './components/StorageNotice'
@@ -81,12 +81,12 @@ type Screen =
   | { name: 'summary'; partnerName: string | null; code?: string; userId?: EndedInfo['userId'] }
   | { name: 'notes' }
   | { name: 'record-note'; to: NoteTarget; from: 'home' | 'family' | 'notes' }
-  | { name: 'letters'; writeTo?: WriteTo }
+  | { name: 'letters'; writeTo?: WriteTo; from?: 'contacts' }
   | { name: 'care' }
   | { name: 'wishes'; preset?: WishPreset }
   | { name: 'memory-book'; withId?: Id | null }
   | { name: 'settings' }
-  | { name: 'schedules'; withId?: Id }
+  | { name: 'schedules'; withId?: Id; from?: 'contacts' }
   | { name: 'family-time' }
 
 /** Pages (lib/routes.ts) open over any screen except a live call, from the URL hash or their own path. */
@@ -566,6 +566,11 @@ export function App() {
               </Notice>
             </div>
           )}
+          {screen.name === 'welcome' && contact && !isSavedId(contact) && (
+            <div className="signin-notice">
+              <Notice kind="info">Someone sent you their Saath link. Set up Saath first, then you can add them.</Notice>
+            </div>
+          )}
           {screen.name === 'welcome' && (
             <Welcome
               invited={pendingRoom}
@@ -604,16 +609,18 @@ export function App() {
             />
           )}
 
-          {screen.name === 'home' && user && easy && (
+          {(screen.name === 'home' || screen.name === 'contacts') && user && easy && (
             <EasyHome
               user={user}
               onEnterCall={(code) => setScreen({ name: 'call', code })}
               onRinging={onRinging}
               onOpenSettings={() => setScreen({ name: 'settings' })}
+              link={contact}
+              onLinkUsed={contactUsed}
             />
           )}
 
-          {screen.name === 'schedules' && user && <Schedules user={user} initialWith={screen.withId} onBack={() => setScreen({ name: 'home' })} />}
+          {screen.name === 'schedules' && user && <Schedules user={user} initialWith={screen.withId} onBack={() => setScreen({ name: screen.from ?? 'home' })} />}
           {screen.name === 'family-time' && user && <FamilyTime user={user} onBack={() => setScreen({ name: 'home' })} />}
 
           {screen.name === 'home' && user && !easy && (
@@ -647,6 +654,10 @@ export function App() {
               }}
               onOpenChats={() => setScreen({ name: 'chats' })}
               onOpenContacts={() => setScreen({ name: 'contacts' })}
+              onContactLink={(target) => {
+                setContact(target)
+                setScreen({ name: 'contacts' })
+              }}
               onEnterCall={(code) => setScreen({ name: 'call', code })}
               onHome={() => setScreen({ name: 'home' })}
               onRecordNote={(to) => setScreen({ name: 'record-note', to, from: 'family' })}
@@ -656,7 +667,7 @@ export function App() {
             />
           )}
 
-          {screen.name === 'contacts' && user && (
+          {screen.name === 'contacts' && user && !easy && (
             <Contacts
               user={user}
               link={contact}
@@ -665,8 +676,8 @@ export function App() {
               onOpenChats={(open) => setScreen({ name: 'chats', open })}
               onEnterCall={(code) => setScreen({ name: 'call', code })}
               onRinging={onRinging}
-              onLetter={(userId) => setScreen({ name: 'letters', writeTo: { userId } })}
-              onPlan={(withId) => setScreen({ name: 'schedules', withId })}
+              onLetter={(userId) => setScreen({ name: 'letters', writeTo: { userId }, from: 'contacts' })}
+              onPlan={(withId) => setScreen({ name: 'schedules', withId, from: 'contacts' })}
             />
           )}
 
@@ -699,7 +710,7 @@ export function App() {
           )}
 
           {screen.name === 'letters' && user && (
-            <Letters user={user} writeTo={screen.writeTo} onBack={() => setScreen({ name: 'home' })} />
+            <Letters user={user} writeTo={screen.writeTo} onBack={() => setScreen({ name: screen.from ?? 'home' })} />
           )}
 
           {screen.name === 'care' && user && <Care user={user} onBack={() => setScreen({ name: 'home' })} />}

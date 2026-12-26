@@ -22,9 +22,9 @@ def _public(user: dict) -> dict:
 def _owner(c, code: str, me: dict) -> dict:
     owner = family_chat.contact_owner(c, code)
     if not owner or family_chat.has_removed(c, owner["id"], me["id"]):
-        raise ApiError(404, "not_found", "This contact link no longer works. Ask them for a new one")
+        raise ApiError(404, "not_found", "This contact link no longer works. Ask them for a new one.")
     if owner["id"] == me["id"]:
-        raise ApiError(400, "bad_input", "This is your own link. Send it to someone else")
+        raise ApiError(400, "bad_input", "This is your own link. Send it to someone else.")
     return owner
 
 
@@ -91,6 +91,15 @@ def answer_request(from_id: int, answer: str, db: Database = Depends(get_db), me
         else:
             family_chat.decline(c, from_id, me["id"])
     return {"accepted": answer == "accept"}
+
+
+@router.delete("/contact-requests/{to_id}")
+def cancel_request(to_id: int, db: Database = Depends(get_db), me: dict = Depends(current_user)):
+    with db.tx() as c:
+        if not family_chat.has_asked(c, me["id"], to_id):
+            raise not_found("Request")
+        family_chat.decline(c, me["id"], to_id)
+    return {"cancelled": True}
 
 
 @router.delete("/contacts/{other_id}")

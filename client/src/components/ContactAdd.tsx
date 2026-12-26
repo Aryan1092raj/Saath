@@ -1,13 +1,20 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { describeError, type Id } from '../lib/api'
 import { familyCode, inviteApi } from '../lib/chatApi'
-import { contactLink, contactTarget, contactsApi, isSavedId, type SeenLink } from '../lib/contactsApi'
+import { contactLink, contactTarget, contactsApi, isSavedId, linkCheck, type SeenLink } from '../lib/contactsApi'
 import { RelationChips } from './Family'
 import { CopyIcon, ShareIcon } from './Icons'
 import { Notice } from './Notice'
 
 /** Send your lasting link, or open theirs, check who it is and save them. */
-export function ContactAdd({ link, onSaved, onAsked }: { link: string | null; onSaved: (id: Id) => void; onAsked: () => void }) {
+export function ContactAdd({ link, title, focus, onSaved, onAsked }: {
+  link: string | null
+  title: string
+  /** Opened by a button, so the keyboard moves here. */
+  focus: boolean
+  onSaved: (id: Id) => void
+  onAsked: () => void
+}) {
   const [mine, setMine] = useState<string | null>(null)
   const [pasted, setPasted] = useState('')
   const [opened, setOpened] = useState<(SeenLink & { code: string }) | null>(null)
@@ -16,6 +23,13 @@ export function ContactAdd({ link, onSaved, onAsked }: { link: string | null; on
   const [busy, setBusy] = useState(false)
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [pasteError, setPasteError] = useState<string | null>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const state = opened?.state
+
+  useEffect(() => {
+    if (focus || state) heading.current?.focus()
+  }, [focus, state])
 
   useEffect(() => {
     let alive = true
@@ -28,25 +42,26 @@ export function ContactAdd({ link, onSaved, onAsked }: { link: string | null; on
     }
   }, [])
 
-  const run = useCallback(async (work: () => Promise<void>) => {
+  const run = useCallback(async (work: () => Promise<void>, failed: (message: string) => void = setError) => {
     setBusy(true)
     setError(null)
+    setPasteError(null)
     try {
       await work()
     } catch (err) {
-      setError(describeError(err))
+      failed(describeError(err))
     } finally {
       setBusy(false)
     }
   }, [])
 
   const look = useCallback(
-    (code: string) =>
+    (code: string, failed?: (message: string) => void) =>
       run(async () => {
         const seen = await contactsApi.see(code)
         if (seen.state === 'saved') onSaved(seen.user.id)
         else setOpened({ ...seen, code })
-      }),
+      }, failed),
     [run, onSaved],
   )
 
@@ -58,10 +73,10 @@ export function ContactAdd({ link, onSaved, onAsked }: { link: string | null; on
     e.preventDefault()
     const target = contactTarget(pasted)
     const week = pasted.includes('family=') ? familyCode(pasted) : null
-    if (week) void run(async () => onSaved((await inviteApi.accept(week)).user.id))
+    if (week) void run(async () => onSaved((await linkCheck(inviteApi.accept(week))).user.id), setPasteError)
     else if (target && isSavedId(target)) onSaved(target)
-    else if (target) void look(target)
-    else setError('That is not a Saath link. Ask them to copy it from their Contacts page.')
+    else if (target) void look(target, setPasteError)
+    else setPasteError('That is not a Saath link. Ask them to copy it from their Contacts page.')
   }
 
   const save = (e: FormEvent) => {
@@ -100,13 +115,20 @@ export function ContactAdd({ link, onSaved, onAsked }: { link: string | null; on
 
   return (
     <section className="card family-connect" aria-label="Add a contact">
+      {(!opened || state === 'waiting') && (
+        <h2 className="h2 contact-title" ref={heading} tabIndex={-1}>
+          {title}
+        </h2>
+      )}
       {error && <Notice onClose={() => setError(null)}>{error}</Notice>}
       {opened?.state === 'waiting' && (
         <Notice kind="ok">Request sent. {opened.user.name} joins your contacts once they accept.</Notice>
       )}
       {opened && opened.state !== 'waiting' && (
         <form className="contact-save" onSubmit={save}>
-          <h2 className="h2">Save {opened.user.name}</h2>
+          <h2 className="h2 contact-title" ref={heading} tabIndex={-1}>
+            Add {opened.user.name}
+          </h2>
           <p className="muted">
             {opened.state === 'asked_you'
               ? `${opened.user.name} already asked to add you, so you connect at once.`
@@ -123,11 +145,11 @@ export function ContactAdd({ link, onSaved, onAsked }: { link: string | null; on
               value={nickname}
               maxLength={30}
               autoComplete="off"
-              placeholder={opened.user.name}
+              placeholder="Or type a name"
               onChange={(e) => setNickname(e.target.value)}
             />
             <button className="btn btn-primary" disabled={busy}>
-              {busy ? 'Saving…' : 'Save contact'}
+              {busy ? 'Saving…' : opened.state === 'new' ? 'Send request' : 'Save contact'}
             </button>
             <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setOpened(null)}>
               Cancel
@@ -188,13 +210,23 @@ export function ContactAdd({ link, onSaved, onAsked }: { link: string | null; on
                 value={pasted}
                 autoComplete="off"
                 spellCheck={false}
-                placeholder="https://…?contact="
-                onChange={(e) => setPasted(e.target.value)}
+                placeholder="Paste link"
+                aria-invalid={pasteError ? true : undefined}
+                aria-describedby={pasteError ? 'contact-link-error' : undefined}
+                onChange={(e) => {
+                  setPasted(e.target.value)
+                  setPasteError(null)
+                }}
               />
               <button className="btn btn-ink btn-sm" disabled={busy || !pasted.trim()}>
                 Open
               </button>
             </div>
+            {pasteError && (
+              <p className="contact-error" id="contact-link-error" role="alert">
+                {pasteError}
+              </p>
+            )}
           </form>
         </div>
       )}

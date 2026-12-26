@@ -1,5 +1,5 @@
 import { chatApi, type Chat } from './chatApi'
-import { request, type Id, type User } from './api'
+import { ApiError, request, type Id, type User } from './api'
 import type { FamilyMember } from './familyApi'
 
 export type ContactPerson = Pick<User, 'id' | 'name' | 'language'>
@@ -14,24 +14,36 @@ export interface ContactRequests {
   outgoing: ContactPerson[]
 }
 
+/** A dead link says so in the server's words; the usual 404 text talks about a call code. */
+export async function linkCheck<T>(asked: Promise<T>): Promise<T> {
+  try {
+    return await asked
+  } catch (err) {
+    throw err instanceof ApiError && err.code === 'not_found' && err.serverMessage ? new Error(err.serverMessage) : err
+  }
+}
+
 const path = (code: string) => `/contact-link/${encodeURIComponent(code)}`
 
 export const contactsApi = {
   myLink: async () => (await request<{ code: string }>('/contact-link')).code,
   newLink: async () => (await request<{ code: string }>('/contact-link', { method: 'POST' })).code,
-  see: (code: string) => request<SeenLink>(path(code)),
+  see: (code: string) => linkCheck(request<SeenLink>(path(code))),
   ask: (code: string, nickname: string) =>
-    request<SeenLink>(path(code), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nickname: nickname || null }),
-    }),
+    linkCheck(
+      request<SeenLink>(path(code), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nickname: nickname || null }),
+      }),
+    ),
   requests: async (): Promise<ContactRequests> => {
     const r = await request<Partial<ContactRequests>>('/contact-requests')
     return { incoming: r.incoming ?? [], outgoing: r.outgoing ?? [] }
   },
   answer: (fromId: Id, accept: boolean) =>
     request<{ accepted: boolean }>(`/contact-requests/${fromId}/${accept ? 'accept' : 'decline'}`, { method: 'POST' }),
+  cancel: (toId: Id) => request<{ cancelled: boolean }>(`/contact-requests/${toId}`, { method: 'DELETE' }),
   remove: (id: Id) => request<{ removed: boolean }>(`/contacts/${id}`, { method: 'DELETE' }),
 }
 

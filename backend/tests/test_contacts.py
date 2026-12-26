@@ -60,6 +60,15 @@ def test_declining_adds_nobody_and_asking_back_connects(pair):
     assert ask(nani, code_of(asha)).json()["state"] == "saved" and family(asha) == ["Nani"]
 
 
+def test_only_the_sender_can_take_a_request_back(pair):
+    asha, nani = pair
+    ask(asha, code_of(nani))
+    assert nani("DELETE", f"/contact-requests/{asha.id}").status_code == 404
+    assert asha("DELETE", f"/contact-requests/{nani.id}").status_code == 200
+    assert nani("GET", "/contact-requests").json()["incoming"] == []
+    assert nani("POST", f"/contact-requests/{asha.id}/accept").status_code == 404
+
+
 def test_own_and_replaced_links_are_refused(pair):
     asha, nani = pair
     old = code_of(nani)

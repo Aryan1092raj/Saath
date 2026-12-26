@@ -50,7 +50,10 @@ export function Contacts({
   const [open, setOpen] = useState<string | null>(null)
   const [step, setStep] = useState<'name' | 'remove' | null>(null)
   const [busy, setBusy] = useState(false)
+  const [said, setSaid] = useState<string | null>(null)
   const jumpTo = useRef<string | null>(null)
+  const saidRef = useRef<HTMLDivElement>(null)
+  const lastStep = useRef(step)
 
   const load = useCallback(async () => {
     try {
@@ -104,9 +107,21 @@ export function Contacts({
     void load()
   }
 
+  // Closing a step puts the keyboard back on the button that opened it.
+  useEffect(() => {
+    const was = lastStep.current
+    lastStep.current = step
+    if (was && !step && open) document.querySelector<HTMLElement>(`#contact-${open} .contact-${was}`)?.focus()
+  }, [step, open])
+
+  useEffect(() => {
+    if (said) saidRef.current?.focus()
+  }, [said])
+
   const run = async (work: () => Promise<void>) => {
     setBusy(true)
     setError(null)
+    setSaid(null)
     try {
       await work()
     } catch (err) {
@@ -187,11 +202,14 @@ export function Contacts({
                   <button
                     type="button"
                     className="btn-link"
-                    onClick={() => saveFile(new Blob([phoneContact(m)], { type: 'text/vcard' }), `${m.displayName}.vcf`)}
+                    onClick={() => {
+                      saveFile(new Blob([phoneContact(m)], { type: 'text/vcard' }), `${m.displayName}.vcf`)
+                      setSaid(`Downloaded. Open the file to add ${m.displayName}, with their Saath link, to your phone contacts.`)
+                    }}
                   >
                     Save to phone
                   </button>
-                  <button type="button" className="btn-link" onClick={() => setStep('name')}>
+                  <button type="button" className="btn-link contact-name" onClick={() => setStep('name')}>
                     Change name
                   </button>
                   <button type="button" className="btn-link contact-remove" onClick={() => setStep('remove')}>
@@ -216,8 +234,8 @@ export function Contacts({
             {step === 'remove' && (
               <div className="contact-sure" role="group" aria-label={`Remove ${m.displayName}`}>
                 <p>
-                  Remove {m.displayName}? You can&apos;t call or write to each other until you open a link from them again. Old
-                  calls and letters stay, and so do chats you share until you leave them.
+                  Remove {m.displayName}? You won&apos;t be able to call or write to each other. Old calls, letters and shared chats stay.
+                  To add them back, open a link from them.
                 </p>
                 <div className="btn-row">
                   <button
@@ -230,12 +248,13 @@ export function Contacts({
                         setOpen(null)
                         setStep(null)
                         await load()
+                        setSaid(`${m.displayName} was removed.`)
                       })
                     }
                   >
                     Remove contact
                   </button>
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => setStep(null)}>
+                  <button type="button" className="btn btn-ghost btn-sm" autoFocus onClick={() => setStep(null)}>
                     Keep
                   </button>
                 </div>
@@ -269,9 +288,17 @@ export function Contacts({
       </header>
       <FamilyTabs current="contacts" onPeople={onOpenPeople} onChats={() => onOpenChats()} />
       {error && <Notice onClose={() => setError(null)}>{error}</Notice>}
+      {said && (
+        <div ref={saidRef} tabIndex={-1} className="contact-said">
+          <Notice kind="ok">{said}</Notice>
+        </div>
+      )}
       <ContactRequests onAccepted={() => void load()} />
       {(adding || none) && (
-        <ContactAdd link={link && !isSavedId(link) ? link : null} onSaved={show} onAsked={asked} />
+        <ContactAdd
+          link={link && !isSavedId(link) ? link : null}
+          title={none ? 'No contacts yet. Share your link or open theirs.' : 'Add a contact'}
+          focus={adding && !link} onSaved={show} onAsked={asked} />
       )}
       {loadError && <Notice onRetry={() => void load()}>{loadError}</Notice>}
       {!contacts && !loadError && (
@@ -301,7 +328,28 @@ export function Contacts({
             </EmptyState>
           )}
           {waiting.length > 0 && !search && (
-            <p className="muted contact-waiting">Waiting for {waiting.map((p) => p.name).join(', ')} to accept.</p>
+            <ul className="contact-waiting" aria-label="Requests you sent">
+              {waiting.map((p) => (
+                <li key={String(p.id)}>
+                  <span className="muted">Waiting for {p.name} to accept</span>
+                  <button
+                    type="button"
+                    className="btn-link"
+                    disabled={busy}
+                    aria-label={`Cancel request to ${p.name}`}
+                    onClick={() =>
+                      void run(async () => {
+                        await contactsApi.cancel(p.id)
+                        await load()
+                        setSaid(`Request to ${p.name} cancelled.`)
+                      })
+                    }
+                  >
+                    Cancel request
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
         </section>
       )}

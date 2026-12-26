@@ -233,6 +233,8 @@ export function Home({
 
         {error && <Notice onClose={() => setError(null)}>{error}</Notice>}
 
+        <ContactRequests />
+
         <div className="card call-card rise" style={{ ['--d' as string]: '0.08s' }} ref={callCardRef}>
           <div className="call-card-inner">
             {!created ? (
@@ -299,7 +301,6 @@ export function Home({
         </div>
 
         <div className="home-plans rise" style={{ ['--d' as string]: '0.095s' }}>
-          <ContactRequests />
           <NextCall user={user} onOpenSchedules={onOpenSchedules} onEnterCall={onEnterCall} onRinging={onRinging} />
         </div>
 

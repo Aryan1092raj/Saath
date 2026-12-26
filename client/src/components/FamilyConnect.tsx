@@ -49,6 +49,7 @@ export function FamilyConnect({
     e.preventDefault()
     const code = familyCode(pasted)
     if (code) void connect(code)
+    else if (pasted.includes('contact=')) setError('That is a contact link. Paste it under Add contact, in Contacts.')
     else setError('That is not a family link. Ask them to copy it from their Family page.')
   }
 

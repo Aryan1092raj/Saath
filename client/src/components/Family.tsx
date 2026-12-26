@@ -132,7 +132,7 @@ export function RelationChips({ value, busy, onPick }: { value: string; busy: bo
   )
 }
 
-function NicknameForm({
+export function NicknameForm({
   member,
   onSave,
   onCancel,

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '../test/failOnConsole'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { canUse3D, isLowEnd, prefersReducedMotion, qualityOverride, readDeviceHints } from './support'
+import { canUse3D, isLowEnd, prefersReducedMotion, qualityOverride, readDeviceHints, resetWebGLCache } from './support'
 import { frameloopFor } from './canvas'
 
 function mockMedia(matching: string[]) {
@@ -38,6 +38,18 @@ describe('low-end detection', () => {
 describe('3D switch', () => {
   it('stays off in jsdom, which has no WebGL', () => {
     expect(canUse3D()).toBe(false)
+  })
+
+  it('lets the call orb run on a low-end device, unless 3D is switched off', () => {
+    resetWebGLCache()
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Android tablet')
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ getExtension: () => null } as never)
+    vi.spyOn(navigator, 'hardwareConcurrency', 'get').mockReturnValue(4)
+    expect(canUse3D()).toBe(false)
+    expect(canUse3D(true)).toBe(true)
+    localStorage.setItem('saath.3d', 'off')
+    expect(canUse3D(true)).toBe(false)
+    resetWebGLCache()
   })
 
   it('remembers a ?3d= override from the address', () => {

@@ -1,6 +1,6 @@
 import { Component, Fragment, Suspense, useState, type ReactNode } from 'react'
 import { paletteKey } from '../lib/theme'
-import { canUse3D, markWebGLBroken, SCENE_DPR } from '../three/support'
+import { canUse3D, isLowEnd, markWebGLBroken, SCENE_DPR } from '../three/support'
 
 class Boundary extends Component<{ fallback: ReactNode; onError: () => void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
@@ -25,15 +25,18 @@ export function Scene3D({
   fallback,
   render,
   flat = false,
+  anyDevice = false,
   loading,
 }: {
   fallback: ReactNode
   render: (onLost: () => void, dpr: [number, number]) => ReactNode
   flat?: boolean
+  /** Draw the scene on low-end devices too, at a lower resolution. */
+  anyDevice?: boolean
   /** Drawn over the fallback while the scene's chunk loads (e.g. <SceneLoading />). */
   loading?: ReactNode
 }) {
-  const [ok, setOk] = useState(() => canUse3D())
+  const [ok, setOk] = useState(() => canUse3D(anyDevice))
   const lost = () => {
     markWebGLBroken()
     setOk(false)
@@ -49,7 +52,7 @@ export function Scene3D({
           </>
         }
       >
-        <Fragment key={paletteKey()}>{render(lost, SCENE_DPR)}</Fragment>
+        <Fragment key={paletteKey()}>{render(lost, isLowEnd() ? [1, 1] : SCENE_DPR)}</Fragment>
       </Suspense>
     </Boundary>
   )

@@ -81,12 +81,15 @@ export function qualityOverride(): 'on' | 'off' | null {
   }
 }
 
-/** WebGL scenes run only where WebGL works and the device can afford it. */
-export function canUse3D(): boolean {
+/**
+ * WebGL scenes run only where WebGL works and the device can afford it. `anyDevice`
+ * is for the one scene that low-end devices draw too: the call's voice orb.
+ */
+export function canUse3D(anyDevice = false): boolean {
   const o = qualityOverride()
   if (o === 'off') return false
   if (!canUseWebGL()) return false
-  return o === 'on' || !isLowEnd()
+  return o === 'on' || anyDevice || !isLowEnd()
 }
 
 function query(q: string): MediaQueryList | null {

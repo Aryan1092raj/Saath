@@ -104,6 +104,7 @@ export function VoiceOrb({
       <Scene3D
         fallback={fallback}
         flat={flat}
+        anyDevice
         render={(onLost, dpr) => (
           <OrbScene
             mode={mode}

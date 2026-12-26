@@ -22,7 +22,7 @@ from .routes import memory_book as memory_book_routes, wishes as wishes_routes
 from .routes import account as account_routes
 from .routes import ops as ops_routes
 from .routes import rings as rings_routes, schedules as schedules_routes
-from .routes import assistant as assistant_routes
+from .routes import assistant as assistant_routes, dost_live as dost_live_routes
 from .routes import events as events_routes, family_groups as family_groups_routes, family_times as family_times_routes
 from .routes import family_chat as family_chat_routes
 from . import web
@@ -81,6 +81,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(rings_routes.router)
     app.include_router(events_routes.router)
     app.include_router(assistant_routes.router)
+    app.include_router(dost_live_routes.router)
 
     # Serve the built web app from the same server so one deploy gives one link. Mounted last,
     # with cache headers and an index.html fallback for deep links (see app/web.py).

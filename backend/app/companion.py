@@ -387,17 +387,23 @@ class _TextOnly:
         raise SarvamError("upstream_error", "Speech is off for this line.")
 
 
-async def _say_crisis(*, provider, person: dict, **speak) -> bool:
-    language, text = person["language"], CRISIS_LINE
+async def crisis_line(provider, language: str) -> str:
+    """CRISIS_LINE in this language, or in English when the translation can't be trusted."""
     if language != "en-IN":
         try:
             out = await asyncio.wait_for(
                 run_in_threadpool(provider.translate, CRISIS_LINE, "en-IN", language), CHECK_TIMEOUT_S)
             out = re.sub(r"\d", lambda m: str(int(m[0])), out)  # native digits to 0-9
             if all(re.search(rf"(?<!\d){n}(?!\d)", out) for n in CRISIS_NUMBERS) and in_script_of(out, language):
-                text = out
+                return out
         except Exception as exc:
             log.warning("crisis line not translated, sending it in English: %s", getattr(exc, "code", type(exc).__name__))
+    return CRISIS_LINE
+
+
+async def _say_crisis(*, provider, person: dict, **speak) -> bool:
+    language = person["language"]
+    text = await crisis_line(provider, language)
     # Marked as the person's own language, so the turn goes out word for word.
     try:
         return await _say(**speak, provider=provider, text=text, language=language)

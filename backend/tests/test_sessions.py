@@ -149,6 +149,9 @@ def private_routes(w: dict) -> list[tuple[str, str, dict]]:
         ("GET", "/api/ice-servers", {}),
         ("GET", "/api/assistant", {}),
         ("POST", "/api/assistant", {"data": {"text": "open history"}}),
+        ("GET", "/api/dost-live", {}),
+        ("GET", "/api/dost-live/x/url", {}),
+        ("POST", "/api/dost-live/line", {"json": {"role": "user", "text": "hi"}}),
         ("GET", "/api/family-groups", {}),
         ("POST", "/api/family-groups", {"json": {"name": "G", "member_ids": [w["ravi"]["id"]]}}),
         ("PUT", "/api/family-groups/1", {"json": {"name": "G", "member_ids": [w["ravi"]["id"]]}}),
@@ -231,6 +234,8 @@ def test_cross_user_access_is_refused(client, world):
             continue  # Zed's own lists; their own test files check they leave out other people's
         if path in ("/api/ice-servers", "/api/assistant", "/api/voice-check"):
             continue  # these name no one else's things; test_assistant.py covers whose family is used
+        if path.startswith("/api/dost-live"):
+            continue  # Zed's own call; tests/test_dost_live.py checks whose name goes to Sarvam
         r =client.request(method, path, headers=zed, **kw)
         assert r.status_code not in allowed, (method, path)
         assert r.status_code in (403, 404), (method, path, r.status_code, r.text)

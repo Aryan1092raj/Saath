@@ -55,6 +55,8 @@ import { TopNav, type NavItem } from './components/TopNav'
 import { FamilyPage } from './screens/FamilyPage'
 import { Chats } from './screens/Chats'
 import { DostBuddy } from './components/Dost'
+import { DostLive } from './components/DostLive'
+import { dostLiveApi } from './lib/dostLiveApi'
 import { familyCode } from './lib/chatApi'
 import { History } from './screens/History'
 import { StorageNotice } from './components/StorageNotice'
@@ -185,6 +187,7 @@ export function App() {
   // Easy mode (grandparents): remembered per person on this device for the first paint, then checked with the server.
   const [easy, setEasyNow] = useState(() => loadEasy(loadUser()?.id))
   const [outgoing, setOutgoing] = useState<{ ring: Ring; name: string } | null>(null)
+  const [dostLive, setDostLive] = useState(false)
   // Finishing the guide starts the tour.
   const [tour, setTour] = useState(false)
   const screenScroll = useRef(0)
@@ -364,9 +367,13 @@ export function App() {
     setScreen({ name: 'summary', partnerName: info.partnerName, code: info.code, userId: info.userId })
   }, [setScreen])
 
-  /** A new call with Dost. The call screen asks her in once the sound is ready. */
+  /** A call with Dost: hands-free where the server has it, or else a call room she is asked into. */
   const callDost = async () => {
     if (!user) return
+    if (await dostLiveApi.enabled()) {
+      setDostLive(true)
+      return
+    }
     const { code } = await api.createRoom(user.id)
     if (activePage) closePage()
     setScreen({ name: 'call', code, companion: true })
@@ -735,6 +742,7 @@ export function App() {
           onCallDost={callDost}
         />
       )}
+      {dostLive && user && <DostLive lang={user.language} onClose={() => setDostLive(false)} />}
       {inApp && <Jugnu screen={activePage ?? screen.name} away={inCall} />}
       {tour && user && !easy && TOUR_VIEWS.has(view) && <Tour onGo={tourTo} onDone={endTour} />}
       {user && outgoing && (

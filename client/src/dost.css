@@ -103,6 +103,52 @@ html:not([data-easy='1']) .call:has(> .video-stage[data-count='1'] > .dost) .fee
   flex: 1 1 0;
 }
 
+/* The hands-free call, on the same card as an incoming call. */
+.dost-live {
+  max-height: 100%;
+  grid-template-rows: auto auto auto;
+}
+
+.dost-live > .dost-face {
+  width: 104px;
+  height: 104px;
+}
+
+.dost-live-state {
+  margin: 0;
+}
+
+.dost-live-alert {
+  margin: 0;
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--line-2);
+  border-radius: 16px;
+  background: var(--surface-2);
+  font-weight: 600;
+}
+
+.dost-live-lines {
+  width: 100%;
+  height: clamp(120px, 30dvh, 280px);
+  overflow-y: auto;
+  text-align: start;
+}
+
+.dost-live-lines p {
+  display: grid;
+  margin: 0 0 var(--s3);
+  overflow-wrap: anywhere;
+}
+
+.incoming-btn.dost-live-end {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s3);
+  min-height: 64px;
+  width: 100%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dost-halo {
     transform: none;

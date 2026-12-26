@@ -71,15 +71,15 @@ export function DostBuddy({ onCall }: { onCall: () => Promise<void> }) {
       await onCall()
     } catch (err) {
       setError(describeError(err))
-      setBusy(false)
     }
+    setBusy(false)
   }
   return (
     <aside className="dost-buddy" aria-label="Dost, our AI friend">
       <DostFace />
       <div className="dost-words">
         <strong>No one free right now? Talk to me.</strong>
-        <span className="muted">I'm Dost, an AI. I like a chat, and I can look things up on the web.</span>
+        <span className="muted">I'm Dost, an AI. I like a chat, any time of day.</span>
         {error && <Notice onClose={() => setError(null)}>{error}</Notice>}
       </div>
       <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => void call()}>

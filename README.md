@@ -50,10 +50,11 @@ The code that calls Sarvam is in [`backend/app/sarvam/`](backend/app/sarvam/). A
 | Document AI (Sarvam Vision) | Reads a shared photo or a one-page PDF |
 | Sarvam Prism | Gives the probability for each care note, and does the safety checks for Dost |
 | Sarvam Dictate | Changes a spoken letter to clean text |
+| Voice Agents | Runs the hands-free call with Dost, our AI friend |
 
 ## Test the live app
 
-**If you are alone:** open the live app, enter a name and select **Start a call**. Then select **Talk to Dost, our AI**. Speak in your language. Dost answers in a different language, and you get the translation.
+**If you are alone:** open the live app, enter a name and select **Call Dost** at the foot of the page. Talk in your language, with no button to hold. Dost answers aloud and the call is written down as you go. To hear a translated call, select **Start a call** and then **Talk to Dost, our AI**. There, Dost answers in a different language and you get the translation.
 
 **With two devices:**
 
@@ -104,7 +105,7 @@ Saath also limits its cost in these ways:
 You need Docker and a Sarvam API key.
 
 1. Copy the settings file: `cp .env.example .env`
-2. Set `SARVAM_API_KEY` in `.env`.
+2. Set `SARVAM_API_KEY` in `.env`. The hands-free call with Dost also needs `SARVAM_AGENTS_API_KEY` and your own agent's address in `backend/app/routes/dost_live.py`.
 3. Start Saath: `docker compose up --build`
 4. Open http://localhost:8030.
 

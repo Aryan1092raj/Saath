@@ -324,6 +324,9 @@ def delete_account_rows(db: Database, audio_dir: Path, user_id: int) -> dict:
 
         counts["chat_messages"] = delete_chats(c, user_id)
         counts["family_times"] = delete_family_times(c, user_id)
+        from .cowork import delete_user_rows as delete_cowork_key
+
+        counts["cowork_key"] = delete_cowork_key(c, user_id)
         # Nobody else was in a call with Dost (AI), so there is no one to keep its words for.
         for code in solo_rooms(c, user_id):
             run("companion_calls", "UPDATE rooms SET status = 'ended', ended_at = COALESCE(ended_at, ?) WHERE code = ?",

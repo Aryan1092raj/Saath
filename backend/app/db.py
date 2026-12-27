@@ -187,6 +187,9 @@ class Database:
             from .companion import init_schema as init_companions  # Dost (AI)
 
             init_companions(c)
+            from .routes.cowork import init_schema as init_cowork  # keys for the Sarvam Cowork connector
+
+            init_cowork(c)
 
     @staticmethod
     def _migrate(c: sqlite3.Connection) -> None:

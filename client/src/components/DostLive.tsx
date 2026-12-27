@@ -20,6 +20,13 @@ const UNKNOWN = 'not known' // the agent's prompt skips a detail that says this
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
+/** Shown beside the call on a laptop, for someone who does not know how to start. */
+const IDEAS = [
+  "I want to call home, but I don't know what to say.",
+  'Tell me a short story from a village.',
+  'How do I say "I miss you" in Tamil?',
+]
+
 /** What Dost may know before it says hello. A slow or failed answer never holds the call up. */
 async function aboutCaller(id: User['id'], name: string): Promise<Record<string, string>> {
   const late = new Promise<[]>((done) => window.setTimeout(() => done([]), 3000))
@@ -52,6 +59,7 @@ export function DostLive({ user, onClose, onAgain }: { user: User; onClose: () =
   const voice = useRef<() => number>(() => 0)
   const audioRef = useRef<{ output: (chunk: Uint8Array, rate?: number) => Promise<void>; interrupt: () => void } | null>(null)
   const hushed = useRef(false)
+  const stoppedReply = useRef(false)
   const said = useRef<Line[]>([])
 
   useAwake(true)
@@ -65,6 +73,7 @@ export function DostLive({ user, onClose, onAgain }: { user: User; onClose: () =
     let firstTranscript = true
     let hasDostTranscript = false
     hushed.current = false
+    stoppedReply.current = false
     audioRef.current = null
     setAgentState('')
     setSpeechPending(false)
@@ -77,14 +86,18 @@ export function DostLive({ user, onClose, onAgain }: { user: User; onClose: () =
     const finish = () => {
       if (ending) return
       ending = true
-      void stop().then(() => alive && setState('ended'))
+      setState('ended')
+      void stop()
       keep()
     }
+    const offline = () => finish()
+    window.addEventListener('offline', offline)
     const heard = (role: Line['role'], text: string) => {
       const line = text.trim()
       if (!alive || !line) return
       if (role === 'user') {
         hushed.current = false
+        stoppedReply.current = false
         hasDostTranscript = false
       }
       if (role === 'dost') {
@@ -121,7 +134,7 @@ export function DostLive({ user, onClose, onAgain }: { user: User; onClose: () =
         // Asked for here, because the SDK hides a blocked microphone.
         navigator.mediaDevices.getUserMedia({ audio: true }).then((mic) => mic.getTracks().forEach((t) => t.stop())),
       ])
-      if (!alive) return
+      if (!alive || ending) return
       let connected = () => {}
       const up = new Promise<'up'>((done) => (connected = () => done('up')))
       const audio = new sdk.BrowserAudioInterface()
@@ -157,6 +170,7 @@ export function DostLive({ user, onClose, onAgain }: { user: User; onClose: () =
         transcriptCallback: async ({ role, content }) => heard(role === 'user' ? 'user' : 'dost', content),
         // startCallback comes before there is a connection, so it can't say the call is live.
         stateCallback: (s) => {
+          if (s === sdk.AgentState.SPEAKING && stoppedReply.current) return
           setAgentState(s)
           if (s === sdk.AgentState.SPEAKING) setSpeechPending(!hasDostTranscript)
           if (s === sdk.AgentState.LISTENING) setSpeechPending(false)
@@ -169,14 +183,14 @@ export function DostLive({ user, onClose, onAgain }: { user: User; onClose: () =
       let stopping: Promise<void> | null = null
       stop = () => (stopping ??= agent.stop().catch(() => {}))
       await agent.start()
-      if (!alive) return void (await stop())
+      if (!alive || ending) return void (await stop())
       const down = agent.waitForDisconnect().then(() => 'down' as const)
       const late = new Promise<'late'>((done) => window.setTimeout(() => done('late'), 15_000))
       if ((await Promise.race([up, down, late])) !== 'up') {
         stop()
         throw new Error('timeout')
       }
-      if (alive) setState('live')
+      if (alive && !ending) setState('live')
       // Any ending, a dropped network included: say so and let the microphone go.
       void down.then(finish)
     }
@@ -198,6 +212,7 @@ export function DostLive({ user, onClose, onAgain }: { user: User; onClose: () =
     })
     return () => {
       alive = false
+      window.removeEventListener('offline', offline)
       void stop()
       audioRef.current = null
       keep()
@@ -249,22 +264,37 @@ export function DostLive({ user, onClose, onAgain }: { user: User; onClose: () =
             </span>
           )}
         </header>
-        <div className="video-stage" data-count={1}>
+        <div className="video-stage dost-live-stage" data-count={1}>
           <figure className="video-tile dost">
             <DostFace getLevel={getLevel} mood={state === 'live' ? 'listening' : state === 'ended' ? 'resting' : 'idle'} />
           </figure>
         </div>
+        <p
+          className="muted dost-live-state"
+          data-mode={state === 'connecting' ? 'calling' : state === 'ended' ? 'ended' : agentState === 'speaking' && !stoppedReply.current ? 'speaking' : 'listening'}
+          role="status"
+        >
+          {state === 'connecting'
+            ? 'Calling…'
+            : state === 'ended'
+              ? 'Call ended'
+              : agentState === 'speaking' && !stoppedReply.current
+                ? 'Dost is talking...'
+                : agentState === 'listening' || stoppedReply.current
+                  ? 'Your turn. Just talk.'
+                  : 'Just talk. Dost is listening.'}
+        </p>
         {error && (
-          <p className="dost-live-alert" role="alert">
+          <p className="dost-live-alert dost-live-message" role="alert">
             {error}
           </p>
         )}
         {crisis && (
-          <p className="dost-live-alert" role="alert" lang={htmlLang(lang)}>
+          <p className="dost-live-alert dost-live-message" role="alert" lang={htmlLang(lang)}>
             {crisis}
           </p>
         )}
-        <div className="feed" ref={log} role="log" aria-label="What was said">
+        {(lines.length > 0 || (state === 'live' && speechPending)) && <div className="feed dost-live-feed" ref={log} role="log" aria-label="What was said">
           {lines.map((l) => (
             <p key={l.id} className={`bubble ${l.role === 'user' ? 'mine user' : 'dost'}`}>
               <strong className="who">{l.role === 'user' ? 'You' : 'Dost'}</strong>
@@ -273,28 +303,29 @@ export function DostLive({ user, onClose, onAgain }: { user: User; onClose: () =
             </p>
           ))}
           {state === 'live' && speechPending && (
-            <p className="bubble dost"><strong className="who">Dost</strong><span className="said">Dost is talking...</span></p>
+            <p className="bubble dost"><strong className="who">Dost</strong><span className="said">Waiting for Dost’s words…</span></p>
           )}
-        </div>
-        <p className="muted dost-live-state" role="status">
-          {state === 'connecting'
-            ? 'Calling…'
-            : state === 'ended'
-              ? 'Call ended'
-              : agentState === 'speaking'
-                ? 'Dost is talking...'
-                : agentState === 'listening'
-                  ? 'Your turn. Just talk.'
-                  : 'Just talk. Dost is listening.'}
-        </p>
-        <div className="call-actions">
+        </div>}
+        <aside className="dost-live-ideas" aria-label="Things you can say">
+          <h3>You can say</h3>
+          <ul>
+            {IDEAS.map((idea) => (
+              <li key={idea}>{idea}</li>
+            ))}
+          </ul>
+        </aside>
+        <div className="call-actions dost-live-actions" data-state={state}>
           {state === 'live' && agentState === 'speaking' && (
             <button
               type="button"
               className="btn btn-ghost"
               onClick={() => {
+                stoppedReply.current = true
                 hushed.current = true
                 audioRef.current?.interrupt()
+                setAgentState('listening')
+                setSpeechPending(false)
+                button.current?.focus()
               }}
             >
               Stop talking

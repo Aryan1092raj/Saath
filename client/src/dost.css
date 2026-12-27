@@ -101,85 +101,292 @@ html:not([data-easy='1']) .call:has(> .video-stage[data-count='1'] > .dost) .fee
   position: fixed;
   inset: 0;
   z-index: 950;
-  display: flex;
-  justify-content: center;
-  overflow-y: auto;
+  display: grid;
+  place-items: stretch center;
+  overflow: auto;
   background: var(--bg);
-  padding: env(safe-area-inset-top) max(var(--s4), env(safe-area-inset-right))
-    max(var(--s4), env(safe-area-inset-bottom)) max(var(--s4), env(safe-area-inset-left));
+  padding: max(var(--s3), env(safe-area-inset-top)) max(var(--s4), env(safe-area-inset-right))
+    max(var(--s3), env(safe-area-inset-bottom)) max(var(--s4), env(safe-area-inset-left));
 }
 
 .dost-room > .call {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
   width: 100%;
-  max-width: 760px;
+  max-width: 960px;
+  height: 100%;
   min-height: 0;
   margin: 0 auto;
 }
 
-.dost-room .video-stage {
-  align-self: center;
-  width: min(100%, 420px);
-  height: clamp(150px, 30dvh, 250px);
-}
-
-.dost-room .call:has(.video-stage[data-count='1'] > .dost) .video-stage {
-  flex: none;
-  height: clamp(150px, 30dvh, 250px);
-}
-
-.dost-room .feed {
-  align-self: center;
-  width: min(100%, 640px);
-  min-height: 96px;
-}
-
-.dost-room .call-actions {
-  align-self: center;
-  width: min(100%, 420px);
-  margin-top: auto;
-}
-
 .dost-room .call-head {
   justify-content: space-between;
+  height: 48px;
+  margin-bottom: var(--s3);
 }
 
 .dost-room .call-head h2 {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
+}
+
+.dost-room .video-stage.dost-live-stage {
+  align-self: stretch;
+  width: 100%;
+  height: clamp(190px, 38dvh, 310px);
+  padding: 0;
+  margin: 0;
+}
+
+.dost-room .call:has(.video-stage[data-count='1'] > .dost) .video-stage {
+  flex: none;
+  height: clamp(190px, 38dvh, 310px);
+}
+
+.dost-room .video-tile.dost {
+  width: 100%;
+  border-radius: 22px;
+}
+
+.dost-room .dost-live-state {
+  flex: none;
+  min-height: 28px;
+  margin: var(--s2) 0 var(--s3);
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 650;
+  text-align: center;
+}
+
+.dost-room .dost-live-state[role='status']::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 9px 2px 0;
+  border-radius: 50%;
+  background: var(--text-3);
+}
+
+.dost-room .dost-live-state[data-mode='speaking']::before {
+  height: 12px;
+  border-radius: 4px;
+  background: var(--primary);
+  animation: dost-speaking 700ms ease-in-out infinite alternate;
+}
+
+.dost-room .dost-live-state[data-mode='listening']::before {
+  outline: 2px solid color-mix(in srgb, var(--you) 34%, transparent);
+  outline-offset: 3px;
+  background: var(--you);
+}
+
+.dost-room .dost-live-state[data-mode='ended']::before,
+.dost-room .dost-live-state[data-mode='calling']::before {
+  background: var(--danger);
+}
+
+@keyframes dost-speaking {
+  to { transform: scaleY(0.45); }
+}
+
+.dost-room .dost-live-message {
+  flex: none;
+  margin: 0 0 var(--s2);
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--danger) 48%, var(--line-2));
+  background: var(--danger-tint);
+}
+
+.dost-room .dost-live-feed {
+  align-self: stretch;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: var(--s1) 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  overscroll-behavior: contain;
 }
 
 .dost-room .bubble {
   display: grid;
-  gap: 2px;
+  gap: 3px;
   margin: 0;
+  padding: var(--s2) var(--s3);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.dost-room .bubble:last-child {
+  background: var(--you-tint);
 }
 
 .dost-room .bubble.mine {
-  background: color-mix(in srgb, var(--you) 20%, var(--bg));
+  background: color-mix(in srgb, var(--you) 18%, var(--surface));
+}
+
+.dost-room .bubble .who {
+  color: var(--text-2);
+  font-size: 0.78rem;
 }
 
 .dost-room .said {
-  font-size: 1.125rem;
+  font-size: 1.04rem;
   line-height: 1.45;
   font-weight: 500;
 }
 
-.dost-live-state {
-  margin: var(--s2) 0 0;
-  text-align: center;
+.dost-room .bubble:last-child .said {
+  font-size: 1.14rem;
+  font-weight: 650;
 }
 
-.dost-live-alert {
-  margin: 0 0 var(--s3);
-  padding: var(--s3) var(--s4);
-  border: 1px solid var(--line-2);
-  border-radius: 16px;
-  background: var(--surface-2);
-  font-weight: 600;
+.dost-room .dost-live-actions {
+  flex: none;
+  justify-content: center;
+  width: 100%;
+  gap: var(--s3);
+  margin-top: auto;
+  padding-top: var(--s3);
+}
+
+.dost-room .dost-live-actions .btn {
+  flex: 0 1 220px;
+  min-height: 48px;
+  justify-content: center;
+}
+
+.dost-room .dost-live-actions .btn-ghost {
+  visibility: hidden;
+}
+
+.dost-room:has(.dost-live-actions .btn-ghost) .dost-live-actions .btn-ghost {
+  visibility: visible;
+}
+
+.dost-room .dost-live-actions[data-state='live']:not(:has(.btn-ghost))::before {
+  content: '';
+  flex: 0 1 220px;
+  visibility: hidden;
+}
+
+@media (max-width: 600px) {
+  .dost-room {
+    padding-right: max(var(--s3), env(safe-area-inset-right));
+    padding-left: max(var(--s3), env(safe-area-inset-left));
+  }
+
+  .dost-room .video-stage.dost-live-stage,
+  .dost-room .call:has(.video-stage[data-count='1'] > .dost) .video-stage {
+    height: clamp(170px, 28dvh, 224px);
+  }
+
+  .dost-room .dost-live-actions {
+    gap: var(--s2);
+  }
+
+  .dost-room .dost-live-actions .btn,
+  .dost-room .dost-live-actions[data-state='live']:not(:has(.btn-ghost))::before {
+    flex-basis: 0;
+    min-width: 0;
+  }
+
+  .dost-room .dost-live-actions .btn {
+    flex: 1;
+  }
+}
+
+@media (max-width: 600px) and (max-height: 680px) and (orientation: portrait) {
+  .dost-room .call-head {
+    height: 40px;
+    margin-bottom: var(--s2);
+  }
+
+  .dost-room .video-stage.dost-live-stage,
+  .dost-room .call:has(.video-stage[data-count='1'] > .dost) .video-stage {
+    height: 155px;
+  }
+
+  .dost-room .dost-live-state {
+    margin: var(--s1) 0;
+  }
+}
+
+.dost-room .bubble.dost {
+  background: var(--surface);
+}
+
+.dost-live-ideas {
+  display: none;
+}
+
+@media (min-width: 1000px) and (min-height: 421px) {
+  .dost-room > .call {
+    display: grid;
+    max-width: 1320px;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas: 'head head' 'stage alert' 'stage feed' 'stage ideas' 'status actions';
+    column-gap: var(--s5);
+  }
+
+  .dost-room .call-head { grid-area: head; }
+  .dost-room .call:has(.video-stage[data-count='1'] > .dost) .video-stage.dost-live-stage { grid-area: stage; width: 100%; max-width: none; height: 100%; align-self: stretch; }
+  .dost-room .dost-live-message { grid-area: alert; }
+  .dost-room .dost-live-feed { grid-area: feed; }
+  .dost-room .dost-live-state { grid-area: status; align-self: center; margin: 0; font-size: 1.25rem; }
+  .dost-room .dost-live-actions { grid-area: actions; width: 100%; max-width: none; }
+
+  .dost-live-ideas {
+    display: block;
+    grid-area: ideas;
+    padding: var(--s4) 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .dost-live-ideas h3 {
+    margin: 0 0 var(--s2);
+    font-size: 1rem;
+  }
+
+  .dost-live-ideas ul {
+    display: grid;
+    gap: var(--s2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--text-2);
+  }
+}
+
+@media (max-height: 420px) and (orientation: landscape) {
+  .dost-room > .call {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: 'head head' 'stage feed' 'status alert' 'actions actions';
+    column-gap: var(--s4);
+    align-content: stretch;
+  }
+
+  .dost-room .call-head { grid-area: head; height: 34px; margin: 0 0 var(--s2); }
+  .dost-room .video-stage.dost-live-stage,
+  .dost-room .call:has(.video-stage[data-count='1'] > .dost) .video-stage { grid-area: stage; width: 100%; height: auto; min-height: 0; }
+  .dost-room .dost-live-feed { grid-area: feed; min-height: 0; }
+  .dost-room .dost-live-state { grid-area: status; margin: var(--s1) 0; }
+  .dost-room .dost-live-message { grid-area: alert; margin: var(--s1) 0; }
+  .dost-room .dost-live-actions { grid-area: actions; padding-top: var(--s1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .dost-buddy .dost-face {
+    animation: none;
+  }
+
+  .dost-room .dost-live-state::before {
     animation: none;
   }
 }

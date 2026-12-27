@@ -196,6 +196,35 @@ it('can stop Dost and lets the next reply start without leaking queued audio', a
   expect(sdk.played).toHaveBeenCalledTimes(2)
 })
 
+it('returns the status to the caller after stopping and ignores the stopped reply callbacks', async () => {
+  const options = await call()
+  await act(async () => options.stateCallback('connected'))
+  await act(async () => options.stateCallback('speaking'))
+  act(() => Array.from(container.querySelectorAll('button')).find((b) => b.textContent?.includes('Stop talking'))!.click())
+  expect(status()).toBe('Your turn. Just talk.')
+  expect(Array.from(container.querySelectorAll('button')).some((b) => b.textContent?.includes('Stop talking'))).toBe(false)
+  await act(async () => options.stateCallback('speaking'))
+  expect(status()).toBe('Your turn. Just talk.')
+  await act(async () => {
+    await options.transcriptCallback({ role: 'user', content: 'I have another question' })
+    options.stateCallback('speaking')
+  })
+  expect(status()).toBe('Dost is talking...')
+  expect(Array.from(container.querySelectorAll('button')).some((b) => b.textContent?.includes('Stop talking'))).toBe(true)
+})
+
+it('ends immediately on offline even when SDK stop never settles', async () => {
+  const options = await call()
+  await act(async () => options.stateCallback('connected'))
+  sdk.stop.mockImplementation(() => new Promise<void>(() => {}))
+  await act(async () => window.dispatchEvent(new Event('offline')))
+  expect(status()).toBe('Call ended')
+  expect(Array.from(container.querySelectorAll('button')).some((b) => b.textContent?.includes('Call again'))).toBe(true)
+  expect(sdk.stop).toHaveBeenCalled()
+  act(() => root.unmount())
+  root = createRoot(container)
+})
+
 it('offers Call again after a disconnect', async () => {
   const onAgain = vi.fn()
   await act(async () => root.render(<DostLive user={ME} onClose={onClose} onAgain={onAgain} />))
@@ -227,6 +256,15 @@ it('offers Call again after Dost ends the call', async () => {
   await act(async () => options.endCallback())
   expect(status()).toContain('Call ended')
   expect(Array.from(container.querySelectorAll('button')).some((b) => b.textContent?.includes('Call again'))).toBe(true)
+  expect(sdk.stop).toHaveBeenCalled()
+})
+
+it('stays ended when the network drops before the call connects', async () => {
+  const options = await call()
+  await act(async () => void window.dispatchEvent(new Event('offline')))
+  expect(status()).toBe('Call ended')
+  await act(async () => options.stateCallback('connected'))
+  expect(status()).toBe('Call ended')
   expect(sdk.stop).toHaveBeenCalled()
 })
 

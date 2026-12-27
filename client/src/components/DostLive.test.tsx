@@ -14,13 +14,20 @@ interface Options {
   config: { agent_variables: Record<string, string> }
   stateCallback: (s: string) => void
   transcriptCallback: (m: { role: string; content: string }) => Promise<void>
+  endCallback: () => Promise<void>
 }
-const sdk = vi.hoisted(() => ({ options: null as unknown, stop: vi.fn(async () => {}), drop: () => {}, start: async () => {} }))
+const sdk = vi.hoisted(() => ({ options: null as unknown, stop: vi.fn(async () => {}), drop: () => {}, start: async () => {}, audio: null as null | { output: (chunk: Uint8Array, rate?: number) => Promise<void>; interrupt: () => void }, played: vi.fn(async () => {}), interrupted: vi.fn() }))
 
 vi.mock('@sarvam/voice-agents-sdk/browser', () => ({
   InteractionType: { CALL: 'call' },
-  AgentState: { CONNECTED: 'connected' },
-  BrowserAudioInterface: class {},
+  AgentState: { CONNECTED: 'connected', SPEAKING: 'speaking', LISTENING: 'listening' },
+  BrowserAudioInterface: class {
+    output = sdk.played
+    interrupt = sdk.interrupted
+    constructor() {
+      sdk.audio = this
+    }
+  },
   ConversationAgent: class {
     constructor(options: unknown) {
       sdk.options = options
@@ -64,7 +71,7 @@ afterEach(() => {
 })
 
 async function call(user = ME) {
-  await act(async () => root.render(<DostLive user={user} onClose={onClose} />))
+  await act(async () => root.render(<DostLive user={user} onClose={onClose} onAgain={vi.fn()} />))
   await act(async () => vi.waitFor(() => expect(sdk.options).not.toBeNull()))
   return sdk.options as Options
 }
@@ -106,6 +113,9 @@ it('tells Dost who is calling, and nothing about a guest', async () => {
   act(() => root.unmount())
   root = createRoot(container)
   sdk.options = null
+  sdk.audio = null
+  sdk.played.mockClear()
+  sdk.interrupted.mockClear()
   vi.mocked(api.nextCall).mockRejectedValue(new Error('offline'))
   expect(Object.values((await call({ ...ME, name: 'Guest' })).config.agent_variables)).toEqual(Array(4).fill('not known'))
 })
@@ -136,7 +146,7 @@ it('checks a line again when the first safety check fails', async () => {
 
 it('never says it is listening when the microphone is blocked', async () => {
   mic.mockRejectedValue(Object.assign(new Error('no'), { name: 'NotAllowedError' }))
-  await act(async () => root.render(<DostLive user={ME} onClose={onClose} />))
+  await act(async () => root.render(<DostLive user={ME} onClose={onClose} onAgain={vi.fn()} />))
   await act(async () => vi.waitFor(() => expect(alertText()).toContain('needs your microphone')))
   expect(status()).toBe('Call ended')
   expect(sdk.options).toBeNull()
@@ -148,7 +158,7 @@ it('gives up after 15 seconds without a connection', async () => {
   root = createRoot(container)
   sdk.options = null
   vi.useFakeTimers()
-  await act(async () => root.render(<DostLive user={ME} onClose={onClose} />))
+  await act(async () => root.render(<DostLive user={ME} onClose={onClose} onAgain={vi.fn()} />))
   await act(async () => vi.advanceTimersByTimeAsync(14_000))
   expect(status()).toBe('Calling…')
   await act(async () => vi.advanceTimersByTimeAsync(5_000))
@@ -162,6 +172,61 @@ it('says the call ended when the network drops', async () => {
   expect(status()).toContain('listening')
   await act(async () => sdk.drop())
   expect(status()).toContain('Call ended')
+  expect(sdk.stop).toHaveBeenCalled()
+})
+
+it('can stop Dost and lets the next reply start without leaking queued audio', async () => {
+  const options = await call()
+  await act(async () => options.stateCallback('connected'))
+  await act(async () => options.stateCallback('speaking'))
+  expect(container.textContent).toContain('Dost is talking...')
+  expect(container.textContent).toContain('Stop talking')
+
+  const audio = sdk.audio!
+  await act(async () => audio.output(new Uint8Array([0, 0])))
+  act(() => Array.from(container.querySelectorAll('button')).find((b) => b.textContent?.includes('Stop talking'))!.click())
+  expect(sdk.interrupted).toHaveBeenCalledOnce()
+  await act(async () => audio.output(new Uint8Array([0, 0])))
+  expect(sdk.played).toHaveBeenCalledTimes(1)
+
+  await act(async () => {
+    await options.transcriptCallback({ role: 'user', content: 'Tell me more' })
+    await audio.output(new Uint8Array([0, 0]))
+  })
+  expect(sdk.played).toHaveBeenCalledTimes(2)
+})
+
+it('offers Call again after a disconnect', async () => {
+  const onAgain = vi.fn()
+  await act(async () => root.render(<DostLive user={ME} onClose={onClose} onAgain={onAgain} />))
+  await act(async () => vi.waitFor(() => expect(sdk.options).not.toBeNull()))
+  const options = sdk.options as Options
+  await act(async () => {
+    options.stateCallback('connected')
+    await sdk.drop()
+  })
+  const again = Array.from(container.querySelectorAll('button')).find((b) => b.textContent?.includes('Call again'))
+  const close = Array.from(container.querySelectorAll('button')).find((b) => b.textContent?.includes('Close'))
+  expect(again).toBeTruthy()
+  close!.focus()
+  const forward = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Tab' })
+  container.querySelector('[role=dialog]')!.dispatchEvent(forward)
+  expect(forward.defaultPrevented).toBe(true)
+  expect(document.activeElement).toBe(again)
+  const backward = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Tab', shiftKey: true })
+  container.querySelector('[role=dialog]')!.dispatchEvent(backward)
+  expect(document.activeElement).toBe(close)
+  act(() => again!.click())
+  expect(onAgain).toHaveBeenCalledOnce()
+  expect(sdk.stop).toHaveBeenCalled()
+})
+
+it('offers Call again after Dost ends the call', async () => {
+  await call()
+  const options = sdk.options as Options
+  await act(async () => options.endCallback())
+  expect(status()).toContain('Call ended')
+  expect(Array.from(container.querySelectorAll('button')).some((b) => b.textContent?.includes('Call again'))).toBe(true)
   expect(sdk.stop).toHaveBeenCalled()
 })
 

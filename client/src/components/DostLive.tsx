@@ -5,8 +5,9 @@ import { familyApi } from '../lib/familyApi'
 import { followVoice } from '../lib/dostVoice'
 import { htmlLang, langInfo } from '../lib/languages'
 import { authInit } from '../lib/session'
+import { useAwake } from '../hooks/useAwake'
 import { DostFace } from './Dost'
-import { PhoneOffIcon } from './Icons'
+import { PhoneIcon, PhoneOffIcon } from './Icons'
 
 interface Line {
   id: number
@@ -36,7 +37,7 @@ async function aboutCaller(id: User['id'], name: string): Promise<Record<string,
 }
 
 /** A hands-free call with Dost: you talk, Dost answers, and both are written down as you go. */
-export function DostLive({ user, onClose }: { user: User; onClose: () => void }) {
+export function DostLive({ user, onClose, onAgain }: { user: User; onClose: () => void; onAgain: () => void }) {
   const { id: userId, name: userName, language: lang } = user
   const titleId = useId()
   const [state, setState] = useState<'connecting' | 'live' | 'ended'>('connecting')
@@ -44,24 +45,56 @@ export function DostLive({ user, onClose }: { user: User; onClose: () => void })
   const [crisis, setCrisis] = useState<string | null>(null)
   const [lines, setLines] = useState<Line[]>([])
   const [seconds, setSeconds] = useState(0)
+  const [agentState, setAgentState] = useState('')
+  const [speechPending, setSpeechPending] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
   const log = useRef<HTMLDivElement>(null)
   const voice = useRef<() => number>(() => 0)
+  const audioRef = useRef<{ output: (chunk: Uint8Array, rate?: number) => Promise<void>; interrupt: () => void } | null>(null)
+  const hushed = useRef(false)
   const said = useRef<Line[]>([])
+
+  useAwake(true)
 
   useEffect(() => {
     let alive = true
     let nextId = 0
-    let stop = () => {}
+    let stop: () => Promise<void> = async () => {}
+    let ending = false
+    let firstAudio = true
+    let firstTranscript = true
+    let hasDostTranscript = false
+    hushed.current = false
+    audioRef.current = null
+    setAgentState('')
+    setSpeechPending(false)
     said.current = []
     const keep = () => {
       const all = said.current
       said.current = []
       if (all.some((l) => l.role === 'user')) dostLiveApi.keepNotes(all).catch(() => {}) // the call was fine without them
     }
+    const finish = () => {
+      if (ending) return
+      ending = true
+      void stop().then(() => alive && setState('ended'))
+      keep()
+    }
     const heard = (role: Line['role'], text: string) => {
       const line = text.trim()
       if (!alive || !line) return
+      if (role === 'user') {
+        hushed.current = false
+        hasDostTranscript = false
+      }
+      if (role === 'dost') {
+        hasDostTranscript = true
+        setSpeechPending(false)
+      }
+      if (firstTranscript) {
+        firstTranscript = false
+        console.debug('Dost transcript', performance.now())
+      }
       const id = nextId++
       const add = (all: Line[]): Line[] => {
         // Someone who goes on after a short pause is sent again from the start, so the longer line wins.
@@ -93,6 +126,15 @@ export function DostLive({ user, onClose }: { user: User; onClose: () => void })
       const up = new Promise<'up'>((done) => (connected = () => done('up')))
       const audio = new sdk.BrowserAudioInterface()
       voice.current = followVoice(audio)
+      const play = audio.output.bind(audio)
+      audio.output = async (chunk, rate) => {
+        if (firstAudio) {
+          firstAudio = false
+          console.debug('Dost first audio', performance.now())
+        }
+        if (!hushed.current) await play(chunk, rate)
+      }
+      audioRef.current = audio
       const agent = new sdk.ConversationAgent({
         // Our server adds the real key, agent and person; see backend/app/routes/dost_live.py.
         apiKey: 'on-the-server',
@@ -115,15 +157,19 @@ export function DostLive({ user, onClose }: { user: User; onClose: () => void })
         transcriptCallback: async ({ role, content }) => heard(role === 'user' ? 'user' : 'dost', content),
         // startCallback comes before there is a connection, so it can't say the call is live.
         stateCallback: (s) => {
+          setAgentState(s)
+          if (s === sdk.AgentState.SPEAKING) setSpeechPending(!hasDostTranscript)
+          if (s === sdk.AgentState.LISTENING) setSpeechPending(false)
           if (s === sdk.AgentState.CONNECTED) connected()
         },
         endCallback: async () => {
-          if (alive) setState('ended')
+          finish()
         },
       })
-      stop = () => void agent.stop().catch(() => {})
+      let stopping: Promise<void> | null = null
+      stop = () => (stopping ??= agent.stop().catch(() => {}))
       await agent.start()
-      if (!alive) return stop()
+      if (!alive) return void (await stop())
       const down = agent.waitForDisconnect().then(() => 'down' as const)
       const late = new Promise<'late'>((done) => window.setTimeout(() => done('late'), 15_000))
       if ((await Promise.race([up, down, late])) !== 'up') {
@@ -132,11 +178,7 @@ export function DostLive({ user, onClose }: { user: User; onClose: () => void })
       }
       if (alive) setState('live')
       // Any ending, a dropped network included: say so and let the microphone go.
-      void down.then(() => {
-        if (alive) setState('ended')
-        stop()
-        keep()
-      })
+      void down.then(finish)
     }
     connect().catch((err: unknown) => {
       if (!alive) return
@@ -156,7 +198,8 @@ export function DostLive({ user, onClose }: { user: User; onClose: () => void })
     })
     return () => {
       alive = false
-      stop()
+      void stop()
+      audioRef.current = null
       keep()
     }
   }, [lang, userId, userName])
@@ -181,7 +224,18 @@ export function DostLive({ user, onClose }: { user: User; onClose: () => void })
 
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === 'Escape') onClose()
-    else if (e.key === 'Tab') e.preventDefault() // the one button is the only stop
+    else if (e.key === 'Tab') {
+      const buttons = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('button:not([disabled])'))
+      const first = buttons[0]
+      const last = buttons.at(-1)
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last?.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first?.focus()
+      }
+    }
   }
 
   return (
@@ -218,11 +272,39 @@ export function DostLive({ user, onClose }: { user: User; onClose: () => void })
               {l.translation && <span className="muted">{l.translation}</span>}
             </p>
           ))}
+          {state === 'live' && speechPending && (
+            <p className="bubble dost"><strong className="who">Dost</strong><span className="said">Dost is talking...</span></p>
+          )}
         </div>
         <p className="muted dost-live-state" role="status">
-          {state === 'connecting' ? 'Calling…' : state === 'live' ? 'Just talk. Dost is listening.' : 'Call ended'}
+          {state === 'connecting'
+            ? 'Calling…'
+            : state === 'ended'
+              ? 'Call ended'
+              : agentState === 'speaking'
+                ? 'Dost is talking...'
+                : agentState === 'listening'
+                  ? 'Your turn. Just talk.'
+                  : 'Just talk. Dost is listening.'}
         </p>
         <div className="call-actions">
+          {state === 'live' && agentState === 'speaking' && (
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => {
+                hushed.current = true
+                audioRef.current?.interrupt()
+              }}
+            >
+              Stop talking
+            </button>
+          )}
+          {state === 'ended' && (
+            <button type="button" className="btn btn-primary" onClick={onAgain}>
+              <PhoneIcon /> Call again
+            </button>
+          )}
           <button ref={button} type="button" className="btn btn-danger" onClick={onClose}>
             <PhoneOffIcon /> {state === 'ended' ? 'Close' : 'End call'}
           </button>

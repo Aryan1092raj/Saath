@@ -102,6 +102,8 @@ html:not([data-easy='1']) .call:has(> .video-stage[data-count='1'] > .dost) .fee
   inset: 0;
   z-index: 950;
   display: flex;
+  justify-content: center;
+  overflow-y: auto;
   background: var(--bg);
   padding: env(safe-area-inset-top) max(var(--s4), env(safe-area-inset-right))
     max(var(--s4), env(safe-area-inset-bottom)) max(var(--s4), env(safe-area-inset-left));
@@ -110,7 +112,31 @@ html:not([data-easy='1']) .call:has(> .video-stage[data-count='1'] > .dost) .fee
 .dost-room > .call {
   width: 100%;
   max-width: 760px;
+  min-height: 0;
   margin: 0 auto;
+}
+
+.dost-room .video-stage {
+  align-self: center;
+  width: min(100%, 420px);
+  height: clamp(150px, 30dvh, 250px);
+}
+
+.dost-room .call:has(.video-stage[data-count='1'] > .dost) .video-stage {
+  flex: none;
+  height: clamp(150px, 30dvh, 250px);
+}
+
+.dost-room .feed {
+  align-self: center;
+  width: min(100%, 640px);
+  min-height: 96px;
+}
+
+.dost-room .call-actions {
+  align-self: center;
+  width: min(100%, 420px);
+  margin-top: auto;
 }
 
 .dost-room .call-head {

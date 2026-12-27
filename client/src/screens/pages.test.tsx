@@ -2,8 +2,9 @@
 import '../test/failOnConsole'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../App'
+import { loadRest } from './later'
 import { setFetcher } from '../lib/api'
 import { hasSeenGuide, markGuideSeen } from '../lib/storage'
 import { Faq } from './Faq'
@@ -49,6 +50,8 @@ const button = (text: string) =>
 const press = (key: string) => act(async () => window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })))
 
 const guideTitle = () => container.querySelector('.guide-title')?.textContent ?? ''
+
+beforeAll(async () => void (await loadRest()))
 
 beforeEach(() => {
   localStorage.clear()

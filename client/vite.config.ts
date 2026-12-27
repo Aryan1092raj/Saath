@@ -73,6 +73,7 @@ export default defineConfig(({ mode }) => {
     build: {
       outDir: 'dist',
       emptyOutDir: true,
+      sourcemap: true,
       // three.js and the 3D scenes load lazily after first paint, in their own chunk.
       chunkSizeWarningLimit: 1000,
     },

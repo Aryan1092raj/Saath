@@ -2,8 +2,9 @@
 import './test/failOnConsole'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from './App'
+import { loadRest } from './screens/later'
 import { saveSession } from './lib/session'
 import { applyEasy } from './lib/elderApi'
 
@@ -15,6 +16,8 @@ const json = (status: number, body: unknown) =>
 let easyOnServer = true
 let container: HTMLDivElement
 let root: Root
+
+beforeAll(async () => void (await loadRest()))
 
 beforeEach(() => {
   localStorage.clear()

@@ -3,9 +3,10 @@ import './test/failOnConsole'
 import { allowConsole } from './test/failOnConsole'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import eventsPy from '../../backend/app/routes/events.py?raw'
 import { App } from './App'
+import { loadRest } from './screens/later'
 import { setFetcher } from './lib/api'
 import { setAccountFetcher } from './lib/accountApi'
 import {
@@ -55,6 +56,8 @@ const signIn = () =>
 function setNavigator(props: Record<string, unknown>) {
   for (const [k, v] of Object.entries(props)) Object.defineProperty(navigator, k, { value: v, configurable: true })
 }
+
+beforeAll(async () => void (await loadRest()))
 
 beforeEach(() => {
   localStorage.clear()

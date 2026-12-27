@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { api, cleanRoomCode, type Id, type User } from './lib/api'
 import {
   clearUser,
@@ -13,20 +13,36 @@ import { applyTheme, type Theme } from './lib/theme'
 import { Mark } from './components/Mark'
 import { Backdrop } from './components/Decor'
 import { GearIcon, MoonIcon, SunIcon } from './components/Icons'
+import {
+  CallRoom,
+  Care,
+  Chats,
+  Contacts,
+  DostLive,
+  FamilyPage,
+  FamilyTime,
+  Faq,
+  Guide,
+  History,
+  Letters,
+  MemoryBook,
+  NotFound,
+  Notes,
+  Privacy,
+  RecordNote,
+  Schedules,
+  Settings,
+  Summary,
+  Terms,
+  Tour,
+  VoiceSetup,
+  Wishes,
+} from './screens/later'
 import { Welcome } from './screens/Welcome'
-import { VoiceSetup } from './screens/VoiceSetup'
 import { Home } from './screens/Home'
-import { CallRoom, type EndedInfo } from './screens/CallRoom'
-import { Summary } from './screens/Summary'
-import { Guide } from './screens/Guide'
-import { Faq } from './screens/Faq'
-import { Notes } from './screens/Notes'
-import { RecordNote } from './screens/RecordNote'
-import { Letters, type WriteTo } from './screens/Letters'
-import { Care } from './screens/Care'
-import { Wishes, type WishPreset } from './screens/Wishes'
-import { MemoryBook } from './screens/MemoryBook'
-import { Settings } from './screens/Settings'
+import type { EndedInfo } from './screens/CallRoom'
+import type { WriteTo } from './screens/Letters'
+import type { WishPreset } from './screens/Wishes'
 import { Notice } from './components/Notice'
 import { accountApi } from './lib/accountApi'
 import { clearSession, hasLegacySignIn, onSignedOut } from './lib/session'
@@ -36,10 +52,8 @@ import type { NoteTarget } from './lib/familyApi'
 import { withViewTransition } from './hooks/viewTransition'
 import './pages.css'
 import { EasyHome } from './screens/EasyHome'
-import { Schedules } from './screens/Schedules'
-import { FamilyTime } from './screens/FamilyTime'
 import { CallAlerts } from './components/CallAlerts'
-import { Tour, type TourScreen } from './components/Tour'
+import type { TourScreen } from './components/Tour'
 import { Jugnu, jugnuOpen } from './components/Jugnu'
 import { isLowEnd } from './three/support'
 import { OutgoingRing } from './components/OutgoingRing'
@@ -49,18 +63,11 @@ import './easy.css'
 import { isKnownPath, pageFromLocation, pageInPath, type Page } from './lib/routes'
 import { track } from './lib/analytics'
 import { setCanonical } from './lib/seo'
-import { NotFound } from './screens/NotFound'
-import { Privacy, Terms } from './screens/Legal'
 import { TopNav, type NavItem } from './components/TopNav'
-import { FamilyPage } from './screens/FamilyPage'
-import { Chats } from './screens/Chats'
 import { DostBuddy } from './components/Dost'
-import { DostLive } from './components/DostLive'
 import { dostLiveApi } from './lib/dostLiveApi'
 import { familyCode, type Chat } from './lib/chatApi'
 import { contactTarget, isSavedId } from './lib/contactsApi'
-import { Contacts } from './screens/Contacts'
-import { History } from './screens/History'
 import { StorageNotice } from './components/StorageNotice'
 import { Assistant } from './components/Assistant'
 import { OfflineBanner } from './components/OfflineBanner'
@@ -525,253 +532,255 @@ export function App() {
       {!inCall && <StorageNotice onOpenPrivacy={() => openPage('privacy')} />}
 
       <main className={`shell shell-${lost ? 'not-found' : (activePage ?? screen.name)}`} id="main" tabIndex={-1}>
-        {lost && (
-          <div className="screen" key="not-found">
-            <NotFound path={window.location.pathname} onHome={leaveNotFound} onOpenFaq={() => openPage('faq')} />
-          </div>
-        )}
-        {activePage === 'privacy' && (
-          <div className="screen" key="page-privacy">
-            <Privacy onClose={closePage} onOpenTerms={() => openPage('terms')} />
-          </div>
-        )}
-        {activePage === 'terms' && (
-          <div className="screen" key="page-terms">
-            <Terms onClose={closePage} onOpenPrivacy={() => openPage('privacy')} />
-          </div>
-        )}
-        {activePage === 'guide' && (
-          <div className="screen" key="page-guide">
-            <Guide
-              firstTime={false}
-              onDone={(how) => {
-                if (user) markGuideSeen(user.id)
-                setTour(how === 'finished')
-                closePage()
-              }}
-            />
-          </div>
-        )}
-        {activePage === 'faq' && (
-          <div className="screen" key="page-faq">
-            <Faq onClose={closePage} onOpenGuide={() => openPage('guide')} />
-          </div>
-        )}
-        {/* The screen stays mounted under a page, so a half-filled form survives a look at the FAQ. */}
-        <div className="screen" key={screenKey} hidden={activePage !== null || lost}>
-          {screen.name === 'welcome' && signInNote && (
-            <div className="signin-notice">
-              <Notice kind="info" onClose={() => setSignInNote(null)}>
-                {signInNote}
-              </Notice>
+        <Suspense fallback={<p className="muted" role="status">Loading…</p>}>
+          {lost && (
+            <div className="screen" key="not-found">
+              <NotFound path={window.location.pathname} onHome={leaveNotFound} onOpenFaq={() => openPage('faq')} />
             </div>
           )}
-          {screen.name === 'welcome' && contact && !isSavedId(contact) && (
-            <div className="signin-notice">
-              <Notice kind="info">Someone sent you their Saath link. Set up Saath first, then you can add them.</Notice>
+          {activePage === 'privacy' && (
+            <div className="screen" key="page-privacy">
+              <Privacy onClose={closePage} onOpenTerms={() => openPage('terms')} />
             </div>
           )}
-          {screen.name === 'welcome' && (
-            <Welcome
-              invited={pendingRoom}
-              onDemo={startDemo}
-              onDone={(u) => {
-                track('signed_up')
-                updateUser(u)
-                setScreen({ name: 'voice', redo: false })
-              }}
-            />
+          {activePage === 'terms' && (
+            <div className="screen" key="page-terms">
+              <Terms onClose={closePage} onOpenPrivacy={() => openPage('privacy')} />
+            </div>
           )}
-
-          {screen.name === 'voice' && user && !screen.redo && <EasyOffer user={user} easy={easy} onEasyChange={setEasy} />}
-          {screen.name === 'voice' && user && (
-            <VoiceSetup
-              user={user}
-              redo={screen.redo}
-              onDone={(voiceId) => {
-                track('voice_set_up')
-                updateUser({ ...user, voice_id: voiceId })
-                if (screen.redo) setScreen({ name: 'home' })
-                else afterOnboarding()
-              }}
-              onSkip={() => (screen.redo ? setScreen({ name: 'home' }) : afterOnboarding())}
-            />
+          {activePage === 'guide' && (
+            <div className="screen" key="page-guide">
+              <Guide
+                firstTime={false}
+                onDone={(how) => {
+                  if (user) markGuideSeen(user.id)
+                  setTour(how === 'finished')
+                  closePage()
+                }}
+              />
+            </div>
           )}
-
-          {screen.name === 'guide' && user && (
-            <Guide
-              firstTime
-              onDone={(how) => {
-                markGuideSeen(user.id)
-                setTour(how === 'finished')
-                finishOnboarding()
-              }}
-            />
+          {activePage === 'faq' && (
+            <div className="screen" key="page-faq">
+              <Faq onClose={closePage} onOpenGuide={() => openPage('guide')} />
+            </div>
           )}
+          {/* The screen stays mounted under a page, so a half-filled form survives a look at the FAQ. */}
+          <div className="screen" key={screenKey} hidden={activePage !== null || lost}>
+            {screen.name === 'welcome' && signInNote && (
+              <div className="signin-notice">
+                <Notice kind="info" onClose={() => setSignInNote(null)}>
+                  {signInNote}
+                </Notice>
+              </div>
+            )}
+            {screen.name === 'welcome' && contact && !isSavedId(contact) && (
+              <div className="signin-notice">
+                <Notice kind="info">Someone sent you their Saath link. Set up Saath first, then you can add them.</Notice>
+              </div>
+            )}
+            {screen.name === 'welcome' && (
+              <Welcome
+                invited={pendingRoom}
+                onDemo={startDemo}
+                onDone={(u) => {
+                  track('signed_up')
+                  updateUser(u)
+                  setScreen({ name: 'voice', redo: false })
+                }}
+              />
+            )}
 
-          {(screen.name === 'home' || screen.name === 'contacts') && user && easy && (
-            <EasyHome
-              user={user}
-              onEnterCall={(code) => setScreen({ name: 'call', code })}
-              onRinging={onRinging}
-              onOpenSettings={() => setScreen({ name: 'settings' })}
-              link={contact}
-              onLinkUsed={contactUsed}
-            />
-          )}
+            {screen.name === 'voice' && user && !screen.redo && <EasyOffer user={user} easy={easy} onEasyChange={setEasy} />}
+            {screen.name === 'voice' && user && (
+              <VoiceSetup
+                user={user}
+                redo={screen.redo}
+                onDone={(voiceId) => {
+                  track('voice_set_up')
+                  updateUser({ ...user, voice_id: voiceId })
+                  if (screen.redo) setScreen({ name: 'home' })
+                  else afterOnboarding()
+                }}
+                onSkip={() => (screen.redo ? setScreen({ name: 'home' }) : afterOnboarding())}
+              />
+            )}
 
-          {screen.name === 'schedules' && user && <Schedules user={user} initialWith={screen.withId} onBack={() => setScreen({ name: screen.from ?? 'home' })} />}
-          {screen.name === 'family-time' && user && <FamilyTime user={user} onBack={() => setScreen({ name: 'home' })} />}
+            {screen.name === 'guide' && user && (
+              <Guide
+                firstTime
+                onDone={(how) => {
+                  markGuideSeen(user.id)
+                  setTour(how === 'finished')
+                  finishOnboarding()
+                }}
+              />
+            )}
 
-          {screen.name === 'home' && user && !easy && (
-            <Home
-              user={user}
-              onEnterCall={(code) => setScreen({ name: 'call', code })}
-              onRedoVoice={() => setScreen({ name: 'voice', redo: true })}
-              onOpenNotes={() => setScreen({ name: 'notes' })}
-              onOpenChats={() => setScreen({ name: 'chats' })}
-              onRecordNote={(to) => setScreen({ name: 'record-note', to, from: 'home' })}
-              onOpenCare={() => setScreen({ name: 'care' })}
-              onOpenFamily={(id) => setScreen({ name: 'family', focusId: id })}
-              onOpenSchedules={() => setScreen({ name: 'schedules' })}
-              onOpen={(name) => setScreen({ name })}
-              onRinging={onRinging}
-              onSignOut={() => {
-                void accountApi.signOut().catch(() => undefined)
-                signedOut(null)
-              }}
-            />
-          )}
+            {(screen.name === 'home' || screen.name === 'contacts') && user && easy && (
+              <EasyHome
+                user={user}
+                onEnterCall={(code) => setScreen({ name: 'call', code })}
+                onRinging={onRinging}
+                onOpenSettings={() => setScreen({ name: 'settings' })}
+                link={contact}
+                onLinkUsed={contactUsed}
+              />
+            )}
 
-          {screen.name === 'family' && user && (
-            <FamilyPage
-              user={user}
-              focusId={screen.focusId}
-              invite={familyInvite}
-              onInviteUsed={() => {
-                setFamilyInvite(null)
-                clearFromUrl('family')
-              }}
-              onOpenChats={() => setScreen({ name: 'chats' })}
-              onOpenContacts={() => setScreen({ name: 'contacts' })}
-              onContactLink={(target) => {
-                setContact(target)
-                setScreen({ name: 'contacts' })
-              }}
-              onEnterCall={(code) => setScreen({ name: 'call', code })}
-              onHome={() => setScreen({ name: 'home' })}
-              onRecordNote={(to) => setScreen({ name: 'record-note', to, from: 'family' })}
-              onOpenCare={() => setScreen({ name: 'care' })}
-              onOpenWishes={(preset) => setScreen({ name: 'wishes', preset })}
-              onOpenMemoryBook={() => setScreen({ name: 'memory-book' })}
-            />
-          )}
+            {screen.name === 'schedules' && user && <Schedules user={user} initialWith={screen.withId} onBack={() => setScreen({ name: screen.from ?? 'home' })} />}
+            {screen.name === 'family-time' && user && <FamilyTime user={user} onBack={() => setScreen({ name: 'home' })} />}
 
-          {screen.name === 'contacts' && user && !easy && (
-            <Contacts
-              user={user}
-              link={contact}
-              onLinkUsed={contactUsed}
-              onOpenPeople={() => setScreen({ name: 'family' })}
-              onOpenChats={(open) => setScreen({ name: 'chats', open })}
-              onEnterCall={(code) => setScreen({ name: 'call', code })}
-              onRinging={onRinging}
-              onLetter={(userId) => setScreen({ name: 'letters', writeTo: { userId }, from: 'contacts' })}
-              onPlan={(withId) => setScreen({ name: 'schedules', withId, from: 'contacts' })}
-            />
-          )}
+            {screen.name === 'home' && user && !easy && (
+              <Home
+                user={user}
+                onEnterCall={(code) => setScreen({ name: 'call', code })}
+                onRedoVoice={() => setScreen({ name: 'voice', redo: true })}
+                onOpenNotes={() => setScreen({ name: 'notes' })}
+                onOpenChats={() => setScreen({ name: 'chats' })}
+                onRecordNote={(to) => setScreen({ name: 'record-note', to, from: 'home' })}
+                onOpenCare={() => setScreen({ name: 'care' })}
+                onOpenFamily={(id) => setScreen({ name: 'family', focusId: id })}
+                onOpenSchedules={() => setScreen({ name: 'schedules' })}
+                onOpen={(name) => setScreen({ name })}
+                onRinging={onRinging}
+                onSignOut={() => {
+                  void accountApi.signOut().catch(() => undefined)
+                  signedOut(null)
+                }}
+              />
+            )}
 
-          {screen.name === 'chats' && user && (
-            <Chats
-              user={user}
-              initial={screen.open}
-              onOpenFamily={() => setScreen({ name: 'family' })}
-              onOpenContacts={() => setScreen({ name: 'contacts' })}
-            />
-          )}
+            {screen.name === 'family' && user && (
+              <FamilyPage
+                user={user}
+                focusId={screen.focusId}
+                invite={familyInvite}
+                onInviteUsed={() => {
+                  setFamilyInvite(null)
+                  clearFromUrl('family')
+                }}
+                onOpenChats={() => setScreen({ name: 'chats' })}
+                onOpenContacts={() => setScreen({ name: 'contacts' })}
+                onContactLink={(target) => {
+                  setContact(target)
+                  setScreen({ name: 'contacts' })
+                }}
+                onEnterCall={(code) => setScreen({ name: 'call', code })}
+                onHome={() => setScreen({ name: 'home' })}
+                onRecordNote={(to) => setScreen({ name: 'record-note', to, from: 'family' })}
+                onOpenCare={() => setScreen({ name: 'care' })}
+                onOpenWishes={(preset) => setScreen({ name: 'wishes', preset })}
+                onOpenMemoryBook={() => setScreen({ name: 'memory-book' })}
+              />
+            )}
 
-          {screen.name === 'history' && user && <History user={user} onHome={() => setScreen({ name: 'home' })} />}
+            {screen.name === 'contacts' && user && !easy && (
+              <Contacts
+                user={user}
+                link={contact}
+                onLinkUsed={contactUsed}
+                onOpenPeople={() => setScreen({ name: 'family' })}
+                onOpenChats={(open) => setScreen({ name: 'chats', open })}
+                onEnterCall={(code) => setScreen({ name: 'call', code })}
+                onRinging={onRinging}
+                onLetter={(userId) => setScreen({ name: 'letters', writeTo: { userId }, from: 'contacts' })}
+                onPlan={(withId) => setScreen({ name: 'schedules', withId, from: 'contacts' })}
+              />
+            )}
 
-          {screen.name === 'notes' && user && (
-            <Notes
-              user={user}
-              onBack={() => setScreen({ name: 'home' })}
-              onRecord={(to) => setScreen({ name: 'record-note', to, from: 'notes' })}
-            />
-          )}
+            {screen.name === 'chats' && user && (
+              <Chats
+                user={user}
+                initial={screen.open}
+                onOpenFamily={() => setScreen({ name: 'family' })}
+                onOpenContacts={() => setScreen({ name: 'contacts' })}
+              />
+            )}
 
-          {screen.name === 'record-note' && user && (
-            <RecordNote
-              user={user}
-              to={screen.to}
-              onBack={() => setScreen({ name: screen.from })}
-              onDone={() => setScreen({ name: 'notes' })}
-            />
-          )}
+            {screen.name === 'history' && user && <History user={user} onHome={() => setScreen({ name: 'home' })} />}
 
-          {screen.name === 'letters' && user && (
-            <Letters user={user} writeTo={screen.writeTo} onBack={() => setScreen({ name: screen.from ?? 'home' })} />
-          )}
+            {screen.name === 'notes' && user && (
+              <Notes
+                user={user}
+                onBack={() => setScreen({ name: 'home' })}
+                onRecord={(to) => setScreen({ name: 'record-note', to, from: 'notes' })}
+              />
+            )}
 
-          {screen.name === 'care' && user && <Care user={user} onBack={() => setScreen({ name: 'home' })} />}
+            {screen.name === 'record-note' && user && (
+              <RecordNote
+                user={user}
+                to={screen.to}
+                onBack={() => setScreen({ name: screen.from })}
+                onDone={() => setScreen({ name: 'notes' })}
+              />
+            )}
 
-          {screen.name === 'wishes' && user && (
-            <Wishes user={user} preset={screen.preset} onBack={() => setScreen({ name: 'home' })} />
-          )}
+            {screen.name === 'letters' && user && (
+              <Letters user={user} writeTo={screen.writeTo} onBack={() => setScreen({ name: screen.from ?? 'home' })} />
+            )}
 
-          {screen.name === 'memory-book' && user && (
-            <MemoryBook user={user} initialWith={screen.withId ?? null} onBack={() => setScreen({ name: 'home' })} />
-          )}
+            {screen.name === 'care' && user && <Care user={user} onBack={() => setScreen({ name: 'home' })} />}
 
-          {screen.name === 'settings' && user && (
-            <Settings
-              user={user}
-              theme={theme}
-              onThemeChange={changeTheme}
-              onUserChange={updateUser}
-              onRedoVoice={() => setScreen({ name: 'voice', redo: true })}
-              onSignedOut={signedOut}
-              onBack={() => setScreen({ name: 'home' })}
-              easy={easy}
-              onEasyChange={setEasy}
-              onOpenSchedules={() => setScreen({ name: 'schedules' })}
-              onOpenPage={openPage}
-            />
-          )}
+            {screen.name === 'wishes' && user && (
+              <Wishes user={user} preset={screen.preset} onBack={() => setScreen({ name: 'home' })} />
+            )}
 
-          {screen.name === 'call' && user && (
-            <CallRoom
-              key={screen.code}
-              user={user}
-              code={screen.code}
-              withCompanion={screen.companion}
-              starters={starters}
-              onEnded={onEnded}
-              onLeave={() => setScreen({ name: 'home' })}
-            />
-          )}
+            {screen.name === 'memory-book' && user && (
+              <MemoryBook user={user} initialWith={screen.withId ?? null} onBack={() => setScreen({ name: 'home' })} />
+            )}
 
-          {screen.name === 'summary' && (
-            <Summary
-              partnerName={screen.partnerName}
-              code={screen.code}
-              userId={screen.userId}
-              onHome={() => setScreen({ name: 'home' })}
-              onCallAgain={async () => {
-                if (!user) return setScreen({ name: 'home' })
-                // A fresh room: the call screen shows its invite link to send them.
-                const { code } = await api.createRoom(user.id)
-                setScreen({ name: 'call', code })
-              }}
-              onPlanNext={user ? (withId) => setScreen({ name: 'schedules', withId }) : undefined}
-              onOpenCare={user ? () => setScreen({ name: 'care' }) : undefined}
-              onOpenLetters={
-                user ? () => setScreen({ name: 'letters', writeTo: { roomCode: screen.code ?? null } }) : undefined
-              }
-            />
-          )}
-        </div>
-        {inApp && !lost && !activePage && DOST_VIEWS.has(screen.name) && <DostBuddy key={`dost-${screenKey}`} onCall={callDost} />}
+            {screen.name === 'settings' && user && (
+              <Settings
+                user={user}
+                theme={theme}
+                onThemeChange={changeTheme}
+                onUserChange={updateUser}
+                onRedoVoice={() => setScreen({ name: 'voice', redo: true })}
+                onSignedOut={signedOut}
+                onBack={() => setScreen({ name: 'home' })}
+                easy={easy}
+                onEasyChange={setEasy}
+                onOpenSchedules={() => setScreen({ name: 'schedules' })}
+                onOpenPage={openPage}
+              />
+            )}
+
+            {screen.name === 'call' && user && (
+              <CallRoom
+                key={screen.code}
+                user={user}
+                code={screen.code}
+                withCompanion={screen.companion}
+                starters={starters}
+                onEnded={onEnded}
+                onLeave={() => setScreen({ name: 'home' })}
+              />
+            )}
+
+            {screen.name === 'summary' && (
+              <Summary
+                partnerName={screen.partnerName}
+                code={screen.code}
+                userId={screen.userId}
+                onHome={() => setScreen({ name: 'home' })}
+                onCallAgain={async () => {
+                  if (!user) return setScreen({ name: 'home' })
+                  // A fresh room: the call screen shows its invite link to send them.
+                  const { code } = await api.createRoom(user.id)
+                  setScreen({ name: 'call', code })
+                }}
+                onPlanNext={user ? (withId) => setScreen({ name: 'schedules', withId }) : undefined}
+                onOpenCare={user ? () => setScreen({ name: 'care' }) : undefined}
+                onOpenLetters={
+                  user ? () => setScreen({ name: 'letters', writeTo: { roomCode: screen.code ?? null } }) : undefined
+                }
+              />
+            )}
+          </div>
+          {inApp && !lost && !activePage && DOST_VIEWS.has(screen.name) && <DostBuddy key={`dost-${screenKey}`} onCall={callDost} />}
+        </Suspense>
       </main>
       {user && (
         <CallAlerts
@@ -802,9 +811,13 @@ export function App() {
           onCallDost={callDost}
         />
       )}
-      {dostLive && user && <DostLive user={user} onClose={() => setDostLive(false)} />}
+      <Suspense fallback={null}>
+        {dostLive && user && <DostLive user={user} onClose={() => setDostLive(false)} />}
+      </Suspense>
       {inApp && <Jugnu screen={activePage ?? screen.name} away={inCall} />}
-      {tour && user && !easy && TOUR_VIEWS.has(view) && <Tour onGo={tourTo} onDone={endTour} />}
+      <Suspense fallback={null}>
+        {tour && user && !easy && TOUR_VIEWS.has(view) && <Tour onGo={tourTo} onDone={endTour} />}
+      </Suspense>
       {user && outgoing && (
         <OutgoingRing
           key={outgoing.ring.id}

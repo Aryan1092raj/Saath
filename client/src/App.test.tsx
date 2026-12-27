@@ -2,8 +2,9 @@
 import './test/failOnConsole'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from './App'
+import { loadRest } from './screens/later'
 import { setFetcher } from './lib/api'
 import { setAccountFetcher } from './lib/accountApi'
 import { setCareFetcher } from './lib/careApi'
@@ -50,6 +51,8 @@ const button = (text: string) =>
   Array.from(container.querySelectorAll('button')).find((b) => b.textContent?.includes(text)) as
     | HTMLButtonElement
     | undefined
+
+beforeAll(async () => void (await loadRest()))
 
 beforeEach(() => {
   localStorage.clear()

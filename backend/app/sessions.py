@@ -223,10 +223,13 @@ class RateLimiter:
     so nobody can use up the whole day's Sarvam calls. In memory: one server process."""
 
     PER_DAY = 400
+    PER_DAY_ADDRESS = 800
+    MAX_ADDRESS_DAYS = 100_000
     FREE = {"reactions", "dost-live-line"}  # the second one carries the crisis check
 
     def __init__(self, per_minute: int):
         self._days: Counter = Counter()  # (UTC day, user id)
+        self._address_days: Counter = Counter()
         self.per_minute = max(0, int(per_minute))
         self._hits: dict[tuple[int | str, str], deque[float]] = {}
         self._lock = threading.Lock()
@@ -248,6 +251,43 @@ class RateLimiter:
                     return False
                 self._days[day] += 1
             hits.append(now)
+            return True
+
+    def allow_for_address(self, user_id: int, bucket: str, address: str, now: float | None = None) -> bool:
+        """Count a request against both daily limits only when neither limit refuses it."""
+        if self.per_minute <= 0:
+            return True
+        now = time.monotonic() if now is None else now
+        key = (user_id, bucket)
+        today = datetime.now(timezone.utc).date()
+        address_day = (today, address)
+        with self._lock:
+            hits = self._hits.get(key)
+            while hits and now - hits[0] >= 60:
+                hits.popleft()
+            if hits is not None and len(hits) >= self.per_minute:
+                return False
+            user_day = (today, user_id)
+            if bucket not in self.FREE and self._days[user_day] >= self.PER_DAY:
+                return False
+            if bucket not in self.FREE:
+                if self._address_days.get(address_day, 0) >= self.PER_DAY_ADDRESS:
+                    return False
+                if address_day not in self._address_days and len(self._address_days) >= self.MAX_ADDRESS_DAYS:
+                    for old_key in tuple(self._address_days):
+                        if old_key[0] != today:
+                            del self._address_days[old_key]
+                    if len(self._address_days) >= self.MAX_ADDRESS_DAYS:
+                        return False
+            if hits is None:
+                hits = self._hits.setdefault(key, deque())
+            hits.append(now)
+            if bucket not in self.FREE:
+                self._days[user_day] += 1
+                self._address_days[address_day] += 1
+                for old_key in tuple(self._address_days):
+                    if old_key[0] != today:
+                        del self._address_days[old_key]
             return True
 
     def is_full(self, user_id: int | str, bucket: str) -> bool:

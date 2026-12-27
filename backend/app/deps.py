@@ -65,10 +65,16 @@ def require_member(room: dict, user: dict) -> None:
 
 
 def rate_limited(bucket: str):
-    """Dependency factory: a per-user limit on one kind of expensive call (429 rate_limited)."""
+    """Dependency factory: per-user and per-address limits on expensive calls."""
 
     def check(request: Request, user: dict = Depends(current_user)) -> dict:
-        if not request.app.state.limiter.allow(int(user["id"]), bucket):
+        from .limits import client_ip
+
+        limiter = request.app.state.limiter
+        address = f"ip:{client_ip(request.scope)}"
+        if bucket not in limiter.FREE and not limiter.allow_for_address(int(user["id"]), bucket, address):
+            raise ApiError(429, "rate_limited", "That's a lot at once. Wait a minute and try again.")
+        if bucket in limiter.FREE and not limiter.allow(int(user["id"]), bucket):
             raise ApiError(429, "rate_limited", "That's a lot at once. Wait a minute and try again.")
         return user
 

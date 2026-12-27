@@ -1,0 +1,16 @@
+name: Live site
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ready:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Saath answers and has calls left today
+        run: |
+          body=$(curl -sS --fail --retry 3 --retry-delay 20 --retry-all-errors -m 15 https://saath.llm-atlas.workers.dev/api/ready)
+          echo "$body"
+          echo "$body" | grep -Eq '"daily_cap_reached": ?false'

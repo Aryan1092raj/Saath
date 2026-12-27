@@ -26,9 +26,15 @@ printf '{"SAATH_PROXY_SECRET":"%s"}' "$SAATH_PROXY_SECRET" > "$tmp/secrets.json"
 
 docker compose build --build-arg "VITE_SITE_URL=${SAATH_SITE_URL:-https://saath.llm-atlas.workers.dev}" \
   --build-arg "SAATH_VERSION=$(git rev-parse --short HEAD)"
+# A backup failure must stop here, before the server image or compose files change.
+remote 'set -e; cd /opt/saath; if [ -n "$(docker compose ps -q saath 2>/dev/null)" ]; then
+  docker compose exec -T -u 10001 saath sh -ec '\''test -f /app/scripts/backup_db.py; mkdir -p /app/data/backups; test -w /app/data/backups'\''
+  docker compose exec -T -u 10001 saath python /app/scripts/backup_db.py --out /app/data/backups --keep 14
+  docker tag saath:local saath:previous
+fi'
 docker save saath:local | gzip | remote 'gunzip | docker load'
 tar -C "$tmp" -cf - .env -C "$PWD/deploy/azure" docker-compose.yml Caddyfile | remote 'umask 077; tar -C /opt/saath -xf -'
-remote 'cd /opt/saath && docker compose up -d'
+remote 'cd /opt/saath && docker compose up -d && docker compose restart caddy'
 
 ready=""
 for _ in $(seq 40); do

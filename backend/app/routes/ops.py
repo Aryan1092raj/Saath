@@ -41,7 +41,7 @@ def _key_set() -> bool:
 
 
 @router.get("/health")
-def health():
+async def health():
     return {"ok": True, "key_set": _key_set(), "version": app_version()}
 
 

@@ -9,6 +9,9 @@ services:
     volumes:
       - saath-data:/app/data
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "5"}
 
   caddy:
     image: caddy:2
@@ -21,6 +24,9 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "5"}
 
 volumes:
   saath-data:

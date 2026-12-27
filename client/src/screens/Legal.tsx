@@ -172,6 +172,7 @@ export function Privacy({ onClose, onOpenTerms }: { onClose: () => void; onOpenT
 
       <section>
         <h2 className="h2">How long it stays</h2>
+        <p>Backup copies are replaced over time, so deleted data can stay in one for up to 14 days or 14 deploys.</p>
         <ul>
           <li>Your data stays until you delete it, or until the person running Saath clears the server.</li>
           <li>A sign-in lasts 90 days unless you sign out sooner. Audio and photo links stop working after a few hours.</li>

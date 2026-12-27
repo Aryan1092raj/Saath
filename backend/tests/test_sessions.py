@@ -71,6 +71,17 @@ def test_public_routes_need_no_token(client):
             assert client.request(method, path).status_code == 200, path
 
 
+def test_combined_rate_limit_only_counts_when_both_limits_allow(monkeypatch):
+    limiter = sessions.RateLimiter(10)
+    monkeypatch.setattr(sessions.RateLimiter, "PER_DAY", 1)
+    monkeypatch.setattr(sessions.RateLimiter, "PER_DAY_ADDRESS", 1)
+    assert limiter.allow_for_address(1, "draft", "ip:a", now=1)
+    assert not limiter.allow_for_address(1, "draft", "ip:b", now=2)
+    assert limiter.allow_for_address(2, "draft", "ip:b", now=3)
+    assert not limiter.allow_for_address(3, "draft", "ip:b", now=4)
+    assert limiter.allow_for_address(3, "draft", "ip:c", now=5)
+
+
 def private_routes(w: dict) -> list[tuple[str, str, dict]]:
     a, r = w["asha"]["id"], w["ravi"]["id"]
     code = w["code"]

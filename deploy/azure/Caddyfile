@@ -1,4 +1,10 @@
 {$SAATH_HOST} {
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(self), microphone=(self), screen-wake-lock=(self), geolocation=()"
+	}
 	reverse_proxy saath:8000 {
 		# The Worker puts the visitor's address here. The app refuses requests that did not come
 		# through the Worker, so nobody else can set it.

@@ -100,7 +100,7 @@ def from_exception(exc: BaseException) -> SarvamError:
         if status == 403 and detail and "TIER_LIMIT" in detail.upper():
             return SarvamError(
                 "upstream_error",
-                "Saved-voice limit reached on this Sarvam account. Delete old voices and retry.",
+                "Saath can't copy another voice right now. Tap Skip, and it will speak in a standard voice.",
                 status,
             )
         message = _DEFAULT_MESSAGES[code]

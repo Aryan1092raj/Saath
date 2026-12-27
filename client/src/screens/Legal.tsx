@@ -123,6 +123,12 @@ export function Privacy({ onClose, onOpenTerms }: { onClose: () => void; onOpenT
             up. Ask Saath doesn’t send any of them your calls or the letters and notes you have sent or received.
           </li>
           <li>
+            <strong>Sarvam Cowork</strong>, only if you connect it in Settings: your Cowork agent can read your name,
+            your family’s names and languages, how long since each call, planned calls, birthdays and festivals coming up,
+            and how many voice notes and care notes are waiting. It never gets what was said or written. Disconnect it
+            in Settings and the key stops working at once.
+          </li>
+          <li>
             <strong>Video</strong>, only when someone turns a camera on: the picture goes straight between your devices,
             or through a relay when they can’t connect directly. Saath doesn’t record it. The people in the call and
             the Google service that helps devices find each other can see your IP address.

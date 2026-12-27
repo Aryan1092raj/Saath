@@ -36,6 +36,7 @@ Many families do not share one comfortable language. A grandchild speaks English
 - **Memory book:** One timeline keeps your calls, notes, letters, photos and wishes. Saath reads a monthly recap aloud.
 - **Contacts:** Everyone has a Saath link that keeps working. Someone who opens it asks to add you, and you accept or decline. From Contacts you can call, chat, write a letter, plan a call or save the person to your phone.
 - **Planning:** You can plan weekly calls and find a time that is free for everyone.
+- **A weekly plan from Cowork:** You connect your own Sarvam Cowork agent in Settings. It reads your family week (who you have not called, planned calls, birthdays) and can write you a plan on a schedule. It never sees what was said in calls.
 - **Ask Saath:** You say what you want. Saath prepares a call, note, letter or plan. Then you confirm it.
 - **Voice check:** Saath looks for the Sarvam voice cloning watermark in a clip.
 - **Easy mode:** Grandparents get large buttons and large text. Calls ring while Saath is open on the screen.
@@ -66,11 +67,17 @@ The code that calls Sarvam is in [`backend/app/sarvam/`](backend/app/sarvam/). A
 | Sarvam Dictate | Changes a spoken letter to clean text |
 | Voice Agents | Runs the hands-free call with Dost, our AI friend |
 
+Cowork reads Saath through a small MCP server in [`backend/app/routes/cowork.py`](backend/app/routes/cowork.py). To connect it:
+
+1. In Saath, open **Settings** and select **Connect Cowork**. Copy the server address and the key.
+2. In Cowork, open **Connectors**, add your own connector with that address and key, and test it.
+3. Attach the connector to an agent and schedule a task, such as "Every Sunday, use Saath to plan my family calls for the week."
+
 ## Test the live app
 
 **If you are alone (about 1 minute):**
 
-1. Open the live app and select **Try a demo call**. You don't need an account. Dost, our AI, joins and says hello in Hindi, and you hear it in English.
+1. Open the live app, select **Try a demo call**, then **Join with audio**. You don't need an account. Dost, our AI, joins and says hello in Hindi, and you hear it in English.
 2. Tap the large button, speak English and tap it again. Dost gets your words in Hindi and answers.
 3. Read the line under each turn. It shows how long Sarvam took to hear, translate and speak it.
 

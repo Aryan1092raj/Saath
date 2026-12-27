@@ -82,6 +82,28 @@ function mount(overrides: Partial<Parameters<typeof Settings>[0]> = {}) {
 }
 
 describe('Settings', () => {
+  it('makes a Cowork key, shows it with the address, and disconnects', async () => {
+    const before = reply
+    reply = (url, method) =>
+      url.endsWith('/cowork-key')
+        ? method === 'POST'
+          ? json(201, { secret: 'saath_cw_abc' })
+          : json(200, method === 'GET' ? { key: null } : { removed: 1 })
+        : before(url, method)
+    mount()
+    await flush()
+    const press = async (label: string) => {
+      await act(async () => button(label)!.click())
+      await flush()
+    }
+    const values = () => [...container.querySelectorAll<HTMLInputElement>('input[readonly]')].map((i) => i.value)
+    expect(values()).toEqual([])
+    await press('Connect Cowork')
+    expect(values()).toEqual([`${window.location.origin}/api/cowork/mcp`, 'saath_cw_abc'])
+    await press('Disconnect')
+    expect(values()).toEqual([])
+  })
+
   it('lists signed-in devices and signs one out', async () => {
     mount()
     await flush()

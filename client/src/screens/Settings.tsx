@@ -8,6 +8,7 @@ import { COLOURS, type Colour, type Theme } from '../lib/theme'
 import { Notice } from '../components/Notice'
 import { BackIcon, MicIcon, MoonIcon, SunIcon } from '../components/Icons'
 import { agoText, daysSinceIso } from '../lib/familyApi'
+import { CoworkCard } from '../components/CoworkCard'
 import { EasySettings } from '../components/EasySettings'
 import { analyticsOptedOut, browserSaysNoTracking, setAnalyticsOptOut } from '../lib/analytics'
 import '../settings.css'
@@ -425,6 +426,8 @@ export function Settings({
               </button>
             </div>
           </section>
+
+          <CoworkCard userId={user.id} onError={fail} />
 
           <section className="card settings-card" aria-labelledby={`${ids}-data`}>
             <h2 className="card-title" id={`${ids}-data`}>

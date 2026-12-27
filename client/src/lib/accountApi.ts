@@ -128,6 +128,23 @@ export const accountApi = {
   deleteVoice: (userId: Id) =>
     request<{ user: User; upstream: VoiceUpstream }>(`/users/${uid(userId)}/voice`, send('DELETE')),
 
+  /** The key a person's Sarvam Cowork agent uses to read their family week; null when there is none. */
+  coworkKey: async (userId: Id): Promise<{ lastUsedAt: string | null } | null> => {
+    const { key } = await request<{ key: { last_used_at: string | null } | null }>(`/users/${uid(userId)}/cowork-key`)
+    return key && { lastUsedAt: str(key.last_used_at) }
+  },
+
+  /** Makes a new key (the old one stops working). The server shows it only this once. */
+  makeCoworkKey: async (userId: Id): Promise<string> =>
+    (
+      await request<{ secret: string }>(
+        `/users/${uid(userId)}/cowork-key`,
+        send('POST', { tz: -new Date().getTimezoneOffset() }),
+      )
+    ).secret,
+
+  removeCoworkKey: (userId: Id) => request<{ removed: number }>(`/users/${uid(userId)}/cowork-key`, send('DELETE')),
+
   /** Everything of yours as JSON, ready to save as a file. */
   exportData: async (userId: Id): Promise<Blob> => {
     const data = await request<unknown>(`/users/${uid(userId)}/export`)

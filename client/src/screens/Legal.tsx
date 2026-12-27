@@ -93,7 +93,7 @@ export function Privacy({ onClose, onOpenTerms }: { onClose: () => void; onOpenT
           <li>
             <strong>Everything else you make:</strong> voice notes, voice letters, wishes, photos or PDFs you share in a
             call, memory-book recaps, nicknames and dates you save for family, your contact link, contact requests and who you removed, planned weekly calls and call alerts,
-            plus choices like easy mode.
+            what Ask Saath and Dost remember for you, a week plan from Cowork, plus choices like easy mode.
           </li>
         </ul>
       </section>
@@ -106,9 +106,9 @@ export function Privacy({ onClose, onOpenTerms }: { onClose: () => void; onOpenT
             send in a call, note or letter, to turn it into text; that text, to translate it; the words to speak, to
             make audio; your voice sample, once; a call’s words when it ends, to write the call memory and care notes;
             photos you share, to read them; what you ask for in a wish; and, in a call with Dost (our AI), the last few
-            messages, to write her answer and check whether you may be in danger. In a hands-free call with Dost, your browser sends
+            messages, to write its answer and check whether you may be in danger. In a hands-free call with Dost, your browser sends
             your voice straight to Sarvam until you end the call, along with a number that stands for your account, your
-            first name, up to six family names and one question left from your last family call. Sarvam handles all this under its own terms and privacy policy.
+            first name, up to six family names, one question left from your last family call and the notes, plan and family week described below. When that call ends, Saath sends your words to Sarvam once more to pick out up to three facts to remember. Sarvam handles all this under its own terms and privacy policy.
           </li>
           <li>
             <strong>Google</strong>, only if the person running Saath has Google sign-in switched on and you use it:
@@ -117,16 +117,18 @@ export function Privacy({ onClose, onOpenTerms }: { onClose: () => void; onOpenT
           </li>
           <li>
             <strong>Ask Saath</strong>, only when you use it: Sarvam AI receives what you asked, the last few messages
-            with the assistant, the draft you are working on in it, plus your name and language and those of your family
-            on Saath. If you speak, Sarvam writes it down first. <strong>Google Gemini or Groq</strong> receive the same
+            with the assistant, the draft you are working on in it, your name and language and those of your family
+            on Saath, plus your family week: how long since each call, planned calls, coming birthdays and festivals,
+            what you asked Saath or Dost to remember, and your week plan. You can read and delete those notes in Settings. If you speak, Sarvam writes it down first. <strong>Google Gemini or Groq</strong> receive the same
             request, but not your recording, only when Sarvam can’t answer and the person running Saath has set those
             up. Ask Saath doesn’t send any of them your calls or the letters and notes you have sent or received.
           </li>
           <li>
             <strong>Sarvam Cowork</strong>, only if you connect it in Settings: your Cowork agent can read your name,
             your family’s names and languages, how long since each call, planned calls, birthdays and festivals coming up,
-            and how many voice notes and care notes are waiting. It never gets what was said or written. Disconnect it
-            in Settings and the key stops working at once.
+            how many voice notes and care notes are waiting, and what you asked Ask Saath to remember. It can save one
+            week plan in Saath and change nothing else. It never gets what was said in calls, notes or letters, or what
+            Dost remembers. Disconnect it in Settings and the link stops working at once.
           </li>
           <li>
             <strong>Video</strong>, only when someone turns a camera on: the picture goes straight between your devices,

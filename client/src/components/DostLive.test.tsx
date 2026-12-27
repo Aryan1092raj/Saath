@@ -47,6 +47,8 @@ beforeEach(() => {
   mic.mockReset().mockResolvedValue({ getTracks: () => [{ stop: () => {} }] })
   vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: mic } })
   vi.spyOn(familyApi, 'family').mockResolvedValue([])
+  vi.spyOn(dostLiveApi, 'card').mockResolvedValue('{"notes":[]}')
+  vi.spyOn(dostLiveApi, 'keepNotes').mockResolvedValue({ kept: [] })
   vi.spyOn(api, 'nextCall').mockResolvedValue(['How was the exam?'])
   container = document.createElement('div')
   document.body.appendChild(container)
@@ -89,6 +91,8 @@ it('writes down both sides, shows helplines in danger, and hangs up when closed'
   expect(onClose).toHaveBeenCalled()
   act(() => root.unmount())
   expect(sdk.stop).toHaveBeenCalled()
+  expect(dostLiveApi.keepNotes).toHaveBeenCalledTimes(1)
+  expect(vi.mocked(dostLiveApi.keepNotes).mock.calls[0][0].map((l) => l.text)).toEqual(['नमस्ते', 'I want to die'])
   root = createRoot(container)
 })
 
@@ -97,12 +101,37 @@ it('tells Dost who is calling, and nothing about a guest', async () => {
     person_name: 'Asha',
     family_names: 'not known',
     last_topic: 'How was the exam?',
+    shared_card: '{"notes":[]}',
   })
   act(() => root.unmount())
   root = createRoot(container)
   sdk.options = null
   vi.mocked(api.nextCall).mockRejectedValue(new Error('offline'))
-  expect(Object.values((await call({ ...ME, name: 'Guest' })).config.agent_variables)).toEqual(Array(3).fill('not known'))
+  expect(Object.values((await call({ ...ME, name: 'Guest' })).config.agent_variables)).toEqual(Array(4).fill('not known'))
+})
+
+it('keeps a line that arrives just as the call closes', async () => {
+  const options = await call()
+  vi.mocked(dostLiveApi.keepNotes).mockClear()
+  act(() => {
+    options.transcriptCallback({ role: 'user', content: 'My exam is on Monday' })
+    root.unmount()
+  })
+  expect(vi.mocked(dostLiveApi.keepNotes).mock.calls[0][0].map((l) => l.text)).toEqual(['My exam is on Monday'])
+  root = createRoot(container)
+})
+
+it('checks a line again when the first safety check fails', async () => {
+  const check = vi
+    .spyOn(dostLiveApi, 'check')
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValue({ translation: null, crisis: 'Please call 112 or 14416.' })
+  const options = await call()
+  vi.useFakeTimers()
+  await act(async () => options.transcriptCallback({ role: 'user', content: 'I want to die' }))
+  await act(async () => vi.advanceTimersByTimeAsync(1500))
+  expect(check).toHaveBeenCalledTimes(2)
+  expect(alertText()).toContain('14416')
 })
 
 it('never says it is listening when the microphone is blocked', async () => {

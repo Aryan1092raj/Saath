@@ -1,4 +1,5 @@
 import { request, type Id } from './api'
+import { tzMinutes } from './familyApi'
 
 export type AssistantPage =
   | 'home' | 'family' | 'history' | 'notes' | 'letters' | 'care' | 'wishes' | 'memory-book'
@@ -37,6 +38,7 @@ export const assistantApi = {
     const form = new FormData()
     if (typeof said === 'string') form.append('text', said)
     else form.append('audio', said, 'request.wav')
+    form.append('tz', String(tzMinutes()))
     form.append('history', JSON.stringify(history.slice(-6)))
     return request<AssistantAnswer>('/assistant', { method: 'POST', body: form })
   },

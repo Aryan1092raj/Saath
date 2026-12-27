@@ -22,14 +22,16 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
 /** What Dost may know before it says hello. A slow or failed answer never holds the call up. */
 async function aboutCaller(id: User['id'], name: string): Promise<Record<string, string>> {
   const late = new Promise<[]>((done) => window.setTimeout(() => done([]), 3000))
-  const [family, starters] = await Promise.all([
+  const [family, starters, card] = await Promise.all([
     Promise.race([familyApi.family(id).catch(() => []), late]),
     Promise.race([api.nextCall(id).catch(() => []), late]),
+    Promise.race([dostLiveApi.card().catch(() => ''), late]),
   ])
   return {
     person_name: name === 'Guest' ? UNKNOWN : name.split(' ')[0],
     family_names: family.slice(0, 6).map((m) => m.nickname || m.user.name).join(', ') || UNKNOWN,
     last_topic: starters[0] || UNKNOWN,
+    shared_card: name !== 'Guest' && typeof card === 'string' && card ? card : UNKNOWN,
   }
 }
 
@@ -45,22 +47,32 @@ export function DostLive({ user, onClose }: { user: User; onClose: () => void })
   const button = useRef<HTMLButtonElement>(null)
   const log = useRef<HTMLDivElement>(null)
   const voice = useRef<() => number>(() => 0)
+  const said = useRef<Line[]>([])
 
   useEffect(() => {
     let alive = true
     let nextId = 0
     let stop = () => {}
+    said.current = []
+    const keep = () => {
+      const all = said.current
+      said.current = []
+      if (all.some((l) => l.role === 'user')) dostLiveApi.keepNotes(all).catch(() => {}) // the call was fine without them
+    }
     const heard = (role: Line['role'], text: string) => {
-      const said = text.trim()
-      if (!alive || !said) return
+      const line = text.trim()
+      if (!alive || !line) return
       const id = nextId++
-      setLines((all) => {
+      const add = (all: Line[]): Line[] => {
         // Someone who goes on after a short pause is sent again from the start, so the longer line wins.
         const last = all.at(-1)
-        const again = last?.role === role && said.startsWith(last.text.replace(/[\s.,!?।]+$/, ''))
-        return [...(again ? all.slice(0, -1) : all), { id, role, text: said }]
-      })
-      dostLiveApi.check(role, said).then(
+        const again = last?.role === role && line.startsWith(last.text.replace(/[\s.,!?।]+$/, ''))
+        return [...(again ? all.slice(0, -1) : all), { id, role, text: line }]
+      }
+      said.current = add(said.current) // now, since the call can end before the next render
+      setLines(add)
+      const check = () => dostLiveApi.check(role, line)
+      check().catch(() => new Promise((r) => window.setTimeout(r, 1500)).then(check)).then(
         (r) => {
           if (!alive) return
           if (r.crisis) setCrisis(r.crisis)
@@ -123,6 +135,7 @@ export function DostLive({ user, onClose }: { user: User; onClose: () => void })
       void down.then(() => {
         if (alive) setState('ended')
         stop()
+        keep()
       })
     }
     connect().catch((err: unknown) => {
@@ -144,6 +157,7 @@ export function DostLive({ user, onClose }: { user: User; onClose: () => void })
     return () => {
       alive = false
       stop()
+      keep()
     }
   }, [lang, userId, userName])
 

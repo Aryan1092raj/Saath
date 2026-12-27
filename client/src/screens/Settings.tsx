@@ -9,6 +9,7 @@ import { Notice } from '../components/Notice'
 import { BackIcon, MicIcon, MoonIcon, SunIcon } from '../components/Icons'
 import { agoText, daysSinceIso } from '../lib/familyApi'
 import { CoworkCard } from '../components/CoworkCard'
+import { MemoryCard } from '../components/MemoryCard'
 import { EasySettings } from '../components/EasySettings'
 import { analyticsOptedOut, browserSaysNoTracking, setAnalyticsOptOut } from '../lib/analytics'
 import '../settings.css'
@@ -426,6 +427,8 @@ export function Settings({
               </button>
             </div>
           </section>
+
+          <MemoryCard userId={user.id} onError={fail} />
 
           <CoworkCard userId={user.id} onError={fail} />
 

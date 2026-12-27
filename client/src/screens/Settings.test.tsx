@@ -82,7 +82,7 @@ function mount(overrides: Partial<Parameters<typeof Settings>[0]> = {}) {
 }
 
 describe('Settings', () => {
-  it('makes a Cowork key, shows it with the address, and disconnects', async () => {
+  it('shows what to fill in for Cowork, and disconnects', async () => {
     const before = reply
     reply = (url, method) =>
       url.endsWith('/cowork-key')
@@ -99,7 +99,7 @@ describe('Settings', () => {
     const values = () => [...container.querySelectorAll<HTMLInputElement>('input[readonly]')].map((i) => i.value)
     expect(values()).toEqual([])
     await press('Connect Cowork')
-    expect(values()).toEqual([`${window.location.origin}/api/cowork/mcp`, 'saath_cw_abc'])
+    expect(values().slice(0, 3)).toEqual(['Saath', `${window.location.origin}/api/cowork/mcp`, 'saath_cw_abc'])
     await press('Disconnect')
     expect(values()).toEqual([])
   })

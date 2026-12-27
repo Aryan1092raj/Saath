@@ -30,6 +30,7 @@ function serve() {
     'fetch',
     vi.fn(async (url: string, init: RequestInit = {}) => {
       calls.push({ url, init })
+      if (url === '/api/family-times') return json(200, { polls: [] })
       if (url.includes('/family'))
         return json(200, { family: [{ user: nani, nickname: 'Nani', display_name: 'Nani', call_count: 1, starters: [] }] })
       if (url === '/api/users/1/schedules' && init.method === 'POST') {
@@ -118,7 +119,7 @@ describe('Schedules screen', () => {
     const real = globalThis.fetch as unknown as (url: string, init?: RequestInit) => Promise<Response>
     const row = (user: object, name: string) => ({ user, nickname: name, display_name: name, call_count: 1, starters: [] })
     vi.stubGlobal('fetch', async (url: string, init?: RequestInit) =>
-      url.includes('/family') ? json(200, { family: [row({ ...nani, id: 7 }, 'Papa'), row(nani, 'Nani')] }) : real(url, init),
+      url.endsWith('/family') || url.includes('/family?') ? json(200, { family: [row({ ...nani, id: 7 }, 'Papa'), row(nani, 'Nani')] }) : real(url, init),
     )
     await act(async () => {
       root.render(<Schedules user={me} initialWith={2} onBack={vi.fn()} />)

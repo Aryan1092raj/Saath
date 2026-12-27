@@ -10,6 +10,7 @@ import { prefersReducedMotion, useReducedMotion } from '../three/support'
 import { Notice } from '../components/Notice'
 import { ArrowIcon, CheckIcon, CopyIcon, MemoryIcon, NoteIcon, PhoneIcon, ShareIcon, ShieldIcon, SparkIcon } from '../components/Icons'
 import { NextCall } from '../components/NextCall'
+import { WeekPlanCard } from '../components/WeekPlanCard'
 import { ContactRequests } from '../components/ContactRequests'
 import type { Ring } from '../lib/elderApi'
 import '../family.css'
@@ -300,6 +301,7 @@ export function Home({
 
         <div className="home-plans rise" style={{ ['--d' as string]: '0.095s' }}>
           <NextCall user={user} onOpenSchedules={onOpenSchedules} onEnterCall={onEnterCall} onRinging={onRinging} />
+          <WeekPlanCard user={user} onOpenCalendar={onOpenSchedules} />
         </div>
 
         {streak && streak.nudges.length > 0 && (

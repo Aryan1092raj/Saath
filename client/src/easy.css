@@ -847,6 +847,140 @@ html[data-easy='1'] .outgoing-ring {
   margin: var(--s4) 0 var(--s2);
 }
 
+/* ---------- the month, and the Cowork week plan on Home ---------- */
+
+.plan-cal {
+  display: grid;
+  gap: var(--s3);
+}
+
+.plan-cal-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.plan-cal-head h2 {
+  flex: 1;
+  margin: 0;
+}
+
+.plan-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  text-align: center;
+}
+
+.plan-cal-day {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-height: var(--tap);
+  padding: 0;
+  border: 1.5px solid transparent;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.plan-cal-day:hover:not(:disabled) {
+  border-color: var(--field-line);
+}
+
+.plan-cal-day:disabled {
+  color: var(--faint);
+  cursor: default;
+}
+
+.plan-cal-day.today {
+  border-color: var(--primary);
+  font-weight: 700;
+}
+
+.plan-cal-day[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 700;
+}
+
+.plan-cal-dots {
+  display: flex;
+  gap: 3px;
+  height: 6px;
+}
+
+.plan-cal i {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--you-ink);
+}
+
+.plan-cal i.date {
+  background: var(--them-ink);
+}
+
+.plan-cal i.plan {
+  background: none;
+  border: 1.5px solid currentColor;
+}
+
+.plan-cal-day[aria-pressed='true'] i:not(.plan) {
+  background: currentColor;
+}
+
+.plan-cal-list,
+.week-plan ul {
+  display: grid;
+  gap: var(--s2);
+  margin: var(--s2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-cal-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.plan-cal-list li > i {
+  width: 8px;
+  height: 8px;
+}
+
+.plan-cal-list li > span {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.week-plan {
+  display: grid;
+  gap: var(--s3);
+  margin-top: var(--s3);
+}
+
+.week-plan > * {
+  margin: 0;
+}
+
+.week-plan li {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: var(--s2);
+  overflow-wrap: anywhere;
+}
+
+.week-plan .btn-row {
+  align-items: center;
+}
+
 /* ---------- onboarding offer and settings ---------- */
 
 .easy-offer {

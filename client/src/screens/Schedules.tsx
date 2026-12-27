@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type FormEvent } from 'react'
+import { useEffect, useId, useMemo, useState, type FormEvent } from 'react'
 import { describeError, type Id, type User } from '../lib/api'
 import { familyApi, tzMinutes, type FamilyMember } from '../lib/familyApi'
 import {
@@ -12,6 +12,7 @@ import {
   type Weekday,
 } from '../lib/elderApi'
 import { Notice } from '../components/Notice'
+import { PlanCalendar } from '../components/PlanCalendar'
 import { BackIcon } from '../components/Icons'
 import { SkeletonList } from '../components/Skeleton'
 import { EmptyState } from '../components/EmptyState'
@@ -26,6 +27,7 @@ interface Draft {
   note: string
 }
 
+const NO_PLANS: Schedule[] = []
 const EMPTY: Draft = { withId: '', days: [6], time: '19:00', note: '' }
 
 /** Problems with a plan form, before anything is sent. Empty when it is fine. */
@@ -72,6 +74,7 @@ export function Schedules({ user, initialWith, onBack }: { user: User; initialWi
     }
   }, [user.id, reload])
 
+  const everyCall = useMemo(() => (list ? [...list.schedules, ...list.shared] : NO_PLANS), [list])
   const problem = draftProblem(draft, editing !== null)
 
   const toggleDay = (d: Weekday) =>
@@ -191,6 +194,8 @@ export function Schedules({ user, initialWith, onBack }: { user: User; initialWi
           {ok}
         </Notice>
       )}
+
+      <PlanCalendar user={user} schedules={everyCall} />
 
       <section className="card settings-card" aria-labelledby={`${ids}-form`}>
         <h2 className="card-title" id={`${ids}-form`}>

@@ -359,7 +359,7 @@ export const FAQ: FaqSection[] = [
       },
       {
         id: 'reconnecting',
-        q: 'It says "Reconnecting"',
+        q: 'It says "Slow connection"',
         a: ['Your connection dropped for a moment. Saath reconnects on its own. If it keeps happening, check your internet.'],
       },
     ],

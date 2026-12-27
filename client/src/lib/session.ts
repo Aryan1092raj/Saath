@@ -22,10 +22,21 @@ export interface Session {
 const SESSION_KEY = 'saath.session'
 /** Before sessions existed only the user was saved here. Such a sign-in has no token. */
 const LEGACY_USER_KEY = 'saath.user'
+const SECOND_KEY = 'saath.second'
+
+export function isSecondPhone(): boolean {
+  try {
+    if (new URLSearchParams(window.location.search).get('as') === 'second') sessionStorage.setItem(SECOND_KEY, '1')
+    return sessionStorage.getItem(SECOND_KEY) === '1'
+  } catch {
+    return false
+  }
+}
 
 function store(): Storage | null {
   try {
-    return typeof localStorage === 'undefined' ? null : localStorage
+    if (typeof localStorage === 'undefined') return null
+    return isSecondPhone() ? sessionStorage : localStorage
   } catch {
     return null
   }

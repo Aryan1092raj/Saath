@@ -40,11 +40,13 @@ export const SAMPLES: Record<
 export function Welcome({
   invited,
   onDemo,
+  onPair,
   onDone,
 }: {
   invited: string | null
   /** Opens a translated call with Dost, with no sign-up. */
   onDemo: () => Promise<void>
+  onPair: () => Promise<void>
   onDone: (user: User) => void
 }) {
   const [step, setStep] = useState<0 | 1>(0)
@@ -115,11 +117,11 @@ export function Welcome({
     if (name.trim()) setStep(1)
   }
 
-  const demo = async () => {
+  const demo = async (open: () => Promise<void>) => {
     setBusy(true)
     setError(null)
     try {
-      await onDemo()
+      await open()
     } catch (err) {
       setError(describeError(err))
       setBusy(false)
@@ -181,10 +183,13 @@ export function Welcome({
             )}
             {!invited && (
               <div className="field">
-                <button type="button" className="btn btn-primary btn-block" onClick={demo} disabled={busy} aria-busy={busy || undefined}>
+                <button type="button" className="btn btn-primary btn-block" onClick={() => void demo(onDemo)} disabled={busy} aria-busy={busy || undefined}>
                   <PhoneIcon /> {busy ? 'Opening the demo…' : 'Try a demo call'}
                 </button>
                 <p className="faint">No sign-up. Dost, our AI, speaks Hindi and you hear it in English.</p>
+                <button type="button" className="btn btn-ghost btn-block" onClick={() => void demo(onPair)} disabled={busy}>
+                  <PhoneIcon /> Be both people in a call
+                </button>
               </div>
             )}
             <div className="field">

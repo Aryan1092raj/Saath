@@ -34,6 +34,7 @@ import { Notice } from '../components/Notice'
 import { CallExtras, ReactionPops, SLOW_RATE, TypeBox, loadSlowPref, saveSlowPref, type Pop } from '../components/CallExtras'
 import { CopyIcon, FlipIcon, PhoneOffIcon, PlayIcon, ShareIcon, SparkIcon, SpeakerIcon, VideoIcon, VideoOffIcon, WaveIcon } from '../components/Icons'
 import { shareLink } from './Home'
+import { useAwake } from '../hooks/useAwake'
 import { PhotoIcon, ShareCard } from '../components/ShareCard'
 import {
   SHARE_ACCEPT,
@@ -189,6 +190,7 @@ export function CallRoom({
   const [sending, setSending] = useState(false)
   const [status, setStatus] = useState<SocketStatus>('connecting')
   const [joinState, setJoinState] = useState<'joining' | 'ok' | 'failed' | 'full' | 'left'>('joining')
+  useAwake(joinState === 'ok')
   // Group calls: everyone in join order, who still has a seat, and how many seats are free.
   const [order, setOrder] = useState<string[]>([String(user.id)])
   const [seated, setSeated] = useState<Record<string, boolean>>({})
@@ -1070,7 +1072,7 @@ export function CallRoom({
   const statusPill =
     status === 'open' ? null : status === 'closed' ? null : (
       <span className="pill" role="status">
-        <span className="dot warn" /> {status === 'connecting' ? 'Connecting' : 'Reconnecting'}
+        <span className="dot warn" /> {status === 'connecting' ? 'Connecting' : 'Slow connection'}
       </span>
     )
 
@@ -1323,6 +1325,9 @@ export function CallRoom({
                   <button className="btn btn-ghost" onClick={copyLink}>
                     <CopyIcon /> {copied ? 'Copied' : 'Copy link'}
                   </button>
+                  <a className="btn btn-ghost" href={`${shareLink(code)}&as=second`} target="_blank" rel="noopener">
+                    Trying it alone? Open the other phone
+                  </a>
                 </div>
                 {isHost && (
                   <div className="companion">

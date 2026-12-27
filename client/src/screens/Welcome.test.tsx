@@ -18,8 +18,8 @@ let gis: GoogleAccountsId
 
 const flush = () => act(async () => new Promise((r) => setTimeout(r, 0)))
 
-async function render(onDone = vi.fn()) {
-  await act(async () => root.render(<Welcome invited={null} onDemo={async () => {}} onDone={onDone} />))
+async function render(onDone = vi.fn(), onPair = vi.fn(async () => {})) {
+  await act(async () => root.render(<Welcome invited={null} onDemo={async () => {}} onPair={onPair} onDone={onDone} />))
   await flush()
   await flush()
   return onDone
@@ -163,6 +163,15 @@ describe('Welcome Google sign-in', () => {
 })
 
 describe('Welcome landing and hero', () => {
+  it('opens a two-person call from Welcome', async () => {
+    const onPair = vi.fn(async () => {})
+    setAuthFetcher(async () => json(200, { google_client_id: null }))
+    await render(vi.fn(), onPair)
+    expect(button('Be both people in a call')?.disabled).toBe(false)
+    await act(async () => button('Be both people in a call')!.click())
+    expect(onPair).toHaveBeenCalledOnce()
+  })
+
   it('fills the page below the hero with how it works, languages, features and Sarvam products', async () => {
     setAuthFetcher(async () => json(200, { google_client_id: null }))
     await render()
@@ -175,25 +184,10 @@ describe('Welcome landing and hero', () => {
     for (const native of ['हिन्दी', 'বাংলা', 'தமிழ்', 'తెలుగు', 'ಕನ್ನಡ', 'മലയാളം', 'मराठी', 'ગુજરાતી', 'ਪੰਜਾਬੀ', 'ଓଡ଼ିଆ', 'English'])
       expect(pills[0].parentElement!.textContent).toContain(native)
     expect(container.querySelector('.marquee-track[aria-hidden="true"]')).not.toBeNull()
-    expect(container.querySelectorAll('.feature')).toHaveLength(9)
+    expect(container.querySelectorAll('.feature')).toHaveLength(4)
     expect(text).toContain('consent')
-    const chips = Array.from(container.querySelectorAll('.sarvam-chip strong')).map((c) => c.textContent)
-    expect(chips).toEqual([
-      'Saaras v4',
-      'Sarvam-Translate',
-      'DeepSeek V4.1 Flash on Sarvam',
-      'Language Identification',
-      'Transliteration',
-      'Instant Voice Cloning',
-      'Bulbul v4 Flash',
-      'Sarvam 105B',
-      'Sarvam Vision',
-      'Sarvam Prism',
-      'Sarvam Dictate',
-      'Voice Agents',
-      'Mayura',
-    ])
-    expect(text).toContain('Thirteen services on Sarvam')
+    expect(text).not.toContain('Thirteen services on Sarvam')
+    expect(text).toContain('Wishes in your voice')
     // no language radios outside the language step, so onboarding tests still find the right ones
     expect(container.querySelectorAll('[role="radio"]')).toHaveLength(0)
   })

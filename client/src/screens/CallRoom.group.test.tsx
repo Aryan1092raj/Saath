@@ -155,6 +155,10 @@ describe('a three-person call', () => {
     await renderCall()
     expect(container.querySelector('.call-title strong')?.textContent).toBe('Waiting for family')
     expect(container.querySelector('.feed-empty')?.textContent).toContain('Invite up to 3 family members')
+    const otherPhone = container.querySelector<HTMLAnchorElement>('a[href*="as=second"]')
+    expect(otherPhone?.textContent).toContain('Open the other phone')
+    expect(new URL(otherPhone!.href).searchParams.get('as')).toBe('second')
+    expect(otherPhone?.target).toBe('_blank')
   })
 
   it('plays only my own rendition and names each speaker', async () => {

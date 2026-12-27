@@ -71,6 +71,7 @@ import { contactTarget, isSavedId } from './lib/contactsApi'
 import { StorageNotice } from './components/StorageNotice'
 import { Assistant } from './components/Assistant'
 import { OfflineBanner } from './components/OfflineBanner'
+import { HowSarvam } from './screens/HowSarvam'
 
 type Screen =
   | { name: 'welcome' }
@@ -130,6 +131,7 @@ const TITLES: Record<Screen['name'] | Page | 'not-found', string> = {
   privacy: 'Privacy policy',
   terms: 'Terms of use',
   'not-found': 'Page not found',
+  sarvam: 'How Saath uses Sarvam',
 }
 
 function roomFromUrl(): string | null {
@@ -206,6 +208,7 @@ export function App() {
   const [easy, setEasyNow] = useState(() => loadEasy(loadUser()?.id))
   const [outgoing, setOutgoing] = useState<{ ring: Ring; name: string } | null>(null)
   const [dostLive, setDostLive] = useState(false)
+  const [dostCall, setDostCall] = useState(0)
   // Finishing the guide starts the tour.
   const [tour, setTour] = useState(false)
   const screenScroll = useRef(0)
@@ -411,6 +414,13 @@ export function App() {
     setScreen({ name: 'call', code, companion: 'hi-IN' })
   }
 
+  const startPair = async () => {
+    const guest = user ?? (await api.createUser('Guest', 'en-IN'))
+    if (!user) updateUser({ ...guest, voice_id: guest.voice_id ?? null })
+    const { code } = await api.createRoom(guest.id)
+    setScreen({ name: 'call', code })
+  }
+
   const inCall = screen.name === 'call'
   // A live call always wins over a page, so a stale #faq can't hide it.
   const activePage = inCall ? null : page
@@ -565,6 +575,11 @@ export function App() {
               <Faq onClose={closePage} onOpenGuide={() => openPage('guide')} />
             </div>
           )}
+          {activePage === 'sarvam' && (
+            <div className="screen" key="page-sarvam">
+              <HowSarvam />
+            </div>
+          )}
           {/* The screen stays mounted under a page, so a half-filled form survives a look at the FAQ. */}
           <div className="screen" key={screenKey} hidden={activePage !== null || lost}>
             {screen.name === 'welcome' && signInNote && (
@@ -583,6 +598,7 @@ export function App() {
               <Welcome
                 invited={pendingRoom}
                 onDemo={startDemo}
+                onPair={startPair}
                 onDone={(u) => {
                   track('signed_up')
                   updateUser(u)
@@ -629,7 +645,7 @@ export function App() {
             )}
 
             {screen.name === 'schedules' && user && <Schedules user={user} initialWith={screen.withId} onBack={() => setScreen({ name: screen.from ?? 'home' })} />}
-            {screen.name === 'family-time' && user && <FamilyTime user={user} onBack={() => setScreen({ name: 'home' })} />}
+            {screen.name === 'family-time' && user && <FamilyTime user={user} onBack={() => setScreen({ name: 'home' })} onAddFamily={() => setScreen({ name: 'contacts' })} />}
 
             {screen.name === 'home' && user && !easy && (
               <Home
@@ -643,6 +659,7 @@ export function App() {
                 onOpenFamily={(id) => setScreen({ name: 'family', focusId: id })}
                 onOpenSchedules={() => setScreen({ name: 'schedules' })}
                 onOpen={(name) => setScreen({ name })}
+                onAddFamily={() => setScreen({ name: 'contacts' })}
                 onRinging={onRinging}
                 onSignOut={() => {
                   void accountApi.signOut().catch(() => undefined)
@@ -724,7 +741,7 @@ export function App() {
             {screen.name === 'care' && user && <Care user={user} onBack={() => setScreen({ name: 'home' })} />}
 
             {screen.name === 'wishes' && user && (
-              <Wishes user={user} preset={screen.preset} onBack={() => setScreen({ name: 'home' })} />
+              <Wishes user={user} preset={screen.preset} onBack={() => setScreen({ name: 'home' })} onAddFamily={() => setScreen({ name: 'contacts' })} />
             )}
 
             {screen.name === 'memory-book' && user && (
@@ -813,7 +830,7 @@ export function App() {
         />
       )}
       <Suspense fallback={null}>
-        {dostLive && user && <DostLive user={user} onClose={() => setDostLive(false)} />}
+        {dostLive && user && <DostLive key={dostCall} user={user} onClose={() => setDostLive(false)} onAgain={() => setDostCall((n) => n + 1)} />}
       </Suspense>
       {inApp && <Jugnu screen={activePage ?? screen.name} away={inCall || (screen.name === 'summary' && !activePage)} />}
       <Suspense fallback={null}>
@@ -837,6 +854,9 @@ export function App() {
             </button>
             <button type="button" onClick={() => openPage('terms')}>
               Terms
+            </button>
+            <button type="button" onClick={() => openPage('sarvam')}>
+              How Saath uses Sarvam
             </button>
           </nav>
         </footer>

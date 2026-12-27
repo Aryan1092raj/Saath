@@ -8,6 +8,7 @@ import { liveSocketUrl } from './liveApi'
 import { roomSocketUrl, RoomSocket } from './ws'
 import {
   authInit,
+  clearSession,
   getToken,
   hasLegacySignIn,
   loadSession,
@@ -25,7 +26,11 @@ const json = (status: number, body: unknown) =>
 const user = { id: 7, name: 'Asha', language: 'hi-IN', voice_id: null }
 const loc = { protocol: 'https:', host: 'saath.example' }
 
-beforeEach(() => localStorage.clear())
+beforeEach(() => {
+  localStorage.clear()
+  sessionStorage.clear()
+  window.history.replaceState(null, '', '/')
+})
 afterEach(() => {
   setFetcher((...args) => fetch(...args))
   setFamilyFetcher((...args) => fetch(...args))
@@ -34,6 +39,29 @@ afterEach(() => {
 })
 
 describe('session storage', () => {
+  it('keeps a second phone tab from replacing or signing out the first tab', () => {
+    saveSession({ user, token: 'first-tab' })
+    window.history.replaceState(null, '', '/?as=second')
+    saveSession({ user: { ...user, id: 8, name: 'Maa' }, token: 'second-tab' })
+
+    expect(loadSession()?.token).toBe('second-tab')
+    expect(JSON.parse(localStorage.getItem('saath.session')!).token).toBe('first-tab')
+
+    noteStatus(401)
+    expect(loadSession()).toBeNull()
+    expect(JSON.parse(localStorage.getItem('saath.session')!).token).toBe('first-tab')
+    window.history.replaceState(null, '', '/')
+    sessionStorage.clear()
+    expect(loadSession()?.token).toBe('first-tab')
+
+    window.history.replaceState(null, '', '/?as=second')
+    clearSession()
+    expect(JSON.parse(localStorage.getItem('saath.session')!).token).toBe('first-tab')
+    window.history.replaceState(null, '', '/')
+    sessionStorage.clear()
+    expect(loadSession()?.token).toBe('first-tab')
+  })
+
   it('keeps the user and token together', () => {
     saveSession({ user, token: 'abc' })
     expect(loadSession()).toEqual({ user, token: 'abc' })

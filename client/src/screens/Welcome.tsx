@@ -187,6 +187,10 @@ export function Welcome({
                   <PhoneIcon /> {busy ? 'Opening the demo…' : 'Try a demo call'}
                 </button>
                 <p className="faint">No sign-up. Dost, our AI, speaks Hindi and you hear it in English.</p>
+              </div>
+            )}
+            {!invited && (
+              <div className="field">
                 <button type="button" className="btn btn-ghost btn-block" onClick={() => void demo(onPair)} disabled={busy}>
                   <PhoneIcon /> Be both people in a call
                 </button>

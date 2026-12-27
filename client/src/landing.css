@@ -424,6 +424,10 @@
   margin: var(--s4) auto 0;
 }
 
+.sarvam-page {
+  max-width: none;
+}
+
 .sarvam-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));

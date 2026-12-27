@@ -68,6 +68,7 @@ export function Summary({
   userId,
   onOpenCare,
   onOpenLetters,
+  onStart,
   pollMs = MEMORY_POLL_MS,
 }: {
   partnerName: string | null
@@ -83,6 +84,8 @@ export function Summary({
   onOpenCare?: () => void
   /** Voice letters, for what didn't fit in the call. */
   onOpenLetters?: () => void
+  /** After a guest's demo call: sign up with their own name and voice. */
+  onStart?: () => void
   pollMs?: number
 }) {
   const [calling, setCalling] = useState(false)
@@ -242,7 +245,12 @@ export function Summary({
             Plan the next call
           </button>
         )}
-        {onOpenLetters && (
+        {onStart && (
+          <button type="button" className="btn btn-ghost" onClick={onStart}>
+            Use your own name and voice
+          </button>
+        )}
+        {onOpenLetters && !onStart && (
           <button type="button" className="btn btn-ghost" onClick={onOpenLetters}>
             <NoteIcon /> Write {partnerName ? `${partnerName} ` : ''}a letter
           </button>

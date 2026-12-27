@@ -182,6 +182,16 @@ describe('CareNotes on the summary', () => {
     expect(onOpenLetters).toHaveBeenCalled()
     expect(button('Plan the next call')).toBeUndefined() // nobody in the family matches this call
   })
+
+  it('invites a guest to sign up instead of writing a letter', async () => {
+    const onStart = vi.fn()
+    await mount(
+      <Summary partnerName="Dost (AI)" onHome={vi.fn()} onCallAgain={vi.fn()} onOpenLetters={vi.fn()} onStart={onStart} />,
+    )
+    expect(button('a letter')).toBeUndefined()
+    await act(async () => button('Use your own name and voice')!.click())
+    expect(onStart).toHaveBeenCalled()
+  })
 })
 
 describe('Care screen', () => {

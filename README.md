@@ -7,6 +7,16 @@ Sarvam Year-End Hackathon · Track: **Call Family More** · Solo build by **Arya
 - Live app: https://saath.llm-atlas.workers.dev
 - Demo video (2 minutes 47 seconds, with subtitles): https://saath.llm-atlas.workers.dev/demo.mp4
 
+## Try it alone in one minute
+
+| Do this | You should see |
+|---|---|
+| Tap **Try a demo call**, then **Join with audio** | Dost, our AI, says hello in Hindi and you hear it in English. You don't need an account |
+| Tap the big button, say a line in English, and tap again | Dost answers what you said. The line under each turn shows how long Sarvam took |
+| Tap **End call** twice | A short memory of the call, and what to ask next time |
+
+No microphone? Type instead.
+
 ## Why Saath
 
 | Question | Answer |
@@ -75,13 +85,7 @@ Cowork reads Saath through a small MCP server in [`backend/app/routes/cowork.py`
 
 ## Test the live app
 
-**If you are alone (about 1 minute):**
-
-1. Open the live app, select **Try a demo call**, then **Join with audio**. You don't need an account. Dost, our AI, joins and says hello in Hindi, and you hear it in English.
-2. Tap the large button, speak English and tap it again. Dost gets your words in Hindi and answers.
-3. Read the line under each turn. It shows how long Sarvam took to hear, translate and speak it.
-
-To try another language, enter a name, select **Start a call** and then **Talk to Dost, our AI**.
+If you are alone, start with the one-minute steps at the top. To try another language, enter a name, select **Start a call** and then **Talk to Dost, our AI**.
 
 To talk hands-free in one language, select **Call Dost** at the foot of the page.
 

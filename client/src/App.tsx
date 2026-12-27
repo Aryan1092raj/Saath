@@ -765,6 +765,7 @@ export function App() {
                 code={screen.code}
                 userId={screen.userId}
                 onHome={() => setScreen({ name: 'home' })}
+                onStart={user?.name === 'Guest' ? () => signedOut(null) : undefined}
                 onCallAgain={async () => {
                   if (!user) return setScreen({ name: 'home' })
                   // A fresh room: the call screen shows its invite link to send them.
@@ -814,7 +815,7 @@ export function App() {
       <Suspense fallback={null}>
         {dostLive && user && <DostLive user={user} onClose={() => setDostLive(false)} />}
       </Suspense>
-      {inApp && <Jugnu screen={activePage ?? screen.name} away={inCall} />}
+      {inApp && <Jugnu screen={activePage ?? screen.name} away={inCall || (screen.name === 'summary' && !activePage)} />}
       <Suspense fallback={null}>
         {tour && user && !easy && TOUR_VIEWS.has(view) && <Tour onGo={tourTo} onDone={endTour} />}
       </Suspense>

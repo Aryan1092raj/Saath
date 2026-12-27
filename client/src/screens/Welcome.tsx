@@ -179,6 +179,14 @@ export function Welcome({
                 <p className="auth-or">or continue without an account</p>
               </div>
             )}
+            {!invited && (
+              <div className="field">
+                <button type="button" className="btn btn-primary btn-block" onClick={demo} disabled={busy} aria-busy={busy || undefined}>
+                  <PhoneIcon /> {busy ? 'Opening the demo…' : 'Try a demo call'}
+                </button>
+                <p className="faint">No sign-up. Dost, our AI, speaks Hindi and you hear it in English.</p>
+              </div>
+            )}
             <div className="field">
               <label htmlFor="name">What does your family call you?</label>
               <div className="input-row">
@@ -193,19 +201,11 @@ export function Welcome({
                   maxLength={40}
                   enterKeyHint="next"
                 />
-                <button className="btn btn-primary" disabled={!name.trim()}>
+                <button className={`btn ${invited ? 'btn-primary' : 'btn-ghost'}`} disabled={!name.trim()}>
                   Continue <ArrowIcon />
                 </button>
               </div>
             </div>
-            {!invited && (
-              <div className="field">
-                <button type="button" className="btn btn-ghost btn-block" onClick={demo} disabled={busy} aria-busy={busy || undefined}>
-                  <PhoneIcon /> {busy ? 'Opening the demo…' : 'Try a demo call'}
-                </button>
-                <p className="faint">No sign-up. Dost, our AI, speaks Hindi and you hear her in English.</p>
-              </div>
-            )}
           </form>
         </div>
 

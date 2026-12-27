@@ -19,7 +19,7 @@ export const HOW_STEPS: { title: string; text: string; tag: string; icon: ReactN
   {
     title: 'Sarvam translates',
     text: 'Your words are written down, then put into their language. If you switch languages mid-call, Saath notices.',
-    tag: 'Sarvam-Translate',
+    tag: 'DeepSeek V4.1 Flash',
     icon: <TranslateIcon />,
   },
   {
@@ -40,7 +40,7 @@ export const FEATURES: { title: string; text: string; tag: string; icon: ReactNo
   {
     title: 'Live translated calls',
     text: 'Share a 6-character code and talk. Tap or hold the button to talk, or switch on Live and just speak. Every turn shows what was said and its translation.',
-    tag: 'Saaras v4 + Sarvam-Translate',
+    tag: 'Saaras v4 + DeepSeek V4.1 Flash',
     icon: <WaveIcon />,
   },
   {

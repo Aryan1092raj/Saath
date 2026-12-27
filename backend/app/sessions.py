@@ -20,7 +20,7 @@ import secrets
 import sqlite3
 import threading
 import time
-from collections import deque
+from collections import Counter, deque
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -219,9 +219,14 @@ def check_signature(path: str, raw_query: str, now: float | None = None) -> str 
 
 
 class RateLimiter:
-    """Sliding one-minute window per (user id or address, bucket). In memory: one server process."""
+    """Sliding one-minute window per (user id or address, bucket), and a daily share per person,
+    so nobody can use up the whole day's Sarvam calls. In memory: one server process."""
+
+    PER_DAY = 400
+    FREE = {"reactions", "dost-live-line"}  # the second one carries the crisis check
 
     def __init__(self, per_minute: int):
+        self._days: Counter = Counter()  # (UTC day, user id)
         self.per_minute = max(0, int(per_minute))
         self._hits: dict[tuple[int | str, str], deque[float]] = {}
         self._lock = threading.Lock()
@@ -237,6 +242,11 @@ class RateLimiter:
                 hits.popleft()
             if len(hits) >= self.per_minute:
                 return False
+            if isinstance(user_id, int) and bucket not in self.FREE:
+                day = (datetime.now(timezone.utc).date(), user_id)
+                if self._days[day] >= self.PER_DAY:
+                    return False
+                self._days[day] += 1
             hits.append(now)
             return True
 

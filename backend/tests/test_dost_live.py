@@ -28,6 +28,8 @@ def sarvam(monkeypatch):
     monkeypatch.setenv("SARVAM_AGENTS_API_KEY", KEY)
     monkeypatch.delenv("SARVAM_FAKE", raising=False)
     monkeypatch.delenv("SAATH_DAILY_CALL_CAP", raising=False)
+    monkeypatch.delenv("SAATH_DOST_VERSION", raising=False)
+    dost_live._calls.clear()
     spend.reset()
     yield asked, answer
     spend.reset()
@@ -50,7 +52,7 @@ def test_address_is_for_our_agent_and_the_key_stays_here(client, sarvam):
     sent = sarvam[0][0]
     assert sent.headers["x-api-key"] == KEY
     assert "Dost-ac5fb7c6-f3fc" in sent.url.path
-    assert sent.url.params["version"] == str(dost_live.AGENT_VERSION)
+    assert "version" not in sent.url.params  # Sarvam then uses the newest committed one
     assert sent.url.params["user_identifier"] == f"saath-{me['id']}"
 
 
@@ -89,3 +91,18 @@ def test_caption_in_another_script_is_translated(client):
     headers = client.headers_for(new_user(client, language="ta-IN")["id"])
     out = client.post("/api/dost-live/line", json={"role": "dost", "text": "आप कैसे हैं?"}, headers=headers).json()
     assert out["translation"] == "[ta-IN] आप कैसे हैं?"
+
+
+def test_the_server_can_pin_a_version(client, sarvam, monkeypatch):
+    monkeypatch.setenv("SAATH_DOST_VERSION", "3")
+    assert client.get(URL, headers=client.headers_for(new_user(client)["id"])).status_code == 200
+    assert sarvam[0][0].url.params["version"] == "3"
+
+
+def test_nobody_can_use_up_the_days_calls(client, sarvam, monkeypatch):
+    monkeypatch.setattr(dost_live, "PER_PERSON", 2)
+    monkeypatch.setattr(dost_live, "EVERYONE", 3)
+    one, two = (client.headers_for(new_user(client)["id"]) for _ in range(2))
+    assert [client.get(URL, headers=one).status_code for _ in range(3)] == [200, 200, 429]
+    assert [client.get(URL, headers=two).status_code for _ in range(2)] == [200, 429]
+    assert len(sarvam[0]) == 3

@@ -494,3 +494,11 @@ def test_every_media_route_refuses_an_unsigned_link(app, client):
             path = re.sub(r"\{code\}", "ABC123", re.sub(r"\{\w+_id\}", "1", template))
             r = client.get(path + ("?month=2026-12" if "memory-book" in path else ""))
             assert r.status_code == 403, (template, r.status_code)
+
+
+def test_one_person_has_a_daily_share(monkeypatch):
+    monkeypatch.setattr(sessions.RateLimiter, "PER_DAY", 2)
+    limiter = sessions.RateLimiter(100)
+    assert [limiter.allow(1, b) for b in ("turns", "notes", "turns")] == [True, True, False]
+    assert limiter.allow(1, "dost-live-line")  # the crisis check always runs
+    assert limiter.allow(2, "turns")

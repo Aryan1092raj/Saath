@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import logging
 import os
+from collections import Counter
+from datetime import datetime, timezone
 from typing import Literal
 
 import httpx
@@ -24,15 +26,24 @@ log = logging.getLogger("saath.dost_live")
 
 router = APIRouter(prefix="/api/dost-live")
 
-# The Dost agent and the version of it people talk to. A new version goes live when this number changes.
+# The Dost agent. People get its newest committed version, unless SAATH_DOST_VERSION pins one.
 AGENT_URL = (
     "https://apps.sarvam.ai/api/app-runtime/orgs/019e90ba-1809-788f-8ab3-fa5c49666f00"
     "/workspaces/019e90ba-1841-7142-a8df-eeedaf27ed2e/apps/Dost-ac5fb7c6-f3fc/url"
 )
-AGENT_VERSION = 1
+PER_PERSON, EVERYONE = 10, 150  # hands-free calls a UTC day, counted in memory
 TIMEOUT_S = 10.0
 
 transport: httpx.BaseTransport | None = None  # tests replace the network here
+_calls: Counter = Counter()  # (day, user id), and (day, 0) for everyone
+
+
+def _take_call(user_id: int) -> None:
+    today = datetime.now(timezone.utc).date()
+    if _calls[(today, user_id)] >= PER_PERSON or _calls[(today, 0)] >= EVERYONE:
+        raise ApiError(429, "rate_limited", "Dost has had a lot of calls today. Please try again tomorrow.")
+    _calls[(today, user_id)] += 1
+    _calls[(today, 0)] += 1
 
 
 def _key() -> str:
@@ -42,11 +53,12 @@ def _key() -> str:
 
 
 def _signed_url(user_id: int) -> dict:
+    params = {"interaction_type": "call", "user_identifier_type": "custom", "user_identifier": f"saath-{user_id}"}
+    version = os.getenv("SAATH_DOST_VERSION", "").strip()
+    if version.isdigit():
+        params["version"] = version
     with httpx.Client(timeout=TIMEOUT_S, transport=transport) as http:
-        res = http.get(AGENT_URL, headers={"X-API-Key": _key()}, params={
-            "interaction_type": "call", "version": AGENT_VERSION,
-            "user_identifier_type": "custom", "user_identifier": f"saath-{user_id}",
-        })
+        res = http.get(AGENT_URL, headers={"X-API-Key": _key()}, params=params)
     res.raise_for_status()
     data = res.json()
     return {k: data[k] for k in ("url", "expires_at", "reference_id")}
@@ -61,6 +73,7 @@ def live_status(me: dict = Depends(current_user)):
 async def live_url(sdk_path: str, me: dict = Depends(rate_limited("dost-live"))):
     if not _key():
         raise ApiError(503, "dost_live_off", "Live calls with Dost aren't set up on this server")
+    _take_call(int(me["id"]))
     try:
         return await _call(spend.guarded("voice_agent", _signed_url), int(me["id"]))
     except ApiError as exc:

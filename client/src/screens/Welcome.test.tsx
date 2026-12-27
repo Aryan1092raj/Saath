@@ -57,6 +57,23 @@ afterEach(() => {
   delete window.google
 })
 
+it('plays the real voice, then the Tamil line, when the first orb is tapped', async () => {
+  const played: string[] = []
+  const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(async function (this: HTMLMediaElement) {
+    played.push(new URL(this.src).pathname)
+    if (played.length === 1) queueMicrotask(() => this.onended?.(new Event('ended')))
+  })
+  const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+  await render()
+  const orbs = container.querySelectorAll<HTMLButtonElement>('.bridge button, button.bridge-orb')
+  expect(orbs.length).toBeGreaterThan(0)
+  await act(async () => orbs[0].click())
+  await flush()
+  expect(played).toEqual(['/hear/you-en.mp3', '/hear/you-ta.mp3'])
+  play.mockRestore()
+  pause.mockRestore()
+})
+
 describe('Welcome Google sign-in', () => {
   it('hides the Google button when the server has no client id', async () => {
     setAuthFetcher(async () => json(200, { google_client_id: null }))

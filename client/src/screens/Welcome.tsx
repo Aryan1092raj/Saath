@@ -37,6 +37,9 @@ export const SAMPLES: Record<
   },
 }
 
+/** The maker's real voice, then the same line in Tamil from its clone. */
+const VOICE_LINE = ['/hear/you-en.mp3', '/hear/you-ta.mp3']
+
 export function Welcome({
   invited,
   onDemo,
@@ -65,10 +68,23 @@ export function Welcome({
   const nameRef = useRef<HTMLInputElement>(null)
   const sample = SAMPLES[side]
 
+  const voice = useRef<HTMLAudioElement | null>(null)
   const playSample = useCallback((s: BridgeSide) => {
     setSide(s)
     setPlays((n) => n + 1)
+    voice.current?.pause()
+    if (s !== 'you') return
+    const audio = (voice.current ??= new Audio()) // one element, so phones let the second clip play too
+    let i = 0
+    const next = () => {
+      if (i >= VOICE_LINE.length) return
+      audio.src = VOICE_LINE[i++]
+      void audio.play()?.catch(() => undefined)
+    }
+    audio.onended = next
+    next()
   }, [])
+  useEffect(() => () => voice.current?.pause(), [])
 
   /** The landing's buttons bring you back up to the name field. */
   const toForm = useCallback(() => {
@@ -266,7 +282,7 @@ export function Welcome({
             </div>
           </div>
           <p className="panel-hint mono" aria-hidden="true">
-            Tap an orb to send a line across · drag to turn
+            Tap the first orb. That's my real voice, then Saath's Tamil in the same voice. · drag to turn
           </p>
           <p className="sr-only" aria-live="polite">
             {plays > 0 ? `${sample.said}: ${sample.text}. ${sample.heard}: ${sample.translated}` : ''}

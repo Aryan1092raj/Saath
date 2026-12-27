@@ -6,6 +6,7 @@
 *.sqlite3
 *.wav
 *.mp3
+!client/public/hear/*.mp3
 
 # VCS, editors, caches
 .git

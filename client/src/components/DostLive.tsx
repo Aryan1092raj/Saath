@@ -19,7 +19,6 @@ const UNKNOWN = 'not known' // the agent's prompt skips a detail that says this
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
-/** A hands-free call with Dost: you talk, Dost answers, and both are written down as you go. */
 /** What Dost may know before it says hello. A slow or failed answer never holds the call up. */
 async function aboutCaller(id: User['id'], name: string): Promise<Record<string, string>> {
   const late = new Promise<[]>((done) => window.setTimeout(() => done([]), 3000))
@@ -34,6 +33,7 @@ async function aboutCaller(id: User['id'], name: string): Promise<Record<string,
   }
 }
 
+/** A hands-free call with Dost: you talk, Dost answers, and both are written down as you go. */
 export function DostLive({ user, onClose }: { user: User; onClose: () => void }) {
   const { id: userId, name: userName, language: lang } = user
   const titleId = useId()
@@ -70,12 +70,12 @@ export function DostLive({ user, onClose }: { user: User; onClose: () => void })
       )
     }
     const connect = async () => {
-      const sdk = await import('@sarvam/voice-agents-sdk/browser')
-      if (!alive) return
-      // Asked for here, because the SDK hides a blocked microphone.
-      const mic = await navigator.mediaDevices.getUserMedia({ audio: true })
-      mic.getTracks().forEach((t) => t.stop())
-      const about = await aboutCaller(userId, userName)
+      const [sdk, about] = await Promise.all([
+        import('@sarvam/voice-agents-sdk/browser'),
+        aboutCaller(userId, userName),
+        // Asked for here, because the SDK hides a blocked microphone.
+        navigator.mediaDevices.getUserMedia({ audio: true }).then((mic) => mic.getTracks().forEach((t) => t.stop())),
+      ])
       if (!alive) return
       let connected = () => {}
       const up = new Promise<'up'>((done) => (connected = () => done('up')))
@@ -171,21 +171,21 @@ export function DostLive({ user, onClose }: { user: User; onClose: () => void })
   }
 
   return (
-    <div className="incoming" role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={onKey}>
-      <div className="incoming-card dost-live">
-        <DostFace getLevel={getLevel} mood={state === 'live' ? 'listening' : state === 'ended' ? 'resting' : 'idle'} />
-        <h2 className="incoming-title" id={titleId}>
-          Dost (AI)
-        </h2>
-        <p className="muted dost-live-state" role="status">
-          {state === 'connecting' ? 'Calling…' : state === 'live' ? 'Just talk. Dost is listening.' : 'Call ended'}
-          {state !== 'connecting' && seconds > 0 && (
+    <div className="dost-room" role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={onKey}>
+      <div className="call">
+        <header className="call-head">
+          <h2 id={titleId}>Dost (AI)</h2>
+          {seconds > 0 && (
             <span className="mono" aria-hidden="true">
-              {' '}
               {clock(seconds)}
             </span>
           )}
-        </p>
+        </header>
+        <div className="video-stage" data-count={1}>
+          <figure className="video-tile dost">
+            <DostFace getLevel={getLevel} mood={state === 'live' ? 'listening' : state === 'ended' ? 'resting' : 'idle'} />
+          </figure>
+        </div>
         {error && (
           <p className="dost-live-alert" role="alert">
             {error}
@@ -196,19 +196,23 @@ export function DostLive({ user, onClose }: { user: User; onClose: () => void })
             {crisis}
           </p>
         )}
-        <div className="dost-live-lines" ref={log} role="log" aria-label="What was said">
+        <div className="feed" ref={log} role="log" aria-label="What was said">
           {lines.map((l) => (
-            <p key={l.id} className={l.role}>
-              <strong>{l.role === 'user' ? 'You' : 'Dost'}</strong>
-              <span>{l.text}</span>
+            <p key={l.id} className={`bubble ${l.role === 'user' ? 'mine user' : 'dost'}`}>
+              <strong className="who">{l.role === 'user' ? 'You' : 'Dost'}</strong>
+              <span className="said">{l.text}</span>
               {l.translation && <span className="muted">{l.translation}</span>}
             </p>
           ))}
         </div>
-        <button ref={button} type="button" className="incoming-btn decline dost-live-end" onClick={onClose}>
-          <PhoneOffIcon width={26} height={26} />
-          <span>{state === 'ended' ? 'Close' : 'End call'}</span>
-        </button>
+        <p className="muted dost-live-state" role="status">
+          {state === 'connecting' ? 'Calling…' : state === 'live' ? 'Just talk. Dost is listening.' : 'Call ended'}
+        </p>
+        <div className="call-actions">
+          <button ref={button} type="button" className="btn btn-danger" onClick={onClose}>
+            <PhoneOffIcon /> {state === 'ended' ? 'Close' : 'End call'}
+          </button>
+        </div>
       </div>
     </div>
   )

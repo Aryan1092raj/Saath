@@ -422,3 +422,11 @@ def test_translate_in_context_refuses_doubtful_answers(content, finish):
     client, _ = stub_client(chat=chat_answer(content, finish))
     with pytest.raises(SarvamError):
         RealSarvam(client=client).translate_in_context("x", "en-IN", "hi-IN", [("a", "b")])
+
+
+def test_companion_can_ask_for_a_web_search():
+    call = SimpleNamespace(function=SimpleNamespace(name="search_web", arguments='{"query": " rain tomorrow "}'))
+    message = SimpleNamespace(content=None, tool_calls=[call])
+    reply = SimpleNamespace(choices=[SimpleNamespace(message=message, finish_reason="tool_calls")])
+    client, _ = stub_client(chat=Recorder(reply))
+    assert RealSarvam(client=client).companion_reply([], [{}]) == ("", "rain tomorrow")

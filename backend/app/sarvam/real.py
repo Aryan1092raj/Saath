@@ -7,6 +7,7 @@ docs.sarvam.ai in Dec 2026.
 from __future__ import annotations
 
 import io
+import json
 import logging
 import math
 import os

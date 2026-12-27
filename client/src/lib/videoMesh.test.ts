@@ -8,6 +8,8 @@ class FakePc {
   remoteDescription: unknown = null
   candidates: unknown[] = []
   tracks: unknown[] = []
+  static refuse = false
+  senders: { track: unknown; replaceTrack: (t: unknown) => Promise<void> }[] = []
   onconnectionstatechange: (() => void) | null = null
   ontrack: ((e: unknown) => void) | null = null
   onicecandidate: ((e: unknown) => void) | null = null
@@ -16,6 +18,17 @@ class FakePc {
   }
   addTrack(t: unknown) {
     this.tracks.push(t)
+    const sender = {
+      track: t,
+      replaceTrack: async (next: unknown) => {
+        if (FakePc.refuse) throw new Error('refused')
+        sender.track = next
+      },
+    }
+    this.senders.push(sender)
+  }
+  getSenders() {
+    return this.senders
   }
   async setLocalDescription() {
     this.localDescription = { type: this.remoteDescription ? 'answer' : 'offer', sdp: 'v=0' }
@@ -58,6 +71,7 @@ function family(ids: number[]) {
 describe('VideoMesh', () => {
   beforeEach(() => {
     FakePc.all = []
+    FakePc.refuse = false
     vi.stubGlobal('RTCPeerConnection', FakePc)
   })
   afterEach(() => vi.unstubAllGlobals())
@@ -119,5 +133,19 @@ describe('VideoMesh', () => {
     await settle()
     f.people.get(1)!.drop(2)
     expect(FakePc.all.filter((p) => p.tracks.length && p.connectionState !== 'closed')).toHaveLength(1)
+  })
+
+  it.each([false, true])('shows the other camera to everyone (swap refused: %s)', async (refuse) => {
+    const picture = (id: string) => ({ getVideoTracks: () => [{ id, kind: 'video' }] }) as unknown as MediaStream
+    const f = family([1, 2, 3])
+    f.people.get(1)!.start(picture('front'), [2, 3])
+    await settle()
+    const before = FakePc.all.length
+    FakePc.refuse = refuse
+    await f.people.get(1)!.swap(picture('back'))
+    await settle()
+    expect(FakePc.all.length > before).toBe(refuse) // a new connection only when the swap was refused
+    const sending = FakePc.all.filter((p) => p.senders.length && p.connectionState !== 'closed')
+    expect(sending.map((p) => (p.senders[0].track as { id: string }).id)).toEqual(['back', 'back'])
   })
 })

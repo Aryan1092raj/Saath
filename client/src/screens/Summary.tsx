@@ -194,7 +194,7 @@ export function Summary({
               What you talked about
             </h2>
             {summary.summary && <p className="summary-text">{summary.summary}</p>}
-            {summary.mood && <p className="mood">It felt {summary.mood}</p>}
+            {summary.mood && summary.mood !== 'unknown' && <p className="mood">It felt {summary.mood}</p>}
             {recapCode && recapUser != null && <RecapPlayer code={recapCode} userId={recapUser} />}
           </div>
         </section>

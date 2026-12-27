@@ -14,6 +14,11 @@ const base = {
   'aria-hidden': true,
 }
 
+export const FlipIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5" />
+  </svg>
+)
 export const VideoIcon = (p: P) => (
   <svg {...base} {...p}>
     <rect x="2.5" y="6" width="13" height="12" rx="3" />

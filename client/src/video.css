@@ -26,7 +26,7 @@
   object-fit: cover;
 }
 
-.video-tile.mine video {
+.video-tile.mine:not(.back) video {
   transform: scaleX(-1);
 }
 

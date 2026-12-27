@@ -4,14 +4,14 @@ import type { DostMood } from '../lib/dostVoice'
 import { DOST, DostFace } from './Dost'
 import '../video.css'
 
-function Tile({ stream, name, mirror = false }: { stream: MediaStream; name: string; mirror?: boolean }) {
+function Tile({ stream, name, mine = false, back = false }: { stream: MediaStream; name: string; mine?: boolean; back?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null)
   useEffect(() => {
     if (ref.current) ref.current.srcObject = stream
   }, [stream])
   return (
-    <figure className={`video-tile${mirror ? ' mine' : ''}`}>
-      <video ref={ref} autoPlay playsInline muted aria-label={mirror ? 'Your camera' : `${name}'s camera`} />
+    <figure className={`video-tile${mine ? ' mine' : ''}${back ? ' back' : ''}`}>
+      <video ref={ref} autoPlay playsInline muted aria-label={mine ? 'Your camera' : `${name}'s camera`} />
       <figcaption>{name}</figcaption>
     </figure>
   )
@@ -20,12 +20,15 @@ function Tile({ stream, name, mirror = false }: { stream: MediaStream; name: str
 /** The pictures of everyone whose camera is on, and Dost when she is here. Nothing at all when there are none. */
 export function VideoStage({
   mine,
+  back = false,
   theirs,
   people,
   getLevel,
   dostMood,
 }: {
   mine: MediaStream | null
+  /** Your picture comes from the back camera, so it isn't mirrored. */
+  back?: boolean
   theirs: Record<string, MediaStream>
   people: User[]
   /** How loud the voice now playing is, 0 to 1. */
@@ -48,7 +51,7 @@ export function VideoStage({
       {shown.map((p) => (
         <Tile key={String(p.id)} stream={theirs[String(p.id)]} name={p.name} />
       ))}
-      {mine && <Tile stream={mine} name="You" mirror />}
+      {mine && <Tile stream={mine} name="You" mine back={back} />}
     </div>
   )
 }

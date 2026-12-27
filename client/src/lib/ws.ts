@@ -12,7 +12,7 @@ export type RoomEvent =
   | { type: 'share'; share: Share; raw: Record<string, unknown> }
   | { type: 'share_processing'; userId: Id | null; raw: Record<string, unknown> }
   | { type: 'share_error'; userId: Id | null; message: string; raw: Record<string, unknown> }
-  | { type: 'live_partial'; userId: Id | null; text: string; final: boolean; raw: Record<string, unknown> }
+  | { type: 'live_partial'; userId: Id | null; text: string; final: boolean; language?: string; raw: Record<string, unknown> }
   | { type: 'live_state'; userId: Id | null; on: boolean; raw: Record<string, unknown> }
   | { type: 'live_error'; userId: Id | null; message: string; raw: Record<string, unknown> }
   | { type: 'reaction'; userId: Id; reaction: Reaction; raw: Record<string, unknown> }
@@ -86,7 +86,7 @@ export function parseRoomEvent(data: string): RoomEvent | null {
     case 'share_processing':
       return { type: 'share_processing', userId, raw: msg }
     case 'live_partial':
-      return { type: 'live_partial', userId, text: typeof msg.text === 'string' ? msg.text : '', final: msg.final === true, raw: msg }
+      return { type: 'live_partial', userId, text: typeof msg.text === 'string' ? msg.text : '', final: msg.final === true, language: typeof msg.language === 'string' ? msg.language : undefined, raw: msg }
     case 'live_state':
       return { type: 'live_state', userId, on: msg.on === true, raw: msg }
     case 'reaction': {

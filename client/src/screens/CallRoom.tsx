@@ -32,7 +32,7 @@ import { DOST } from '../components/Dost'
 import { easyModeOn } from '../hooks/fxEnv'
 import { Notice } from '../components/Notice'
 import { CallExtras, ReactionPops, SLOW_RATE, TypeBox, loadSlowPref, saveSlowPref, type Pop } from '../components/CallExtras'
-import { CopyIcon, PhoneOffIcon, PlayIcon, ShareIcon, SparkIcon, SpeakerIcon, VideoIcon, VideoOffIcon, WaveIcon } from '../components/Icons'
+import { CopyIcon, FlipIcon, PhoneOffIcon, PlayIcon, ShareIcon, SparkIcon, SpeakerIcon, VideoIcon, VideoOffIcon, WaveIcon } from '../components/Icons'
 import { shareLink } from './Home'
 import { PhotoIcon, ShareCard } from '../components/ShareCard'
 import {
@@ -203,6 +203,7 @@ export function CallRoom({
   const [unsent, setUnsent] = useState<UnsentRecording | null>(null)
   const [audioReady, setAudioReady] = useState(false)
   const [micOk, setMicOk] = useState(true)
+  const [micWhy, setMicWhy] = useState('Your microphone is off.')
   const [error, setError] = useState<string | null>(null)
   const [hint, setHint] = useState<string | null>(null)
   const [playingKey, setPlayingKey] = useState<string | number | null>(null)
@@ -242,6 +243,8 @@ export function CallRoom({
   const [liveOn, setLiveOn] = useState(false)
   const [liveStatus, setLiveStatus] = useState<LiveStatus>('off')
   const [liveMuted, setLiveMuted] = useState(false)
+  /** What someone just said, in my language, while its voice is still being made. */
+  const [early, setEarly] = useState<Record<string, string>>({})
   const [partials, setPartials] = useState<Record<string, string>>({})
   const [liveUsers, setLiveUsers] = useState<Record<string, boolean>>({})
   const [phonesTip, setPhonesTip] = useState(false)
@@ -298,6 +301,7 @@ export function CallRoom({
       const speaker = String(turn.speaker_id)
       setProcessing((p) => ({ ...p, [speaker]: false }))
       setPartials((p) => without(p, speaker))
+      setEarly((p) => without(p, speaker))
       if (same(turn.speaker_id, user.id)) return
       if (turn.rendition_missing) {
         // I joined while it was being translated, or my language failed: ask for mine once.
@@ -407,6 +411,7 @@ export function CallRoom({
             setOnline((o) => ({ ...o, [id]: false }))
             setProcessing((p) => ({ ...p, [id]: false }))
             setPartials((p) => without(p, id))
+            setEarly((p) => without(p, id))
           }
           return
         case 'rendition_error': {
@@ -457,6 +462,12 @@ export function CallRoom({
         case 'live_partial': {
           if (e.userId == null) return
           const id = String(e.userId)
+          if (e.language) {
+            window.clearTimeout(partialTimers.current[`early-${id}`])
+            setEarly((p) => ({ ...p, [id]: e.text }))
+            partialTimers.current[`early-${id}`] = window.setTimeout(() => setEarly((p) => without(p, id)), 20_000)
+            return
+          }
           window.clearTimeout(partialTimers.current[id])
           if (!e.text) {
             setPartials((p) => without(p, id))
@@ -479,6 +490,7 @@ export function CallRoom({
           const id = String(e.userId)
           setProcessing((p) => ({ ...p, [id]: false }))
           setPartials((p) => without(p, id))
+          setEarly((p) => without(p, id))
           return
         }
         case 'ended': {
@@ -591,7 +603,7 @@ export function CallRoom({
   useEffect(() => {
     const el = feedRef.current
     if (el) el.scrollTop = el.scrollHeight
-  }, [turns.length, shares.length, processing, sending, sharingMine, sharingBy])
+  }, [turns.length, shares.length, processing, sending, sharingMine, sharingBy, early, error, audioReady, micOk, audioBlocked])
 
   // Roman-script captions: fetch once per turn while the toggle is on.
   useEffect(() => {
@@ -673,7 +685,10 @@ export function CallRoom({
   }, [player])
 
   useEffect(() => {
-    recorder.onLost = () => setMicOk(false)
+    recorder.onLost = () => {
+      setMicOk(false)
+      setMicWhy('Your microphone is off.')
+    }
     return () => {
       recorder.onLost = null
     }
@@ -691,7 +706,7 @@ export function CallRoom({
       setMicOk(true)
     } catch (err) {
       setMicOk(false)
-      setError(err instanceof MicError ? err.message : describeError(err))
+      setMicWhy(err instanceof MicError ? err.message : describeError(err))
     } finally {
       unlockingRef.current = false
       setUnlocking(false)
@@ -1140,7 +1155,7 @@ export function CallRoom({
         </span>
         {statusPill}
       </header>
-      <VideoStage mine={video.mine} theirs={video.theirs} people={others} getLevel={() => player.getLevel()} dostMood={dostMood} />
+      <VideoStage mine={video.mine} back={video.facing === 'environment'} theirs={video.theirs} people={others} getLevel={() => player.getLevel()} dostMood={dostMood} />
 
       <div className="call-notes" inert={behindGate}>
         {(isGroup || (partner && invitable)) && (
@@ -1191,7 +1206,7 @@ export function CallRoom({
         )}
         {micOff && (
           <Notice kind="info" onRetry={() => void joinAudio()} retryLabel="Turn on microphone" busy={unlocking}>
-            Your microphone is off. Type below and your family will hear it.
+            {micWhy} Type below and your family will hear it.
           </Notice>
         )}
         {audioBlocked && (
@@ -1397,10 +1412,16 @@ export function CallRoom({
           </div>
         )}
         {others
-          .filter((o) => processing[String(o.id)] === true)
+          .filter((o) => processing[String(o.id)] === true || early[String(o.id)])
           .map((o) => (
-            <div className="bubble pending" data-tone={toneOf(o.id)} key={`busy-${String(o.id)}`}>
-              <div className="who">{busyLabel(o.name)}…</div>
+            // Not read out here: the voice, then the turn itself, say the same words.
+            <div className="bubble pending" data-tone={toneOf(o.id)} key={`busy-${String(o.id)}`} aria-live={early[String(o.id)] ? 'off' : undefined}>
+              <div className="who">{early[String(o.id)] ? `${o.name} · voice on its way` : `${busyLabel(o.name)}…`}</div>
+              {early[String(o.id)] && (
+                <p className="translation" lang={htmlLang(user.language)}>
+                  {early[String(o.id)]}
+                </p>
+              )}
               <span className="typing">
                 <i />
                 <i />
@@ -1545,6 +1566,18 @@ export function CallRoom({
             >
               <span className="dock-ico">{video.mine ? <VideoIcon /> : <VideoOffIcon />}</span>
               <span className="camera-words">Video</span>
+            </button>
+          )}
+          {video.mine && video.canFlip && (
+            <button
+              type="button"
+              className="btn btn-ghost camera-btn"
+              onClick={() => void video.flip()}
+              disabled={video.starting || ending || remoteEnded}
+              aria-label={video.facing === 'user' ? 'Flip to the back camera' : 'Flip to the front camera'}
+            >
+              <span className="dock-ico"><FlipIcon /></span>
+              <span className="camera-words">Flip</span>
             </button>
           )}
           {others.length !== 1 && (

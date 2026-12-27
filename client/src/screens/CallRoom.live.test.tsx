@@ -135,6 +135,24 @@ async function goLive() {
 }
 
 describe('CallRoom live mode', () => {
+  it('shows the words while the voice is made, once, and keeps the next sentence apart', async () => {
+    await joinCall()
+    const early = { type: 'live_partial', user_id: 2, text: 'Khana khaya?', final: true, language: 'hi-IN' }
+    await toRoom({ type: 'processing', speaker_id: 2, user_id: 2 })
+    await toRoom(early)
+    // The next sentence is already being heard, in Nani's own language.
+    await toRoom({ type: 'live_partial', user_id: 2, text: 'சரி' })
+    expect(container.querySelector('.bubble.pending .translation')?.textContent).toBe('Khana khaya?')
+    expect(container.querySelector('.live-caption.them')?.textContent).toContain('சரி')
+    await toRoom({
+      type: 'turn',
+      turn: { id: 9, speaker_id: 2, listener_id: 1, source_language: 'ta-IN', target_language: 'hi-IN',
+        transcript: 'சாப்பிட்டாயா?', translation: 'Khana khaya?', audio_url: null },
+    })
+    expect(container.querySelector('.bubble.pending')).toBeNull()
+    expect(container.textContent!.split('Khana khaya?')).toHaveLength(2)
+  })
+
   it('starts by itself after joining when Settings asks for it', async () => {
     localStorage.setItem('saath.liveDefault', '1')
     await joinCall()

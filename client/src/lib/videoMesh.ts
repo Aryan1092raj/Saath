@@ -61,6 +61,22 @@ export class VideoMesh {
     if (this.camera) this.send(userId, { kind: 'hello', from: this.tab })
   }
 
+  /** Another camera for the same picture. It is swapped in place, so no connection is made again. */
+  async swap(camera: MediaStream): Promise<void> {
+    this.camera = camera
+    const [track] = camera.getVideoTracks()
+    await Promise.all(
+      [...this.outgoing.values()].map(async (link) => {
+        const sender = link.pc.getSenders().find((s) => s.track?.kind === 'video')
+        try {
+          await sender?.replaceTrack(track)
+        } catch {
+          this.offer(link.userId, link.tab, camera) // this phone needs a new connection for it
+        }
+      }),
+    )
+  }
+
   stop(others: Id[]): void {
     if (!this.camera) return
     this.camera = null

@@ -128,6 +128,10 @@ html:not([data-easy='1']) .call:has(> .video-stage[data-count='1'] > .dost) .fee
   margin: 0;
 }
 
+.dost-room .bubble.mine {
+  background: color-mix(in srgb, var(--you) 20%, var(--bg));
+}
+
 .dost-room .said {
   font-size: 1.125rem;
   line-height: 1.45;

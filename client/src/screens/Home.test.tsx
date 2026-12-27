@@ -222,7 +222,7 @@ describe('Home and Family pages', () => {
     })
     await mount(<Home {...homeProps} onOpenNotes={() => undefined} />)
     expect(container.textContent).toContain('Start a call')
-    expect(container.querySelector('.streak-badge')).toBeNull()
+    expect(container.querySelector('.streak-badge')!.textContent).toContain('Your weekly streak')
     expect(container.querySelector('.notes-entry .unread-badge')).toBeNull()
     await mount(<FamilyPage {...familyProps} />)
     // A failed load is not an empty family.

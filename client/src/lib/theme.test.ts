@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it } from 'vitest'
+import page from '../../index.html?raw'
 import { loadTheme, saveTheme } from './storage'
 import { applyTheme, paletteKey } from './theme'
 
@@ -40,3 +41,19 @@ it.each([
   localStorage.setItem('saath.theme', saved)
   expect(loadTheme()).toEqual({ colour, mode })
 })
+
+it.each(['', 'dark', 'light', 'fern', 'bloom', 'dusk', 'ember-dark', 'fern-dark', 'dusk-light', 'fern-blue', 'toString'])(
+  'index.html paints the saved theme "%s" the way the app will',
+  (saved) => {
+    const script = /<script id="theme-first">([\s\S]*?)<\/script>/.exec(page)![1]
+    const root = document.documentElement
+    const look = () => [root.dataset.theme, root.dataset.palette]
+    localStorage.setItem('saath.theme', saved)
+    applyTheme(loadTheme())
+    const app = look()
+    delete root.dataset.theme
+    delete root.dataset.palette
+    new Function(script)()
+    expect(look()).toEqual(app)
+  },
+)

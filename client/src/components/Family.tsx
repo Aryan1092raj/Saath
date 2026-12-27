@@ -9,6 +9,17 @@ import { useCountUp } from '../hooks/useCountUp'
 import { EmptyState } from './EmptyState'
 import { CareDot, type PersonCare } from './CareDot'
 
+/** Holds the streak's place until it loads, so the page below doesn't jump. */
+export const StreakSlot = () => (
+  <div className="streak-badge">
+    <span className="streak-flame" aria-hidden="true" />
+    <span className="streak-text">
+      <strong>Your weekly streak</strong>
+      <span className="faint">One call a week keeps it going</span>
+    </span>
+  </div>
+)
+
 /** "3-week family streak", with a dot per week for the last eight weeks. */
 export function StreakBadge({ streak }: { streak: Streak }) {
   const weeks = streak.currentWeeks

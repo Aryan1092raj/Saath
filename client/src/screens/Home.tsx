@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { api, cleanRoomCode, describeError, type User } from '../lib/api'
 import { familyApi, type FamilyMember, type NoteTarget, type Streak } from '../lib/familyApi'
-import { NotesEntry, NudgeList, StreakBadge } from '../components/Family'
+import { NotesEntry, NudgeList, StreakBadge, StreakSlot } from '../components/Family'
 import { careApi, type UserCare } from '../lib/careApi'
 import { CareChip, carePeople } from '../components/CareDot'
 import { LANGUAGES, htmlLang, nativeName, type LangCode } from '../lib/languages'
@@ -216,19 +216,17 @@ export function Home({
               Call home?
             </em>
           </h1>
-          {(streak || onOpenNotes || careCount > 0) && (
-            <div className="family-strip rise" style={{ ['--d' as string]: '0.06s' }}>
-              {streak && <StreakBadge streak={streak} />}
-              {onOpenNotes && <NotesEntry unread={unread} onOpen={onOpenNotes} />}
-              {onOpenChats && (
-                <button type="button" className="notes-entry chats-entry" onClick={onOpenChats}>
-                  <NoteIcon width={18} height={18} />
-                  <span>Family chat</span>
-                </button>
-              )}
-              <CareChip count={careCount} onOpen={onOpenCare} />
-            </div>
-          )}
+          <div className="family-strip rise" style={{ ['--d' as string]: '0.06s' }}>
+            {streak ? <StreakBadge streak={streak} /> : <StreakSlot />}
+            {onOpenNotes && <NotesEntry unread={unread} onOpen={onOpenNotes} />}
+            {onOpenChats && (
+              <button type="button" className="notes-entry chats-entry" onClick={onOpenChats}>
+                <NoteIcon width={18} height={18} />
+                <span>Family chat</span>
+              </button>
+            )}
+            <CareChip count={careCount} onOpen={onOpenCare} />
+          </div>
         </header>
 
         {error && <Notice onClose={() => setError(null)}>{error}</Notice>}

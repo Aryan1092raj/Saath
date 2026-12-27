@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { describeError } from '../lib/api'
+import { api, describeError, type User } from '../lib/api'
 import { dostLiveApi } from '../lib/dostLiveApi'
+import { familyApi } from '../lib/familyApi'
 import { followVoice } from '../lib/dostVoice'
 import { htmlLang, langInfo } from '../lib/languages'
 import { authInit } from '../lib/session'
@@ -14,10 +15,27 @@ interface Line {
   translation?: string | null
 }
 
+const UNKNOWN = 'not known' // the agent's prompt skips a detail that says this
+
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
 /** A hands-free call with Dost: you talk, Dost answers, and both are written down as you go. */
-export function DostLive({ lang, onClose }: { lang: string; onClose: () => void }) {
+/** What Dost may know before it says hello. A slow or failed answer never holds the call up. */
+async function aboutCaller(id: User['id'], name: string): Promise<Record<string, string>> {
+  const late = new Promise<[]>((done) => window.setTimeout(() => done([]), 3000))
+  const [family, starters] = await Promise.all([
+    Promise.race([familyApi.family(id).catch(() => []), late]),
+    Promise.race([api.nextCall(id).catch(() => []), late]),
+  ])
+  return {
+    person_name: name === 'Guest' ? UNKNOWN : name.split(' ')[0],
+    family_names: family.slice(0, 6).map((m) => m.nickname || m.user.name).join(', ') || UNKNOWN,
+    last_topic: starters[0] || UNKNOWN,
+  }
+}
+
+export function DostLive({ user, onClose }: { user: User; onClose: () => void }) {
+  const { id: userId, name: userName, language: lang } = user
   const titleId = useId()
   const [state, setState] = useState<'connecting' | 'live' | 'ended'>('connecting')
   const [error, setError] = useState<string | null>(null)
@@ -54,6 +72,13 @@ export function DostLive({ lang, onClose }: { lang: string; onClose: () => void 
     const connect = async () => {
       const sdk = await import('@sarvam/voice-agents-sdk/browser')
       if (!alive) return
+      // Asked for here, because the SDK hides a blocked microphone.
+      const mic = await navigator.mediaDevices.getUserMedia({ audio: true })
+      mic.getTracks().forEach((t) => t.stop())
+      const about = await aboutCaller(userId, userName)
+      if (!alive) return
+      let connected = () => {}
+      const up = new Promise<'up'>((done) => (connected = () => done('up')))
       const audio = new sdk.BrowserAudioInterface()
       voice.current = followVoice(audio)
       const agent = new sdk.ConversationAgent({
@@ -72,11 +97,13 @@ export function DostLive({ lang, onClose }: { lang: string; onClose: () => void 
           input_sample_rate: 16000,
           output_sample_rate: 16000,
           initial_language_name: langInfo(lang)?.english as never,
+          agent_variables: about,
         },
         audioInterface: audio,
         transcriptCallback: async ({ role, content }) => heard(role === 'user' ? 'user' : 'dost', content),
-        startCallback: async () => {
-          if (alive) setState('live')
+        // startCallback comes before there is a connection, so it can't say the call is live.
+        stateCallback: (s) => {
+          if (s === sdk.AgentState.CONNECTED) connected()
         },
         endCallback: async () => {
           if (alive) setState('ended')
@@ -85,10 +112,18 @@ export function DostLive({ lang, onClose }: { lang: string; onClose: () => void 
       stop = () => void agent.stop().catch(() => {})
       await agent.start()
       if (!alive) return stop()
-      if (!(await agent.waitForConnect(15)) && alive) {
+      const down = agent.waitForDisconnect().then(() => 'down' as const)
+      const late = new Promise<'late'>((done) => window.setTimeout(() => done('late'), 15_000))
+      if ((await Promise.race([up, down, late])) !== 'up') {
         stop()
         throw new Error('timeout')
       }
+      if (alive) setState('live')
+      // Any ending, a dropped network included: say so and let the microphone go.
+      void down.then(() => {
+        if (alive) setState('ended')
+        stop()
+      })
     }
     connect().catch((err: unknown) => {
       if (!alive) return
@@ -100,7 +135,9 @@ export function DostLive({ lang, onClose }: { lang: string; onClose: () => void 
             ? 'No microphone was found. Connect one, then call again.'
             : err instanceof Error && err.message === 'timeout'
               ? 'Dost did not pick up. Please call again.'
-              : describeError(err),
+              : name === 'RateLimitError'
+                ? 'Dost has had a lot of calls. Please try again later.'
+                : describeError(err),
       )
       setState('ended')
     })
@@ -108,7 +145,7 @@ export function DostLive({ lang, onClose }: { lang: string; onClose: () => void 
       alive = false
       stop()
     }
-  }, [lang])
+  }, [lang, userId, userName])
 
   useEffect(() => {
     if (state !== 'live') return

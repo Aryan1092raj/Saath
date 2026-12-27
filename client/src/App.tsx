@@ -802,7 +802,7 @@ export function App() {
           onCallDost={callDost}
         />
       )}
-      {dostLive && user && <DostLive lang={user.language} onClose={() => setDostLive(false)} />}
+      {dostLive && user && <DostLive user={user} onClose={() => setDostLive(false)} />}
       {inApp && <Jugnu screen={activePage ?? screen.name} away={inCall} />}
       {tour && user && !easy && TOUR_VIEWS.has(view) && <Tour onGo={tourTo} onDone={endTour} />}
       {user && outgoing && (

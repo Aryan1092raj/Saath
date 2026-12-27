@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { BackIcon } from '../components/Icons'
 
 /** When these pages were last checked against the code. Change it when you change them. */
-export const LEGAL_UPDATED = '26 December 2026'
+export const LEGAL_UPDATED = '27 December 2026'
 const CONTACT = 'the project owner, through the Saath GitHub repository'
 
 function LegalPage({
@@ -107,8 +107,8 @@ export function Privacy({ onClose, onOpenTerms }: { onClose: () => void; onOpenT
             make audio; your voice sample, once; a call’s words when it ends, to write the call memory and care notes;
             photos you share, to read them; what you ask for in a wish; and, in a call with Dost (our AI), the last few
             messages, to write her answer and check whether you may be in danger. In a hands-free call with Dost, your browser sends
-            your voice straight to Sarvam until you end the call, along with a number that stands for your account and
-            not your name. Sarvam handles all this under its own terms and privacy policy.
+            your voice straight to Sarvam until you end the call, along with a number that stands for your account, your
+            first name, up to six family names and one question left from your last family call. Sarvam handles all this under its own terms and privacy policy.
           </li>
           <li>
             <strong>Google</strong>, only if the person running Saath has Google sign-in switched on and you use it:

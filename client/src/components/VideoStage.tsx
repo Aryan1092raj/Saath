@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { User } from '../lib/api'
+import type { DostMood } from '../lib/dostVoice'
 import { DOST, DostFace } from './Dost'
 import '../video.css'
 
@@ -22,12 +23,15 @@ export function VideoStage({
   theirs,
   people,
   getLevel,
+  dostMood,
 }: {
   mine: MediaStream | null
   theirs: Record<string, MediaStream>
   people: User[]
   /** How loud the voice now playing is, 0 to 1. */
   getLevel: () => number
+  /** What Dost is doing, so its mouth moves only for its own words. */
+  dostMood?: DostMood
 }) {
   const shown = people.filter((p) => theirs[String(p.id)])
   const dost = people.find((p) => p.name === DOST)
@@ -37,7 +41,7 @@ export function VideoStage({
     <div className="video-stage" data-count={count}>
       {dost && (
         <figure className="video-tile dost">
-          <DostFace getLevel={getLevel} />
+          <DostFace getLevel={!dostMood || dostMood === 'talking' ? getLevel : undefined} mood={dostMood} />
           <figcaption>{dost.name}</figcaption>
         </figure>
       )}

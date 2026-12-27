@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { describeError } from '../lib/api'
 import { dostLiveApi } from '../lib/dostLiveApi'
+import { followVoice } from '../lib/dostVoice'
 import { htmlLang, langInfo } from '../lib/languages'
 import { authInit } from '../lib/session'
 import { DostFace } from './Dost'
@@ -25,6 +26,7 @@ export function DostLive({ lang, onClose }: { lang: string; onClose: () => void 
   const [seconds, setSeconds] = useState(0)
   const button = useRef<HTMLButtonElement>(null)
   const log = useRef<HTMLDivElement>(null)
+  const voice = useRef<() => number>(() => 0)
 
   useEffect(() => {
     let alive = true
@@ -52,6 +54,8 @@ export function DostLive({ lang, onClose }: { lang: string; onClose: () => void 
     const connect = async () => {
       const sdk = await import('@sarvam/voice-agents-sdk/browser')
       if (!alive) return
+      const audio = new sdk.BrowserAudioInterface()
+      voice.current = followVoice(audio)
       const agent = new sdk.ConversationAgent({
         // Our server adds the real key, agent and person; see backend/app/routes/dost_live.py.
         apiKey: 'on-the-server',
@@ -69,7 +73,7 @@ export function DostLive({ lang, onClose }: { lang: string; onClose: () => void 
           output_sample_rate: 16000,
           initial_language_name: langInfo(lang)?.english as never,
         },
-        audioInterface: new sdk.BrowserAudioInterface(),
+        audioInterface: audio,
         transcriptCallback: async ({ role, content }) => heard(role === 'user' ? 'user' : 'dost', content),
         startCallback: async () => {
           if (alive) setState('live')
@@ -122,6 +126,8 @@ export function DostLive({ lang, onClose }: { lang: string; onClose: () => void 
     log.current?.scrollTo({ top: log.current.scrollHeight })
   }, [lines])
 
+  const getLevel = () => voice.current()
+
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === 'Escape') onClose()
     else if (e.key === 'Tab') e.preventDefault() // the one button is the only stop
@@ -130,7 +136,7 @@ export function DostLive({ lang, onClose }: { lang: string; onClose: () => void 
   return (
     <div className="incoming" role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={onKey}>
       <div className="incoming-card dost-live">
-        <DostFace />
+        <DostFace getLevel={getLevel} mood={state === 'live' ? 'listening' : state === 'ended' ? 'resting' : 'idle'} />
         <h2 className="incoming-title" id={titleId}>
           Dost (AI)
         </h2>

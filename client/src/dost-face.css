@@ -1,0 +1,254 @@
+/* Dost's face: a round friend in purple headphones. Size and place come from dost.css. Made by build.mjs. */
+.df-halo {
+  opacity: calc(0.55 + var(--level, 0) * 0.45);
+  transform: scale(calc(0.9 + var(--level, 0) * 0.14));
+}
+
+.df-halo {
+  transform-origin: 120px 120px;
+}
+
+.df-head {
+  transform-origin: 120px 200px;
+}
+
+.df-band {
+  transform-origin: 120px 124px;
+}
+
+.df-cupL {
+  transform-origin: 56px 134px;
+}
+
+.df-cupR {
+  transform-origin: 184px 134px;
+}
+
+.df-look {
+  transform-origin: 0px 0px;
+}
+
+.df-jaw {
+  transform-origin: 120px 153px;
+}
+
+.df-blink {
+  transform-origin: 120px 122px;
+}
+
+.df-head,
+.df-band,
+.df-cupL,
+.df-cupR,
+.df-look {
+  transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.df-e-shut,
+.df-m-open,
+.df-m-flat,
+.df-m-small,
+.df-x {
+  opacity: 0;
+}
+
+/* Poses */
+.df[data-mood='listening']:not([data-talk]) .df-x-waves {
+  opacity: 1;
+}
+
+.df[data-mood='listening']:not([data-talk]) .df-head {
+  transform: rotate(6deg);
+}
+
+.df[data-mood='listening']:not([data-talk]) .df-cupR {
+  transform: scale(1.12);
+}
+
+.df[data-mood='listening']:not([data-talk]) .df-look {
+  transform: translate(3px,0px);
+}
+
+.df[data-mood='thinking']:not([data-talk]) .df-m-smile {
+  opacity: 0;
+}
+
+.df[data-mood='thinking']:not([data-talk]) .df-m-flat,
+.df[data-mood='thinking']:not([data-talk]) .df-x-dots {
+  opacity: 1;
+}
+
+.df[data-mood='thinking']:not([data-talk]) .df-head {
+  transform: rotate(-5deg);
+}
+
+.df[data-mood='thinking']:not([data-talk]) .df-look {
+  transform: translate(5px,-7px);
+}
+
+.df:is([data-mood='talking'], [data-talk]) .df-m-smile {
+  opacity: 0;
+}
+
+.df:is([data-mood='talking'], [data-talk]) .df-m-open {
+  opacity: 1;
+}
+
+.df[data-mood='resting']:not([data-talk]) .df-e-open,
+.df[data-mood='resting']:not([data-talk]) .df-m-smile {
+  opacity: 0;
+}
+
+.df[data-mood='resting']:not([data-talk]) .df-e-shut,
+.df[data-mood='resting']:not([data-talk]) .df-m-small,
+.df[data-mood='resting']:not([data-talk]) .df-x-zz {
+  opacity: 1;
+}
+
+.df[data-mood='resting']:not([data-talk]) .df-head {
+  transform: translate(0px,4px) rotate(-7deg);
+}
+
+.df[data-mood='resting']:not([data-talk]) .df-band {
+  transform: scale(1,0.96);
+}
+
+.df[data-mood='resting']:not([data-talk]) .df-halo {
+  opacity: 0.2;
+}
+
+/* The voice: --level is 0 to 1, set by DostFace. */
+.df-jaw {
+  transform: scaleY(calc(0.25 + var(--level, 0) * 0.75));
+}
+
+.df[data-talk] :is(.df-cupL, .df-cupR) {
+  transform: scale(calc(1 + var(--level, 0) * 0.12));
+  transition: none;
+}
+
+/* Small movements. None run in easy mode or with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-easy='1']) .df-blink {
+    animation: df-blink 5.6s linear infinite;
+  }
+
+  html:not([data-easy='1']) .df[data-mood='idle']:not([data-talk]) .df-head {
+    animation: df-sway 7s ease-in-out infinite;
+  }
+
+  html:not([data-easy='1']) .df[data-mood='listening']:not([data-talk]) .df-x-waves {
+    animation: df-pulse 1.4s ease-in-out infinite alternate;
+  }
+
+  html:not([data-easy='1']) .df[data-mood='thinking']:not([data-talk]) :is(.df-d1, .df-d2, .df-d3) {
+    animation: df-pulse 0.7s ease-in-out infinite alternate;
+  }
+
+  .df-d2 {
+    animation-delay: 0.2s !important;
+  }
+
+  .df-d3 {
+    animation-delay: 0.4s !important;
+  }
+
+  html:not([data-easy='1']) .df[data-mood='resting']:not([data-talk]) .df-all {
+    animation: df-breathe 2.6s ease-in-out infinite alternate;
+  }
+
+  /* Asked to talk with no voice to follow: the mouth moves by itself. */
+  html:not([data-easy='1']) .df[data-mood='talking']:not([data-talk]) .df-jaw {
+    animation: df-chat 0.9s ease-in-out infinite;
+  }
+}
+
+/* Reduced motion: the pose changes and the glow follows the voice. Nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  .df .df-halo {
+    transform: none;
+  }
+
+  .df .df-jaw {
+    transform: scaleY(0.7);
+  }
+
+  .df[data-talk] :is(.df-cupL, .df-cupR) {
+    transform: none;
+  }
+}
+
+@keyframes df-blink {
+  0%,
+  46%,
+  49%,
+  92%,
+  95%,
+  98%,
+  100% {
+    transform: none;
+  }
+
+  47.5%,
+  93.5%,
+  96.5% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes df-sway {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+
+  70%,
+  86% {
+    transform: rotate(-4deg);
+  }
+
+  78%,
+  94% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes df-pulse {
+  from {
+    opacity: 0.35;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes df-breathe {
+  to {
+    transform: translateY(3px);
+  }
+}
+
+@keyframes df-chat {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+
+  20% {
+    transform: scaleY(0.95);
+  }
+
+  40% {
+    transform: scaleY(0.45);
+  }
+
+  65% {
+    transform: scaleY(1);
+  }
+
+  82% {
+    transform: scaleY(0.55);
+  }
+}

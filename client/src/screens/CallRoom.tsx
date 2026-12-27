@@ -964,6 +964,19 @@ export function CallRoom({
             : 'idle'
   // They have stopped speaking by now: their words are being translated, or Dost is writing hers.
   const busyLabel = (name: string) => (name === DOST ? 'Dost is thinking' : `Translating ${name}’s words`)
+  const dost = others.find((o) => o.name === DOST)
+  const dostMood =
+    ending || remoteEnded
+      ? 'resting'
+      : recording
+        ? 'listening'
+        : playingTurn && dost && same(playingTurn.speaker_id, dost.id)
+          ? 'talking'
+          : dost && processing[String(dost.id)] === true
+            ? 'thinking'
+            : partialOther || (liveOn && myPartial)
+              ? 'listening'
+              : 'idle'
   const stateLabel = (() => {
     if (!audioReady) return 'Not started'
     if (ending) return 'Ending call'
@@ -1127,7 +1140,7 @@ export function CallRoom({
         </span>
         {statusPill}
       </header>
-      <VideoStage mine={video.mine} theirs={video.theirs} people={others} getLevel={() => player.getLevel()} />
+      <VideoStage mine={video.mine} theirs={video.theirs} people={others} getLevel={() => player.getLevel()} dostMood={dostMood} />
 
       <div className="call-notes" inert={behindGate}>
         {(isGroup || (partner && invitable)) && (

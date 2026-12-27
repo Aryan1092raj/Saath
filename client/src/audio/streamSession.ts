@@ -65,6 +65,12 @@ export class LiveController {
     this.mic = mic
     mic.onLevel = (level) => this.opts.onLevel?.(this.muted ? 0 : level)
     mic.onFrame = (frame) => this.onFrame(frame)
+    let lost = false
+    mic.onLost = () => {
+      lost = true
+      this.close()
+      this.opts.onEnded('mic_lost', 'Your microphone stopped. Turn Live on again.')
+    }
     try {
       await mic.open()
     } catch (err) {
@@ -81,6 +87,8 @@ export class LiveController {
       onStatus: this.opts.onStatus,
       onError: this.opts.onError,
       onEnded: (reason, message) => {
+        // Closing the socket reports 'stopped', which would hide why Live went off.
+        if (lost) return
         this.release()
         this.opts.onEnded(reason, message)
       },

@@ -178,6 +178,95 @@ describe('a three-person call', () => {
     expect(played).toEqual([])
   })
 
+  describe('while the live connection is down', () => {
+    let gets: number
+    let answer: () => Promise<Response>
+    const onEnded = vi.fn()
+    const tick = async () => {
+      await act(async () => void vi.advanceTimersByTime(3000))
+      await flush()
+    }
+
+    beforeEach(async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+      gets = 0
+      onEnded.mockClear()
+      setFetcher(async (url, init) => {
+        if (init?.method === 'POST' || !String(url).endsWith('/rooms/FAM234')) return json(200, groupRoom())
+        gets++
+        return answer()
+      })
+      await act(async () => {
+        root.render(<CallRoom user={ME} code="FAM234" starters={[]} onEnded={onEnded} onLeave={() => {}} />)
+      })
+      await flush()
+      await joinAudio()
+      played = []
+    })
+    afterEach(() => vi.useRealTimers())
+
+    it('asks for new turns, and shows and plays each one once', async () => {
+      // Caught halfway through being saved: left for the next time.
+      answer = async () => json(200, groupRoom({ turns: [{ ...PAPA_TURN, renditions: [], audio_url: null }] }))
+      await tick()
+      expect(container.querySelectorAll('.bubble')).toHaveLength(0)
+      answer = async () => json(200, groupRoom({ turns: [PAPA_TURN] }))
+      await tick()
+      await tick()
+      expect(gets).toBe(3)
+      expect(container.querySelectorAll('.bubble')).toHaveLength(1)
+      expect(played.filter((src) => src.includes('/api/audio/21/'))).toHaveLength(1)
+    })
+
+    it('asks again after a request that hung, and shows older missed turns without playing them', async () => {
+      const now = vi.spyOn(Date, 'now')
+      const start = Date.now()
+      answer = () => new Promise(() => {})
+      await tick()
+      now.mockReturnValue(start + 60_000)
+      answer = async () => json(200, groupRoom({ turns: [PAPA_TURN] }))
+      await tick()
+      now.mockRestore()
+      expect(gets).toBe(2)
+      expect(container.querySelectorAll('.bubble')).toHaveLength(1)
+      expect(played).toEqual([])
+    })
+
+    it('asks one at a time, and drops an answer that comes after the connection is back', async () => {
+      let resolve!: (r: Response) => void
+      answer = () => new Promise((r) => (resolve = r))
+      await tick()
+      await tick()
+      expect(gets).toBe(1)
+      await act(async () => FakeSocket.instances.at(-1)!.onopen?.())
+      await act(async () => resolve(json(200, groupRoom({ turns: [PAPA_TURN], ended: true }))))
+      await flush()
+      expect(container.querySelectorAll('.bubble')).toHaveLength(0)
+      expect(onEnded).not.toHaveBeenCalled()
+      await tick()
+      expect(gets).toBe(1)
+      // What was said in between comes with the connection's first message.
+      await push({ type: 'joined', user_id: 1, room: groupRoom({ turns: [PAPA_TURN] }) })
+      expect(container.querySelectorAll('.bubble')).toHaveLength(1)
+    })
+
+    it('ends when someone else ended the call', async () => {
+      answer = async () => json(200, groupRoom({ ended: true, status: 'ended' }))
+      await tick()
+      await tick()
+      expect(onEnded).toHaveBeenCalledTimes(1)
+      expect(gets).toBe(1)
+    })
+  })
+
+  it('says to type when the microphone is off', async () => {
+    await renderCall()
+    expect(container.querySelector('.feed-empty')?.textContent).toContain('Tap the button and speak')
+    await joinAudio() // jsdom has no microphone
+    expect(container.querySelector('.feed-empty')?.textContent).toContain('Type below. They will hear it in their own language.')
+    expect(container.querySelector('.feed-empty')?.textContent).not.toContain('Tap the button')
+  })
+
   it('asks for my language by itself when I joined while a line was being translated', async () => {
     await renderCall()
     await joinAudio()

@@ -7,6 +7,7 @@ import { LiveController, setLiveSocketFactory, setMicFactory, type LiveSocketLik
 class FakeMic implements MicLike {
   onFrame: ((f: ArrayBuffer) => void) | null = null
   onLevel: ((l: number) => void) | null = null
+  onLost: (() => void) | null = null
   opened = false
   closed = false
   constructor(private readonly fail?: Error) {}
@@ -45,6 +46,7 @@ class FakeLiveSocket implements LiveSocketLike {
   }
   close() {
     this.closed = true
+    this.handlers.onEnded('stopped', '') // as LiveSocket does
   }
 }
 
@@ -123,6 +125,15 @@ describe('LiveController', () => {
     expect(s.socket().stopped).toBe(true)
     s.socket().handlers.onEnded('stopped', '')
     expect(s.endedWith).toEqual(['stopped'])
+  })
+
+  it('a lost microphone closes the socket and ends once, with the reason', async () => {
+    const s = setup()
+    await s.ctl.start()
+    s.mic.onLost?.()
+    expect(s.mic.closed).toBe(true)
+    expect(s.socket().closed).toBe(true)
+    expect(s.endedWith).toEqual(['mic_lost'])
   })
 
   it('a mic failure throws and opens no socket', async () => {

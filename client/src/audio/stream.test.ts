@@ -1,6 +1,6 @@
 import '../test/failOnConsole'
-import { describe, expect, it } from 'vitest'
-import { FRAME_SAMPLES, HalfDuplexGate, PcmFramer, StreamDownsampler, silentFrame } from './stream'
+import { describe, expect, it, vi } from 'vitest'
+import { FRAME_SAMPLES, HalfDuplexGate, MicStream, PcmFramer, StreamDownsampler, silentFrame } from './stream'
 import { downsample, floatTo16 } from './wav'
 
 function signal(n: number): Float32Array {
@@ -20,6 +20,34 @@ function feedInChunks(down: StreamDownsampler, input: Float32Array, sizes: numbe
   }
   return Float32Array.from(parts)
 }
+
+describe('MicStream', () => {
+  it('says when the microphone is taken away, but not after a deliberate close', async () => {
+    const node = () => ({ connect: vi.fn(), disconnect: vi.fn(), gain: { value: 1 } })
+    class FakeCtx {
+      state = 'running'
+      sampleRate = 48000
+      createMediaStreamSource = node
+      createGain = node
+      createScriptProcessor = node
+      close = async () => undefined
+    }
+    const track = { stop: vi.fn(), onended: null as (() => void) | null }
+    vi.stubGlobal('window', { AudioContext: FakeCtx })
+    vi.stubGlobal('navigator', {
+      mediaDevices: { getUserMedia: async () => ({ getTracks: () => [track], getAudioTracks: () => [track] }) },
+    })
+    const mic = new MicStream()
+    mic.onLost = vi.fn()
+    await mic.open()
+    track.onended?.()
+    expect(mic.onLost).toHaveBeenCalledTimes(1)
+    mic.close()
+    track.onended?.()
+    expect(mic.onLost).toHaveBeenCalledTimes(1)
+    vi.unstubAllGlobals()
+  })
+})
 
 describe('StreamDownsampler', () => {
   it.each([48000, 44100, 22050, 16000])('matches one-shot downsample from %i Hz in any chunk sizes', (rate) => {

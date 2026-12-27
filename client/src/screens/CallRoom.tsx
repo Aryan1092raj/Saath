@@ -168,7 +168,7 @@ export function CallRoom({
 }: {
   user: User
   code: string
-  /** Opened to talk to Dost in this language, so she is asked in as soon as the sound is ready. */
+  /** Opened to talk to Dost in this language, so it is asked in as soon as the sound is ready. */
   withCompanion?: LangCode
   starters: string[]
   onEnded: (info: EndedInfo) => void
@@ -383,15 +383,15 @@ export function CallRoom({
             if (joinedId) video.arrived(Number(joinedId))
             return
           }
+          // Our own socket came back: pick up what was said and shared while it was away.
+          // Missed turns show in the feed without playing, since they may be minutes old.
+          const room = normaliseGroup(e.raw.room, code)
+          setTurns((prev) => [...prev, ...room.turns.filter((t) => !prev.some((p) => same(p.id, t.id)))])
           if (!socketJoined.current) {
             socketJoined.current = true
             return
           }
           others.forEach((o) => video.arrived(o.id))
-          // Our own socket came back: pick up what was said and shared while it was away.
-          // Missed turns show in the feed without playing, since they may be minutes old.
-          const room = normaliseGroup(e.raw.room, code)
-          setTurns((prev) => [...prev, ...room.turns.filter((t) => !prev.some((p) => same(p.id, t.id)))])
           loadShares()
           if (room.ended && !endedRef.current) {
             endedRef.current = true
@@ -571,6 +571,46 @@ export function CallRoom({
     // Only a new room or user should reconnect; the latest handler is read through a ref.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code, user.id, loadShares])
+
+  // No live connection: ask for new turns, so nobody waits for a reload.
+  const turnsRef = useRef(turns)
+  turnsRef.current = turns
+  const upToDateAt = useRef(Date.now())
+  useEffect(() => {
+    if (joinState !== 'ok' || remoteEnded) return
+    if (status === 'open')
+      return () => {
+        upToDateAt.current = Date.now()
+      }
+    let alive = true
+    let askedAt = 0
+    const timer = window.setInterval(() => {
+      // One request at a time, unless it has hung.
+      if (Date.now() - askedAt < 15_000 || endedRef.current) return
+      const mine = (askedAt = Date.now())
+      groupApi
+        .get(code)
+        .then((room) => {
+          if (!alive || endedRef.current || mine !== askedAt) return
+          applyGroup(room)
+          // No renditions yet: the server is still saving that turn, so the next answer has all of it.
+          const fresh = room.turns.filter((n) => n.renditions?.length !== 0 && !turnsRef.current.some((t) => same(t.id, n.id)))
+          // After a longer gap, missed turns show without playing, as they do when the connection comes back.
+          if (Date.now() - upToDateAt.current < 15_000) fresh.forEach(addTurn)
+          else setTurns((prev) => [...prev, ...fresh.filter((n) => !prev.some((t) => same(t.id, n.id)))])
+          upToDateAt.current = Date.now()
+          if (room.ended) handlerRef.current({ type: 'ended', raw: {} })
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          if (mine === askedAt) askedAt = 0
+        })
+    }, 3000)
+    return () => {
+      alive = false
+      window.clearInterval(timer)
+    }
+  }, [addTurn, applyGroup, code, joinState, remoteEnded, status])
 
   useEffect(() => {
     player.onChange = (key) => {
@@ -1239,19 +1279,23 @@ export function CallRoom({
                 <p className="feed-title">
                   Say <em>hello</em>.
                 </p>
-                <p className="muted">
-                  Tap the button and speak in <span lang={htmlLang(user.language)}>{nativeName(user.language)}</span>. Tap
-                  again to send. Or hold the button while you speak.{' '}
-                  {isGroup ? (
-                    <>Everyone will hear it in their own language{user.voice_id ? ', in your voice.' : '.'}</>
-                  ) : (
-                    <>
-                      {partner.name} will hear it in{' '}
-                      <span lang={htmlLang(partner.language)}>{nativeName(partner.language)}</span>
-                      {user.voice_id ? ', in your voice.' : '.'}
-                    </>
-                  )}
-                </p>
+                {micOff ? (
+                  <p className="muted">Type below. They will hear it in their own language.</p>
+                ) : (
+                  <p className="muted">
+                    Tap the button and speak in <span lang={htmlLang(user.language)}>{nativeName(user.language)}</span>. Tap
+                    again to send. Or hold the button while you speak.{' '}
+                    {isGroup ? (
+                      <>Everyone will hear it in their own language{user.voice_id ? ', in your voice.' : '.'}</>
+                    ) : (
+                      <>
+                        {partner.name} will hear it in{' '}
+                        <span lang={htmlLang(partner.language)}>{nativeName(partner.language)}</span>
+                        {user.voice_id ? ', in your voice.' : '.'}
+                      </>
+                    )}
+                  </p>
+                )}
               </>
             ) : (
               <>
@@ -1301,7 +1345,7 @@ export function CallRoom({
                         {callingCompanion ? 'Calling Dost…' : 'Talk to Dost, our AI'}
                       </button>
                     </div>
-                    <p className="faint">Dost is an AI. She can look things up on the web. She can make mistakes. She is not a doctor or counsellor.</p>
+                    <p className="faint">Dost is an AI. It can look things up on the web. It can make mistakes. It is not a doctor or counsellor.</p>
                   </div>
                 )}
               </>

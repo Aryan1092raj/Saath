@@ -36,6 +36,7 @@ class FakeMic implements MicLike {
   static last: FakeMic | null = null
   onFrame: ((f: ArrayBuffer) => void) | null = null
   onLevel: ((l: number) => void) | null = null
+  onLost: (() => void) | null = null
   closed = false
   constructor() {
     FakeMic.last = this
@@ -163,6 +164,15 @@ describe('CallRoom live mode', () => {
     await flush()
     expect(liveSwitch().getAttribute('aria-checked')).toBe('false')
     expect(liveSockets()).toHaveLength(1)
+  })
+
+  it('goes off and says so when the microphone is taken away', async () => {
+    await joinCall()
+    const live = await goLive()
+    await act(async () => FakeMic.last!.onLost?.())
+    expect(liveSwitch().getAttribute('aria-checked')).toBe('false')
+    expect(live.readyState).toBe(3)
+    expect(container.textContent).toContain('Your microphone stopped. Turn Live on again.')
   })
 
   it('is off by default and leaves hold-to-talk alone', async () => {

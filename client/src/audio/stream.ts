@@ -156,6 +156,8 @@ export interface MicLike {
   onFrame: ((frame: ArrayBuffer) => void) | null
   /** 0..1 level of the raw mic, for the orb. */
   onLevel: ((level: number) => void) | null
+  /** The microphone was taken away (phone call, headset unplugged). */
+  onLost?: (() => void) | null
 }
 
 function audioContextCtor(): typeof AudioContext | undefined {
@@ -186,6 +188,7 @@ export class MicStream implements MicLike {
 
   onFrame: ((frame: ArrayBuffer) => void) | null = null
   onLevel: ((level: number) => void) | null = null
+  onLost: (() => void) | null = null
 
   async open(): Promise<void> {
     if (this.ctx) return
@@ -212,6 +215,10 @@ export class MicStream implements MicLike {
       this.close()
       return
     }
+    for (const track of this.stream.getAudioTracks())
+      track.onended = () => {
+        if (!this.closed) this.onLost?.()
+      }
 
     this.down = new StreamDownsampler(ctx.sampleRate, TARGET_SAMPLE_RATE)
     this.framer.reset()
@@ -237,6 +244,8 @@ export class MicStream implements MicLike {
         this.node = null
       }
     }
+    // Closed or lost while the worklet was loading.
+    if (this.closed) return
     if (!this.node) {
       const proc = ctx.createScriptProcessor(2048, 1, 1)
       proc.onaudioprocess = (e) => onSamples(new Float32Array(e.inputBuffer.getChannelData(0)))

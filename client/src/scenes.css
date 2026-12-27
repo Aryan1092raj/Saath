@@ -342,6 +342,24 @@
   pointer-events: none;
 }
 
+.home-family-empty {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: var(--s2);
+  width: max-content;
+  max-width: 75%;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+
+.home-family-empty p {
+  margin: 0;
+  color: var(--text-2);
+}
+
 .hero-label {
   display: flex;
   flex-direction: column;

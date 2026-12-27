@@ -75,6 +75,7 @@ const upcomingBody = {
 
 let container: HTMLDivElement
 let root: Root
+let emptyFamily = false
 let played: string[]
 let seen: { url: string; method: string; body: unknown }[]
 let box: { inbox: unknown[]; sent: unknown[]; drafts: unknown[]; unread: number }
@@ -130,6 +131,7 @@ beforeEach(() => {
   window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia
   played = []
   seen = []
+  emptyFamily = false
   box = { inbox: [received], sent: [], drafts: [], unread: 1 }
   vi.stubGlobal(
     'Audio',
@@ -149,7 +151,7 @@ beforeEach(() => {
   root = createRoot(container)
   setFamilyFetcher(async () =>
     json(200, {
-      family: [
+      family: emptyFamily ? [] : [
         { user: nani, nickname: null, display_name: 'Nani', call_count: 3, starters: [] },
         { user: papa, nickname: null, display_name: 'Papa', call_count: 1, starters: [] },
       ],
@@ -167,6 +169,15 @@ afterEach(() => {
 })
 
 describe('Wishes', () => {
+  it('offers a family invite when no one is connected', async () => {
+    emptyFamily = true
+    const onAddFamily = vi.fn()
+    await mount(<Wishes user={me} onBack={() => undefined} onAddFamily={onAddFamily} />)
+    expect(container.textContent).toContain('Add someone first. Send them your link, and once you connect you can wish them.')
+    await click(button('Invite family'))
+    expect(onAddFamily).toHaveBeenCalledOnce()
+  })
+
   it('writes, edits, previews and sends a wish', async () => {
     await mount(<Wishes user={me} onBack={() => undefined} />)
     const write = button('Write my wish')!

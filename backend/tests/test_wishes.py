@@ -53,6 +53,25 @@ def draft(client, sender, recipient, occasion="pongal", **extra):
                                             "occasion": occasion, **extra})
 
 
+def test_contacts_family_can_send_wish_and_ask_time_without_a_call(client, fake):
+    a = new_user(client, "Asha", "en-IN")
+    b = new_user(client, "Nani", "ta-IN")
+    link = client.get("/api/contact-link", headers=client.headers_for(a["id"])).json()["code"]
+    asked = client.post(f"/api/contact-link/{link}", headers=client.headers_for(b["id"]), json={})
+    assert asked.status_code == 200 and asked.json()["state"] == "waiting"
+    accepted = client.post(f"/api/contact-requests/{b['id']}/accept", headers=client.headers_for(a["id"]))
+    assert accepted.status_code == 200
+
+    wish = client.post("/api/wishes", headers=client.headers_for(a["id"]),
+                       json={"sender_id": a["id"], "recipient_id": b["id"], "occasion": "pongal"})
+    assert wish.status_code == 200, wish.text
+    times = client.post("/api/family-times", headers=client.headers_for(a["id"]), json={
+        "title": "Pongal", "dates": [date.today().isoformat()], "start_hour": 9, "end_hour": 10,
+        "tz_offset": 0, "member_ids": [b["id"]],
+    })
+    assert times.status_code == 201, times.text
+
+
 # ---------------- occasions ----------------
 
 def test_occasions_list_every_festival_and_style(client):

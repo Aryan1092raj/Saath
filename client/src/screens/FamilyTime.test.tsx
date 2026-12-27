@@ -22,6 +22,7 @@ let root: Root
 let poll: Poll
 let groups: { id: number; name: string; member_ids: number[] }[] = []
 let sent: { method: string; url: string; body: unknown }[]
+let emptyFamily = false
 
 const settle = () => act(async () => void (await new Promise((r) => setTimeout(r, 0))))
 const button = (text: string) =>
@@ -44,6 +45,7 @@ beforeEach(async () => {
   localStorage.clear()
   saveSession({ token: 'tok', user })
   sent = []
+  emptyFamily = false
   poll = {
     id: 7, title: 'Diwali call', mine: true, chosen_slot: null, slots: S, my_slots: [], free: { [S[1]]: [2] },
     members: [{ id: 1, display_name: 'Aryan', answered: false }, { id: 2, display_name: 'Nani', answered: true }],
@@ -54,7 +56,7 @@ beforeEach(async () => {
     const body = init.body ? JSON.parse(String(init.body)) : null
     if (method !== 'GET') sent.push({ method, url, body })
     if (url.includes('/users/1/family'))
-      return json(200, { family: [{ user: { id: 2, name: 'Kamala', language: 'ta-IN', voice_id: null }, nickname: 'Nani', display_name: 'Nani', call_count: 1, starters: [] }] })
+      return json(200, { family: emptyFamily ? [] : [{ user: { id: 2, name: 'Kamala', language: 'ta-IN', voice_id: null }, nickname: 'Nani', display_name: 'Nani', call_count: 1, starters: [] }] })
     if (url.startsWith('/api/family-groups')) {
       if (method === 'GET') return json(200, { groups })
       if (method === 'DELETE') return json(200, { deleted: true, id: 5 })
@@ -97,6 +99,18 @@ it('marks a slot by click and by key, then saves only my slots', async () => {
   click(button('Save my times'))
   await settle()
   expect(sent).toEqual([{ method: 'PUT', url: '/api/family-times/7/slots', body: { slots: [S[0], S[3]] } }])
+})
+
+it('offers family invites when no one is connected', async () => {
+  emptyFamily = true
+  const onAddFamily = vi.fn()
+  act(() => root.unmount())
+  root = createRoot(container)
+  act(() => root.render(<FamilyTime user={user} onBack={() => {}} onAddFamily={onAddFamily} />))
+  await settle()
+  expect(container.textContent).toContain('Add someone first. Once you connect, you can find a time together.')
+  click(button('Invite family'))
+  expect(onAddFamily).toHaveBeenCalledOnce()
 })
 
 it('paints a block with a mouse drag, once, and the next key press still works', async () => {

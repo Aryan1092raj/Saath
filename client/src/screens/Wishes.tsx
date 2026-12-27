@@ -194,7 +194,7 @@ function DatesRow({
  * Voice wishes: pick someone and an occasion, Sarvam 105B writes a warm wish from your
  * recent calls, Mayura puts it in their language, and it arrives in your own voice.
  */
-export function Wishes({ user, onBack, preset }: { user: User; onBack: () => void; preset?: WishPreset }) {
+export function Wishes({ user, onBack, preset, onAddFamily }: { user: User; onBack: () => void; preset?: WishPreset; onAddFamily?: () => void }) {
   const [tab, setTab] = useState<Tab>('send')
   const [error, setError] = useState<string | null>(null)
   const { playing, play, stop: stopAudio } = useTapAudio<number>(setError)
@@ -564,7 +564,10 @@ export function Wishes({ user, onBack, preset }: { user: User; onBack: () => voi
                   ) : family === null ? (
                     <SkeletonList rows={2} label="Loading family…" avatar />
                   ) : family.length === 0 ? (
-                    <p className="faint">Wishes go to people you've called on Saath. Make your first call, then come back.</p>
+                    <div className="stack">
+                      <p className="faint">Add someone first. Send them your link, and once you connect you can wish them.</p>
+                      {onAddFamily && <button type="button" className="btn btn-primary" onClick={onAddFamily}>Invite family</button>}
+                    </div>
                   ) : (
                     <div className="letter-to">
                       {family.map((f) => (
@@ -832,7 +835,10 @@ export function Wishes({ user, onBack, preset }: { user: User; onBack: () => voi
             {dates === null ? (
               <SkeletonList rows={2} label="Loading dates…" avatar />
             ) : dates.length === 0 ? (
-              <p className="faint">Dates can be added for people you've called on Saath.</p>
+              <div className="stack">
+                <p className="faint">Dates can be added for people in your family.</p>
+                {family?.length === 0 && onAddFamily && <button type="button" className="btn btn-primary" onClick={onAddFamily}>Invite family</button>}
+              </div>
             ) : (
               <div className="dates-list">
                 {dates.map((d) => (

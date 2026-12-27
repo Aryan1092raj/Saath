@@ -300,6 +300,16 @@ describe('Home care notes', () => {
       (m) => m.querySelector('.family-name')?.firstChild?.textContent === name,
     ) as HTMLElement
 
+  it('shows an invite in the voice circle when the family is empty', async () => {
+    setFamilyFetcher(async () => json(200, { family: [] }))
+    const onAddFamily = vi.fn()
+    await mount(<Home {...homeProps} onAddFamily={onAddFamily} />)
+    expect(container.querySelector('.home-family-empty')?.textContent).toContain('People you call show up here')
+    await act(async () => button('Invite family')!.click())
+    expect(onAddFamily).toHaveBeenCalledOnce()
+    expect(container.textContent).toContain('Used to speak for you in calls, letters, wishes and voice notes. You can delete it.')
+  })
+
   it('puts a care dot with a count, label and kinds on each card', async () => {
     familyOnly()
     const urls: string[] = []

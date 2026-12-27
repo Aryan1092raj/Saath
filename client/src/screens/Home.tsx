@@ -75,6 +75,7 @@ export function Home({
   onOpenSchedules,
   onRinging,
   onOpen,
+  onAddFamily,
 }: {
   user: User
   onEnterCall: (code: string) => void
@@ -95,6 +96,7 @@ export function Home({
   onRinging?: (ring: Ring, name: string) => void
   /** Opens one of the things to do between calls. The block is hidden when not given. */
   onOpen?: (screen: (typeof BETWEEN_CALLS)[number]['screen']) => void
+  onAddFamily?: () => void
 }) {
   const [creating, setCreating] = useState(false)
   const [created, setCreated] = useState<string | null>(null)
@@ -339,6 +341,12 @@ export function Home({
                 <OtherLanguages mine={user.language} />
               </span>
             </div>
+            {family?.length === 0 && (
+              <div className="home-family-empty">
+                <p>People you call show up here</p>
+                {onAddFamily && <button type="button" className="btn btn-primary btn-sm" onClick={onAddFamily}>Invite family</button>}
+              </div>
+            )}
           </FamilyConstellation>
           <p className="sr-only">
             You speak {nativeName(user.language)}. Your family hears their own language.
@@ -348,7 +356,7 @@ export function Home({
             <div className="voice-status-text">
               <strong>{user.voice_id ? 'Your voice is ready' : 'Using a standard voice'}</strong>
               <span className="faint">
-                {user.voice_id ? 'They hear you in your own voice' : 'They hear you in a clear standard voice'}
+                {user.voice_id ? 'Used to speak for you in calls, letters, wishes and voice notes. You can delete it.' : 'They hear you in a clear standard voice'}
               </span>
             </div>
             <button className="btn btn-ghost btn-sm" onClick={onRedoVoice}>

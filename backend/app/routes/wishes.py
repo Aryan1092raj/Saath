@@ -199,7 +199,7 @@ def set_family_dates(user_id: int, other_id: int, body: DatesIn, db: Database = 
     _user(db, user_id)
     other = _user(db, other_id)
     if other_id == user_id or not FamilyStore(db).is_family(user_id, other_id):
-        raise ApiError(403, "not_family", "You can only add dates for people you have called")
+        raise ApiError(403, "not_family", "You can only add dates for people in your family")
     sent = body.model_fields_set
     parsed: dict[str, tuple | None] = {}
     for kind in wl.DATE_KINDS:
@@ -258,7 +258,7 @@ async def draft_wish(
     if body.sender_id == body.recipient_id:
         raise ApiError(400, "bad_input", "Send a wish to someone else")
     if not FamilyStore(db).is_family(body.sender_id, body.recipient_id):
-        raise ApiError(403, "not_family", "You can send wishes to people you have called on Saath")
+        raise ApiError(403, "not_family", "You can send wishes to people in your family")
     fields = await _compose(db, sarvam, sender, recipient, body.occasion, body.note, body.style, body.tz)
     wish_id = wl.insert_wish(db, {**fields, "sender_id": sender["id"], "recipient_id": recipient["id"],
                                   "occasion": body.occasion})
@@ -394,7 +394,7 @@ async def send_wish(
     w = _draft_for(db, wish_id, body.user_id)
     store = FamilyStore(db)
     if not store.is_family(w["sender_id"], w["recipient_id"]):
-        raise ApiError(403, "not_family", "You can send wishes to people you have called on Saath")
+        raise ApiError(403, "not_family", "You can send wishes to people in your family")
     w, audio = await _ensure_audio(db, sarvam, settings, w)
     try:
         duration_ms = int(round(parse_wav(audio).duration_s * 1000))

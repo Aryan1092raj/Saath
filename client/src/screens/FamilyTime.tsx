@@ -38,13 +38,13 @@ function daysFromToday(n: number): string {
 const toggled = <T,>(list: T[], x: T) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x])
 
 /** "Find a time": everyone marks when they are free, and the page shows what suits the most people. */
-export function FamilyTime({ user, onBack }: { user: User; onBack: () => void }) {
+export function FamilyTime({ user, onBack, onAddFamily }: { user: User; onBack: () => void; onAddFamily?: () => void }) {
   const [openId, setOpenId] = useState<number | null>(null)
   if (openId !== null) return <PollPage key={openId} id={openId} user={user} onBack={() => setOpenId(null)} />
-  return <PollList user={user} onBack={onBack} onOpen={setOpenId} />
+  return <PollList user={user} onBack={onBack} onOpen={setOpenId} onAddFamily={onAddFamily} />
 }
 
-function PollList({ user, onBack, onOpen }: { user: User; onBack: () => void; onOpen: (id: number) => void }) {
+function PollList({ user, onBack, onOpen, onAddFamily }: { user: User; onBack: () => void; onOpen: (id: number) => void; onAddFamily?: () => void }) {
   const ids = useId()
   const [polls, setPolls] = useState<PollSummary[] | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -122,13 +122,13 @@ function PollList({ user, onBack, onOpen }: { user: User; onBack: () => void; on
             />
           )}
         </div>
-        <NewPoll user={user} onMade={(p) => onOpen(p.id)} />
+        <NewPoll user={user} onMade={(p) => onOpen(p.id)} onAddFamily={onAddFamily} />
       </div>
     </div>
   )
 }
 
-function NewPoll({ user, onMade }: { user: User; onMade: (poll: Poll) => void }) {
+function NewPoll({ user, onMade, onAddFamily }: { user: User; onMade: (poll: Poll) => void; onAddFamily?: () => void }) {
   const ids = useId()
   // null while it loads, so the form doesn't flash "call someone first".
   const [family, setFamily] = useState<FamilyMember[] | null>(null)
@@ -222,7 +222,10 @@ function NewPoll({ user, onMade }: { user: User; onMade: (poll: Poll) => void })
       ) : family === null ? (
         <SkeletonList rows={1} label="Loading your family…" />
       ) : family.length === 0 ? (
-        <p className="muted">Once you have called someone on Saath, you can find a time with them here.</p>
+        <div className="stack">
+          <p className="muted">Add someone first. Once you connect, you can find a time together.</p>
+          {onAddFamily && <button type="button" className="btn btn-primary" onClick={onAddFamily}>Invite family</button>}
+        </div>
       ) : (
         <form className="stack family-time-form" onSubmit={submit} noValidate>
           <div className="field">

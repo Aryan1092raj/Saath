@@ -6,6 +6,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, File, Form, UploadFile
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError
+from starlette.concurrency import run_in_threadpool
 
 from .. import assistant
 from ..audio import check_wav, read_upload
@@ -15,6 +16,7 @@ from ..deps import current_user, get_db, provider, rate_limited
 from ..errors import ApiError
 from ..family_db import FamilyStore, spoken_names
 from ..pipeline import _call
+from . import shared_memory
 from .family import build_family
 
 router = APIRouter(prefix="/api")
@@ -39,6 +41,7 @@ async def ask_assistant(
     text: str | None = Form(None),
     audio: UploadFile | None = File(None),
     history: str = Form("[]", max_length=40_000),
+    tz: int = Form(330, ge=-840, le=840),
     db: Database = Depends(get_db),
     sarvam=Depends(provider),
     me: dict = Depends(rate_limited("assistant")),
@@ -62,4 +65,9 @@ async def ask_assistant(
         raise ApiError(400, "bad_input", "Say or type what you need")
     family = [{"id": f["user"]["id"], "name": f["display_name"], "language": f["user"]["language"]}
               for f in build_family(db, FamilyStore(db), me["id"], 0)]
-    return {"heard": text, **await assistant.ask(user=me, family=family, text=text, history=said)}
+    card = await run_in_threadpool(shared_memory.brief, db, me, tz)
+    answer = await assistant.ask(user=me, family=family, text=text, history=said, card=card)
+    if answer["action"] and answer["action"]["type"] == "remember":  # done here; the app has nothing to do
+        kept = shared_memory.remember(db, me["id"], "ask", answer["action"]["fact"])
+        answer |= {"action": None, "reply": f"I'll remember: {kept}" if kept else "I couldn't keep that. Try other words."}
+    return {"heard": text, **answer}

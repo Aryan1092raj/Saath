@@ -154,6 +154,11 @@ def private_routes(w: dict) -> list[tuple[str, str, dict]]:
         ("POST", f"/api/users/{a}/cowork-key", {"json": {}}),
         ("DELETE", f"/api/users/{a}/cowork-key", {}),
         ("GET", "/api/dost-live/x/url", {}),
+        ("GET", "/api/dost-live/card", {}),
+        ("POST", "/api/dost-live/notes", {"json": {"lines": [{"role": "user", "text": "hi"}]}}),
+        ("GET", f"/api/users/{a}/shared-memory", {}),
+        ("DELETE", f"/api/users/{a}/shared-memory/plan", {}),
+        ("DELETE", f"/api/users/{a}/shared-memory/notes/1", {}),
         ("POST", "/api/dost-live/line", {"json": {"role": "user", "text": "hi"}}),
         ("GET", "/api/family-groups", {}),
         ("POST", "/api/family-groups", {"json": {"name": "G", "member_ids": [w["ravi"]["id"]]}}),
@@ -214,7 +219,7 @@ def test_no_route_is_left_unchecked(app, world, client):
              "/api/users/{user_id}/memory-book/recap/audio.wav",
              "/api/audio/{turn_id}/{language}.wav"}
     open_too = {"/api/users", "/api/auth/google", "/api/auth/sessions/{session_id}",
-                "/api/cowork/mcp",  # takes its own key, never a sign-in; tests/test_cowork.py checks it
+                "/api/cowork/mcp", "/api/cowork/mcp/{key}",  # take their own key, never a sign-in; tests/test_cowork.py checks it
                 "/api/events",  # anonymous usage counts: an event name only, nothing about the person
                 "/api/events/summary"}  # guarded by SAATH_METRICS_TOKEN (404 when unset)
     # Needs X-Metrics-Token instead of a sign-in; tests/test_ops.py checks it.

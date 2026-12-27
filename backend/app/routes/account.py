@@ -206,6 +206,10 @@ def build_export(db: Database, user_id: int) -> dict:
                 c, "SELECT other_id FROM family_links WHERE user_id = ? ORDER BY other_id", (user_id,))],
             "contact_requests": {way: [p["name"] for p in people]
                                  for way, people in requests_for(c, user_id).items()},
+            "saath_remembers": _rows(
+                c, "SELECT source, text, created_at FROM memory_notes WHERE user_id = ? ORDER BY id", (user_id,)),
+            "week_plan": _rows(
+                c, "SELECT summary, items_json, created_at FROM week_plans WHERE user_id = ?", (user_id,)),
             "contacts_removed": [name(r["other_id"]) for r in _rows(
                 c, "SELECT other_id FROM contact_removed WHERE owner_id = ? ORDER BY other_id", (user_id,))],
             "chat_messages": [
@@ -327,6 +331,9 @@ def delete_account_rows(db: Database, audio_dir: Path, user_id: int) -> dict:
         from .cowork import delete_user_rows as delete_cowork_key
 
         counts["cowork_key"] = delete_cowork_key(c, user_id)
+        from .shared_memory import delete_user_rows as delete_memory
+
+        counts["shared_memory"] = delete_memory(c, user_id)
         # Nobody else was in a call with Dost (AI), so there is no one to keep its words for.
         for code in solo_rooms(c, user_id):
             run("companion_calls", "UPDATE rooms SET status = 'ended', ended_at = COALESCE(ended_at, ?) WHERE code = ?",

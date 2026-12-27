@@ -111,6 +111,7 @@ MEMORY_SYSTEM = (
     "to the person whose news it is: the one who has the pain, is waiting for the leave, or began the course. "
     "Name the thing itself, since a question that would fit any call is wasted. Assume nothing has happened "
     "since. After a quarrel, ask something that opens the door without reopening the argument."
+    " Never guess whether someone is a man or a woman. Use their name, or 'they'."
 )
 
 

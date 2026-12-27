@@ -190,6 +190,9 @@ class Database:
             from .routes.cowork import init_schema as init_cowork  # keys for the Sarvam Cowork connector
 
             init_cowork(c)
+            from .routes.shared_memory import init_schema as init_memory  # what the assistants share
+
+            init_memory(c)
 
     @staticmethod
     def _migrate(c: sqlite3.Connection) -> None:

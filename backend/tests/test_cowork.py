@@ -1,12 +1,14 @@
-"""The Sarvam Cowork connector: its key opens one read-only endpoint and nothing else."""
+"""The Sarvam Cowork connector: its key opens the week and the plan, and nothing else."""
 
 from __future__ import annotations
 
 import json
+from datetime import timedelta
 
 import pytest
 
 from app import sessions
+from app.routes import shared_memory
 
 from .conftest import auth_headers, new_user
 from .family_helpers import end_room, joined_room
@@ -44,7 +46,7 @@ def test_an_agent_can_connect_and_read_the_week(client, asha):
     with client.no_auto():
         note = client.post(MCP, json={"jsonrpc": "2.0", "method": "notifications/initialized"}, headers=auth_headers(key))
     assert note.status_code == 202
-    assert [t["name"] for t in rpc(client, key, "tools/list").json()["result"]["tools"]] == ["family_week"]
+    assert [t["name"] for t in rpc(client, key, "tools/list").json()["result"]["tools"]] == ["family_week", "save_plan"]
 
     text = rpc(client, key, "tools/call", {"name": "family_week"}).json()["result"]["content"][0]["text"]
     week = json.loads(text)
@@ -103,3 +105,48 @@ def test_bad_requests_get_json_rpc_errors(client, asha):
     assert rpc(client, key, "tools/call", {"name": "delete_everything"}).json()["error"]["code"] == -32602
     with client.no_auto():
         assert client.post(MCP, json=[1], headers=auth_headers(key)).status_code == 400
+
+
+def test_the_address_alone_connects(client, asha):
+    key = make_key(client, asha["id"])
+    ping = {"jsonrpc": "2.0", "id": 1, "method": "ping"}
+    with client.no_auto():
+        assert client.post(f"{MCP}/{key}", json=ping).json()["result"] == {}
+        assert client.post(f"{MCP}/wrong", json=ping).status_code == 401
+
+
+def save(client, key, **plan):
+    return rpc(client, key, "tools/call", {"name": "save_plan", "arguments": plan}).json()["result"]
+
+
+def test_a_saved_plan_replaces_the_last_one_and_bad_plans_change_nothing(client, asha):
+    key = make_key(client, asha["id"])
+    today = shared_memory.local_today(330)
+    day = lambda n: str(today + timedelta(days=n))  # noqa: E731
+    mine = lambda: client.get(  # noqa: E731
+        f"/api/users/{asha['id']}/shared-memory", headers=client.headers_for(asha["id"])).json()["plan"]
+
+    assert not save(client, key, summary="Old", items=[])["isError"]
+    done = save(client, key, summary="A calm week.", items=[
+        {"date": day(3), "text": "Wish Papa"}, {"date": day(1), "text": "Call Nani"}])
+    assert not done["isError"] and done["content"][0]["text"].startswith("Saved.")
+    assert mine()["summary"] == "A calm week."
+    assert [i["text"] for i in mine()["items"]] == ["Call Nani", "Wish Papa"]
+
+    for bad in ({"summary": "x", "items": [{"date": day(-1), "text": "late"}]},
+                {"summary": "x", "items": [{"date": day(40), "text": "far"}]},
+                {"summary": "", "items": []}, {"summary": "x", "items": "soon"}, {}):
+        res = save(client, key, **bad)
+        assert res["isError"] and res["content"][0]["text"].startswith("Not saved."), bad
+    assert mine()["summary"] == "A calm week."
+
+
+def test_asking_for_a_stream_gets_405_as_the_protocol_wants(client):
+    assert client.get(MCP).status_code == client.get(f"{MCP}/any").status_code == 405
+
+
+def test_cowork_reads_what_they_asked_to_remember_but_not_what_dost_noted(client, app, asha):
+    shared_memory.remember(app.state.db, asha["id"], "ask", "Nani likes mornings")
+    shared_memory.remember(app.state.db, asha["id"], "dost", "Asha has an exam")
+    text = rpc(client, make_key(client, asha["id"]), "tools/call", {"name": "family_week"}).text
+    assert "Nani likes mornings" in text and "exam" not in text

@@ -6,6 +6,7 @@ stays here. The Sarvam SDK in the browser builds the path; only its last part, /
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 from collections import Counter
@@ -15,12 +16,16 @@ from typing import Literal
 import httpx
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 
 from .. import companion, spend
-from ..deps import current_user, provider, rate_limited
+from ..db import Database
+from ..deps import current_user, get_db, provider, rate_limited
 from ..errors import ApiError
 from ..langdetect import in_script_of
 from ..pipeline import _call
+from ..sarvam import guard
+from . import shared_memory
 
 log = logging.getLogger("saath.dost_live")
 
@@ -69,6 +74,12 @@ def live_status(me: dict = Depends(current_user)):
     return {"enabled": bool(_key())}
 
 
+@router.get("/card")
+def live_card(tz: int = 330, db: Database = Depends(get_db), me: dict = Depends(current_user)):
+    """What Dost may know when she picks up."""
+    return {"card": shared_memory.brief(db, me, max(-840, min(840, tz)))}
+
+
 @router.get("/{sdk_path:path}/url")
 async def live_url(sdk_path: str, me: dict = Depends(rate_limited("dost-live"))):
     if not _key():
@@ -100,3 +111,36 @@ async def live_line(line: Line, sarvam=Depends(provider), me: dict = Depends(rat
             sarvam, [{"transcript": line.text, "translation": translation or ""}]):
         crisis = await companion.crisis_line(sarvam, language)
     return {"translation": translation, "crisis": crisis}
+
+
+NOTES_PROMPT = (
+    "You keep notes for Dost, an AI friend, after a phone call. Read what the person said and keep at most three facts "
+    "that would help next time: a plan or date, news about someone in the family, or something they like. Each fact is one "
+    "short English sentence that makes sense on its own, with names, and dates as YYYY-MM-DD.\n"
+    "Keep only what the person said themselves, never a guess or anything Dost said. Leave out health, moods, worries, "
+    "quarrels, money, passwords and numbers of any account or ID. Small talk is not a fact.\n"
+    "Answer with one fact on each line and nothing else. If there is nothing to keep, answer NONE."
+)
+
+
+class Ended(BaseModel):
+    lines: list[Line] = Field(min_length=1, max_length=200)
+
+
+@router.post("/notes")
+async def live_notes(call: Ended, db: Database = Depends(get_db), sarvam=Depends(provider),
+                     me: dict = Depends(rate_limited("dost-live-notes"))):
+    """After a hands-free call: keep up to three facts, so Dost and Ask Saath know them next time."""
+    said = "\n".join(line.text for line in call.lines if line.role == "user")
+    if not said or len(said) > 12_000:  # a three-minute call is far shorter
+        return {"kept": []}
+    # The check reads 4,000 characters at most, so the whole call goes through it in overlapping parts.
+    parts = [said[i:i + 3900] for i in range(0, len(said), 3500)]
+    if any(await asyncio.gather(*(companion._in_crisis(sarvam, [{"transcript": p, "translation": ""}]) for p in parts))):
+        return {"kept": []}  # nothing said in danger is written down
+    raw, _ = await run_in_threadpool(sarvam.companion_reply, [
+        {"role": "system", "content": guard.system(NOTES_PROMPT)},
+        {"role": "user", "content": f"Today is {datetime.now(timezone.utc):%A %Y-%m-%d}.\n{guard.wrap('transcript', said)}"},
+    ], None)
+    facts = [f for line in (raw or "").splitlines() if (f := line.strip(" -•*\t")) and f.upper().strip(".") != "NONE"][:3]
+    return {"kept": [k for f in reversed(facts) if (k := shared_memory.remember(db, me["id"], "dost", f))]}

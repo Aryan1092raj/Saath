@@ -87,7 +87,7 @@ def test_live_utterance_becomes_a_turn_with_partials(client, room, streams):
                 live.send_bytes(VOICED)
             turn_msg, before = until(room_ws, "turn")
 
-            partials = [m for m in before if m["type"] == "live_partial"]
+            partials = [m for m in before if m["type"] == "live_partial" and "language" not in m]
             assert [p["text"] for p in partials if not p.get("final")] == ["[fake", "[fake live"]
             assert partials[-1] == {"type": "live_partial", "user_id": host["id"], "text": "[fake live 1]", "final": True}
             assert {"type": "processing", "speaker_id": host["id"], "user_id": host["id"], "mode": "live"} in before
@@ -187,7 +187,7 @@ def test_empty_and_short_finals_are_ignored(client, room, streams):
                 live.send_bytes(VOICED)
             turn_msg, before = until(room_ws, "turn")
             assert turn_msg["turn"]["transcript"] == "hello"
-            assert [m["type"] for m in before] == ["live_partial", "processing"]
+            assert [m["type"] for m in before] == ["live_partial", "processing", "live_partial"]
 
     streams.opts.clear()
     streams.opts.update(voiced_per_utterance=2, partial_every=99)  # 0.2 s: too short

@@ -245,7 +245,7 @@ async def create_turn(
 
             speaker = db.get_user(user_id)
             turn_args = dict(db=db, provider=sarvam, audio_dir=settings.audio_dir, room_code=room["code"],
-                             speaker=speaker, listeners=listeners, client_key=client_key)
+                             speaker=speaker, listeners=listeners, client_key=client_key, hub=hub)
             await hub.broadcast(room["code"], {"type": "processing", "speaker_id": user_id, "user_id": user_id})
             try:
                 if typed:
@@ -345,6 +345,9 @@ async def _finish_call(*, db: Database, sarvam, code: str, users: dict[int, dict
     """Write the call memory, then run the care check. Nobody waits for this on the call screen."""
     turns = db.list_turns(code)
     memory, fallback, reason = await write_memory(provider=sarvam, turns=turns, users=users)
+    if fallback and reason in ("upstream_error", "bad_model_output"):
+        log.warning("call memory failed, trying once more: %s", reason)
+        memory, fallback, reason = await write_memory(provider=sarvam, turns=turns, users=users)
     if fallback:
         log.info("call memory is the fallback one: %s", reason)
     summary = None if fallback else memory["summary"]

@@ -40,6 +40,7 @@ def _ms(start: float) -> int:
 async def run_turn(
     *, db: Database, provider, audio_dir: Path, room_code: str, speaker: dict, wav: bytes,
     listener: dict | None = None, listeners: list[dict] | None = None, client_key: str | None = None,
+    hub=None,
 ):
     """Speech -> text once -> translation and speech in the speaker's voice per listener language.
 
@@ -64,7 +65,7 @@ async def run_turn(
     return await fan_out_turn(
         db=db, provider=provider, audio_dir=audio_dir, room_code=room_code, speaker=speaker,
         listeners=people,
-        transcript=transcript, detected_language=detected, stt_ms=stt_ms, client_key=client_key,
+        transcript=transcript, detected_language=detected, stt_ms=stt_ms, client_key=client_key, hub=hub,
     )
 
 

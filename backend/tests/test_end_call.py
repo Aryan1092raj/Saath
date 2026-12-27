@@ -108,6 +108,13 @@ def test_end_call_rejects_a_copied_template(client, room, fake):
     assert end_room(client, room["code"])["fallback"] is True
 
 
+def test_a_summary_that_fails_once_is_tried_again(client, room, fake, monkeypatch):
+    post_turn(client, room["code"], room["host"]["id"])
+    good, answers = fake.chat_response, ["not json"]
+    monkeypatch.setattr(fake, "chat_json", lambda *a, **k: answers.pop() if answers else good)
+    assert end_room(client, room["code"])["fallback"] is False
+
+
 def test_memory_is_pending_until_written(client, app, room):
     code = room["code"]
     url = f"/api/rooms/{code}/memory"

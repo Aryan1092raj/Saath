@@ -97,9 +97,9 @@ async def _translate(provider, text: str, source: str, target: str, earlier: lis
 
 
 async def _render(provider, speaker: dict, transcript: str, source: str, target: str,
-                  earlier: list[tuple[str, str]], aloud: bool = True) -> dict:
+                  earlier: list[tuple[str, str]], aloud: bool = True, on_text=None) -> dict:
     """Translate (unless the language is the same) and voice one language. ``aloud`` is False
-    when only the AI companion listens: she reads the text."""
+    when only the AI companion listens: she reads the text. ``on_text`` gets the words before the voice is made."""
     t0 = time.perf_counter()
     if source == target:
         translation, translate_ms = transcript, 0
@@ -113,6 +113,9 @@ async def _render(provider, speaker: dict, transcript: str, source: str, target:
     if not aloud:
         return {"language": target, "translation": translation, "voice": "bulbul", "audio": None,
                 "translate_ms": translate_ms, "tts_ms": 0}
+
+    if on_text:
+        await on_text(translation)
 
     t0 = time.perf_counter()
     voice = "bulbul"
@@ -157,11 +160,13 @@ async def fan_out_turn(
     detected_language: str | None,
     stt_ms: int,
     client_key: str | None = None,
+    hub=None,
 ) -> TurnResult:
     """Translate and voice a transcript for every listener language, store it, return it.
 
     Raises the first error when no language worked (nothing is stored then). When some
     languages worked, the turn is stored with those and the rest come back as failures.
+    With a ``hub``, each listener reads the translation while its voice is still being made.
     """
     transcript = truncate_at_sentence((transcript or "").strip(), turn_max_chars())
     if not transcript:
@@ -180,10 +185,18 @@ async def fan_out_turn(
     limit = asyncio.Semaphore(rendition_concurrency())
 
     async def one(language: str) -> dict:
+        async def show(text: str) -> None:
+            try:
+                await hub.send_to(room_code, groups[language], {
+                    "type": "live_partial", "user_id": speaker["id"], "text": text, "final": True, "language": language})
+            except Exception:  # an early caption must never stop the turn itself
+                log.exception("could not send an early caption")
+
         async with limit:
             return await _render(provider, speaker, transcript, source, language,
                                  recent_pairs(db, room_code, source, language),
-                                 aloud=not readers.issuperset(groups[language]))
+                                 aloud=not readers.issuperset(groups[language]),
+                                 on_text=show if hub else None)
 
     results = await asyncio.gather(*(one(lang) for lang in groups), return_exceptions=True)
     made: list[dict] = []

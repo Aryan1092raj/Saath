@@ -14,6 +14,8 @@ def test_websocket_gets_turn_and_end(client, room):
 
         assert post_turn(client, code, host["id"]).status_code == 200
         assert ws.receive_json() == {"type": "processing", "speaker_id": host["id"], "user_id": host["id"]}
+        words = ws.receive_json()  # read while the voice is made
+        assert words["type"] == "live_partial" and words["language"] == "ta-IN"
         msg = ws.receive_json()
         assert msg["type"] == "turn"
         assert msg["turn"]["speaker_id"] == host["id"]

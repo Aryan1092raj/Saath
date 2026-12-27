@@ -393,6 +393,7 @@ class LiveConnection:
                     transcript=text,
                     detected_language=language,
                     stt_ms=stt_ms,
+                    hub=self.hub,
                 )
             except asyncio.CancelledError:
                 raise

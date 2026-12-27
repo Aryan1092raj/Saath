@@ -27,6 +27,7 @@ async def run_text_turn(
     listeners: list[dict] | None = None,
     detected_language: str | None = None,
     stt_ms: int = 0,
+    hub=None,
 ) -> TurnResult:
     transcript = (transcript or "").strip()
     if not transcript:
@@ -34,5 +35,5 @@ async def run_text_turn(
     return await fan_out_turn(
         db=db, provider=provider, audio_dir=audio_dir, room_code=room_code, speaker=speaker,
         listeners=listeners if listeners is not None else ([listener] if listener else []),
-        transcript=transcript, detected_language=detected_language, stt_ms=stt_ms,
+        transcript=transcript, detected_language=detected_language, stt_ms=stt_ms, hub=hub,
     )

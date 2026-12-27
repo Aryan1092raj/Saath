@@ -632,3 +632,36 @@ def test_a_slow_phone_does_not_hold_up_the_room(monkeypatch):
         assert hub.online("FAM234") == [2]
 
     asyncio.run(go())
+
+
+# ---------------- words before the voice ----------------
+
+
+def seen_until_turn(ws):
+    seen = []
+    while not seen or seen[-1]["type"] != "turn":
+        seen.append(ws.receive_json())
+    return [m for m in seen if m["type"] in ("live_partial", "turn")]
+
+
+@pytest.mark.parametrize("voice_works", [True, False])
+def test_words_come_before_the_voice_in_each_language(client, fake, family, voice_works):
+    if not voice_works:
+        fake.fail["tts"] = fake.fail["speak_as"] = RuntimeError("no voice")
+    code = family["code"]
+    with client.websocket_connect(f"/ws/rooms/{code}?user_id={family['nani']['id']}") as nani, \
+            client.websocket_connect(f"/ws/rooms/{code}?user_id={family['papa']['id']}") as papa:
+        assert post_turn(client, code, family["aryan"]["id"]).status_code == 200
+        for ws, language in ((nani, "ta-IN"), (papa, "hi-IN")):
+            words, turn = seen_until_turn(ws)
+            assert words["type"] == "live_partial" and words["language"] == language
+            assert words["user_id"] == family["aryan"]["id"]
+            assert words["text"] == turn["turn"]["translation"]
+
+
+def test_a_failed_caption_does_not_stop_the_turn(client, app, fake, family, monkeypatch):
+    async def broken(*args, **kwargs):
+        raise RuntimeError("socket gone")
+
+    monkeypatch.setattr(app.state.hub, "send_to", broken)
+    assert post_turn(client, family["code"], family["aryan"]["id"]).status_code == 200

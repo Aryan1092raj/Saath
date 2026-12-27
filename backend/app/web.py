@@ -30,7 +30,7 @@ from .config import Settings
 mimetypes.add_type("application/manifest+json", ".webmanifest")
 
 # Pages the client answers at their own path (see client/src/App.tsx, pageFromLocation).
-CLIENT_PAGES = frozenset({"", "faq", "guide", "privacy", "terms"})
+CLIENT_PAGES = frozenset({"", "faq", "guide", "privacy", "terms", "sarvam"})
 
 CACHE_IMMUTABLE = "public, max-age=31536000, immutable"
 CACHE_HTML = "no-cache"

@@ -4,7 +4,7 @@
  * at its own path (/faq), which the server answers with the app (backend/app/web.py,
  * CLIENT_PAGES). Any other path shows the "page not found" screen.
  */
-export const PAGES = ['guide', 'faq', 'privacy', 'terms'] as const
+export const PAGES = ['guide', 'faq', 'privacy', 'terms', 'sarvam'] as const
 export type Page = (typeof PAGES)[number]
 
 export function isPage(v: string): v is Page {

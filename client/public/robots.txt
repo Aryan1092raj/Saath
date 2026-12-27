@@ -6,6 +6,7 @@ Allow: /$
 Allow: /faq
 Allow: /guide
 Allow: /privacy
+Allow: /sarvam
 Allow: /terms
 Disallow: /api/
 Disallow: /ws/

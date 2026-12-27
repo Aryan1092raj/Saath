@@ -88,7 +88,7 @@ describe('manifest', () => {
 describe('routes, robots and sitemap', () => {
   it('lists the public pages in the sitemap', () => {
     const xml = sitemapXml('https://s.example', PUBLIC_PATHS)
-    expect(PUBLIC_PATHS).toEqual(['/', '/guide', '/faq', '/privacy', '/terms'])
+    expect(PUBLIC_PATHS).toEqual(['/', '/guide', '/faq', '/privacy', '/terms', '/sarvam'])
     for (const p of PUBLIC_PATHS) expect(xml).toContain(`<loc>https://s.example${p}</loc>`)
   })
 

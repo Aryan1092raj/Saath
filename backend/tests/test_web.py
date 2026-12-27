@@ -53,7 +53,7 @@ def test_manifest_has_its_own_type(web):
 
 
 def test_client_pages_get_the_app(web):
-    for path in ("/privacy", "/terms", "/faq", "/guide", "/faq/"):
+    for path in ("/privacy", "/terms", "/faq", "/guide", "/sarvam", "/faq/"):
         r = web.get(path)
         assert r.status_code == 200, path
         assert r.text == INDEX

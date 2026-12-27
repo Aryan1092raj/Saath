@@ -1,7 +1,6 @@
 import type { ComponentProps, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import { LANGUAGES, htmlLang } from '../lib/languages'
-import { ArrowIcon, FlameIcon, MemoryIcon, MicIcon, NoteIcon, ShieldIcon, SparkIcon, SpeakerIcon, TranslateIcon, WaveIcon } from '../components/Icons'
-import { PhotoIcon } from '../components/ShareCard'
+import { ArrowIcon, MicIcon, NoteIcon, ShieldIcon, SparkIcon, SpeakerIcon, TranslateIcon, WaveIcon } from '../components/Icons'
 import { Sparkle } from '../components/Decor'
 import { TurnDiagram } from '../components/TurnDiagram'
 import { Answer } from './Faq'
@@ -9,81 +8,44 @@ import { FAQ } from './faqData'
 import '../landing.css'
 
 /** The three steps of a turn, in the order they happen. */
-export const HOW_STEPS: { title: string; text: string; tag: string; icon: ReactNode }[] = [
+export const HOW_STEPS: { title: string; text: string; icon: ReactNode }[] = [
   {
     title: 'Speak',
     text: 'Tap the button, talk in your own language, then tap again to send. Up to 30 seconds a turn. Mixing in English is fine.',
-    tag: 'Saaras v4',
     icon: <MicIcon />,
   },
   {
     title: 'Sarvam translates',
     text: 'Your words are written down, then put into their language. If you switch languages mid-call, Saath notices.',
-    tag: 'DeepSeek V4.1 Flash',
     icon: <TranslateIcon />,
   },
   {
     title: 'They hear you, in your voice',
     text: 'The translation is read out in your cloned voice, or a clear standard one. Their answer comes back the same way.',
-    tag: 'Bulbul v4 · voice clone',
     icon: <SpeakerIcon />,
   },
 ]
 
-export const FEATURES: { title: string; text: string; tag: string; icon: ReactNode }[] = [
+export const FEATURES: { title: string; text: string; icon: ReactNode }[] = [
   {
-    title: 'Your voice, with your consent',
-    text: 'Read a short script for 12 seconds and tick the consent box. It speaks only what you said, typed or approved. Wishes are written by Saath.',
-    tag: 'Instant Voice Cloning',
+    title: 'Your voice with your consent',
+    text: 'Choose whether Saath uses a voice made from your recording.',
     icon: <ShieldIcon />,
   },
   {
     title: 'Live translated calls',
-    text: 'Share a 6-character code and talk. Tap or hold the button to talk, or switch on Live and just speak. Every turn shows what was said and its translation.',
-    tag: 'Saaras v4 + DeepSeek V4.1 Flash',
+    text: 'Talk in your language and hear each other’s words translated live.',
     icon: <WaveIcon />,
   },
   {
-    title: 'Call memory and next-call ideas',
-    text: 'When you hang up, Saath writes a short memory of the call and a few things to ask about next time.',
-    tag: 'Sarvam 105B',
-    icon: <MemoryIcon />,
-  },
-  {
     title: 'Translated voice notes',
-    text: 'Busy? Leave a note. They hear it in their language and in your voice. They can reply with one of their own.',
-    tag: 'Your voice or Bulbul v4',
-    icon: <NoteIcon />,
-  },
-  {
-    title: 'Photos, read aloud',
-    text: 'Share a recipe, a letter or a notice during a call. Saath reads it and says it in their language.',
-    tag: 'Sarvam Vision',
-    icon: <PhotoIcon />,
-  },
-  {
-    title: 'Voice letters',
-    text: 'Some things need more than a call. Speak for up to five minutes; it arrives neatly written, in their language.',
-    tag: 'Sarvam Dictate',
+    text: 'Leave a voice note. Your family hears it in their language.',
     icon: <NoteIcon />,
   },
   {
     title: 'Wishes in your voice',
-    text: 'Birthdays and festivals: Saath writes a warm wish from your recent calls and they hear it in your voice.',
-    tag: 'Sarvam 105B + Mayura',
+    text: 'Saath writes a wish from your recent calls, ready for you to send.',
     icon: <SparkIcon />,
-  },
-  {
-    title: 'A family memory book',
-    text: 'Calls, notes, letters, photos and wishes, month by month, with a short recap read aloud in your language.',
-    tag: 'Sarvam 105B + Bulbul v4',
-    icon: <MemoryIcon />,
-  },
-  {
-    title: 'Care notes and streaks',
-    text: 'A gentle reminder when someone mentions their health or a promise. You also get a dot for every week you call.',
-    tag: 'Sarvam Prism',
-    icon: <FlameIcon />,
   },
 ]
 
@@ -106,9 +68,6 @@ export const SARVAM_PRODUCTS: { name: string; role: string }[] = [
 /** The questions people ask before they sign up; the rest are on the FAQ page. */
 const LANDING_QUESTIONS = ['what', 'need', 'languages', 'why-voice', 'sent-to-sarvam']
 const landingFaq = FAQ.flatMap((s) => s.items).filter((it) => LANDING_QUESTIONS.includes(it.id))
-
-const NUMBER_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen']
-const productCount = NUMBER_WORDS[SARVAM_PRODUCTS.length] ?? String(SARVAM_PRODUCTS.length)
 
 /** A soft glow that follows the cursor across the feature cards (CSS does the drawing). */
 function spotlight(e: ReactPointerEvent<HTMLElement>) {
@@ -133,7 +92,7 @@ function SectionHead({ id, title, children }: { id: string; title: ReactNode; ch
 
 /**
  * Everything under the Welcome hero: how a turn works, the languages, the
- * features, the Sarvam products behind them and a last nudge back to the form.
+ * features and a last nudge back to the form.
  */
 export function WelcomeLanding({ onStart, sample }: { onStart: () => void } & ComponentProps<typeof TurnDiagram>) {
   return (
@@ -154,7 +113,6 @@ export function WelcomeLanding({ onStart, sample }: { onStart: () => void } & Co
               </span>
               <h3 className="h2">{s.title}</h3>
               <p className="muted">{s.text}</p>
-              <span className="how-tag mono">{s.tag}</span>
             </li>
           ))}
         </ol>
@@ -193,21 +151,6 @@ export function WelcomeLanding({ onStart, sample }: { onStart: () => void } & Co
               </span>
               <h3 className="h2">{f.title}</h3>
               <p className="muted">{f.text}</p>
-              <span className="feature-tag mono">{f.tag}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="landing-block landing-sarvam" aria-labelledby="sarvam-title">
-        <SectionHead id="sarvam-title" title={`${productCount} services on Sarvam`}>
-          Speech, translation, voice, reading and memory. One of them is DeepSeek, which Sarvam hosts.
-        </SectionHead>
-        <ul className="sarvam-chips">
-          {SARVAM_PRODUCTS.map((p, i) => (
-            <li className="sarvam-chip" key={p.name} data-reveal style={{ ['--d' as string]: '0s', ['--rv-d' as string]: `${i * 40}ms` }}>
-              <strong>{p.name}</strong>
-              <span className="mono">{p.role}</span>
             </li>
           ))}
         </ul>

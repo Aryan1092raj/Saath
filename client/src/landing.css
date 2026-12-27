@@ -256,15 +256,6 @@
   -webkit-text-stroke: 1px var(--line-2);
 }
 
-.how-tag,
-.feature-tag {
-  margin-top: auto;
-  font-size: var(--fs-xs);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-3);
-}
-
 /* languages: a slow marquee of native scripts, paused on hover or focus */
 .marquee {
   display: flex;
@@ -336,7 +327,7 @@
   }
 }
 
-/* features: nine cards with a cursor spotlight and a halftone corner */
+/* features: four cards with a cursor spotlight and a halftone corner */
 .feature-grid {
   display: grid;
   gap: var(--s4);
@@ -421,46 +412,6 @@
   height: 22px;
 }
 
-/* Sarvam products as text chips (no logos) */
-.sarvam-chips {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sarvam-chip {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 14px 16px;
-  border: 1px dashed var(--line-2);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
-  transition: border-color var(--dur-2);
-}
-
-.sarvam-chip strong {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.0625rem;
-  letter-spacing: -0.01em;
-}
-
-.sarvam-chip span {
-  font-size: var(--fs-xs);
-  color: var(--text-3);
-}
-
-@media (hover: hover) {
-  .sarvam-chip:hover {
-    border-style: solid;
-    border-color: color-mix(in srgb, var(--primary) 60%, transparent);
-  }
-}
-
 /* closing call to action */
 .landing .faq-list {
   max-width: 860px;
@@ -471,6 +422,30 @@
   display: flex;
   width: fit-content;
   margin: var(--s4) auto 0;
+}
+
+.sarvam-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: var(--s3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sarvam-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+}
+
+.sarvam-list span {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
 }
 
 .landing-cta {
@@ -526,16 +501,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .sarvam-chips {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* nine features in two columns: the last one closes the row */
-@media (min-width: 640px) and (max-width: 1023px) {
-  .feature:last-child {
-    grid-column: 1 / -1;
-  }
 }
 
 @media (min-width: 768px) {
@@ -579,10 +544,6 @@
 
 @media (min-width: 1024px) {
   .feature-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .sarvam-chips {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
@@ -592,10 +553,6 @@
 }
 
 @media (min-width: 1440px) {
-  .sarvam-chips {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-
   .how-step,
   .feature {
     padding: var(--s6);

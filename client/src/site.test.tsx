@@ -128,6 +128,14 @@ describe('page not found', () => {
 })
 
 describe('privacy and terms', () => {
+  it('opens the Sarvam page directly while signed out', async () => {
+    window.history.replaceState(null, '', '/sarvam')
+    await mount(<App />)
+    expect(container.querySelector('.sarvam-page h1')?.textContent).toBe('How Saath uses Sarvam')
+    expect(container.querySelectorAll('.sarvam-list li')).toHaveLength(13)
+    expect(document.title).toBe('How Saath uses Sarvam · Saath')
+  })
+
   it('open from a shared path, say they are drafts, and close to the app', async () => {
     window.history.replaceState(null, '', '/privacy')
     await mount(<App />)
@@ -157,6 +165,10 @@ describe('privacy and terms', () => {
     expect(window.location.hash).toBe('#terms')
     expect(container.querySelector('.legal h1')?.textContent).toBe('Terms of use')
     expect(container.querySelector('.home')?.closest('[hidden]')).not.toBeNull()
+    const sarvam = Array.from(container.querySelectorAll<HTMLButtonElement>('footer button')).find((b) => b.textContent === 'How Saath uses Sarvam')!
+    await act(async () => sarvam.click())
+    expect(window.location.hash).toBe('#sarvam')
+    expect(container.querySelector('.sarvam-page h1')?.textContent).toBe('How Saath uses Sarvam')
   })
 })
 

@@ -1,6 +1,8 @@
 # Saath · साथ
 
-**Talk to your family in their language, in your own voice.**
+[![Checks](https://github.com/Aryan1092raj/Saath/actions/workflows/checks.yml/badge.svg)](https://github.com/Aryan1092raj/Saath/actions/workflows/checks.yml)
+
+A translator app gives you a stranger's voice. Saath keeps yours.
 
 Sarvam Year-End Hackathon · Track: **Call Family More** · Solo build by **Aryan Raj**
 
@@ -63,19 +65,19 @@ The code that calls Sarvam is in [`backend/app/sarvam/`](backend/app/sarvam/). A
 
 | Product | Use in Saath |
 |---|---|
-| Saaras v4 | Changes speech to text |
-| Sarvam-Translate | Translates calls, notes and letters |
-| DeepSeek V4.1 Flash (Token Factory) | Translates call turns with the earlier turns as context |
-| Mayura | Translates wishes in a selected tone |
-| Language Identification | Finds the language of a turn or a photo |
-| Bulbul v4 Flash | Speaks the translation when there is no cloned voice |
-| Instant Voice Cloning | Speaks the translation in your voice |
-| Sarvam 105B | Writes call summaries, questions, wishes and monthly recaps. Runs Ask Saath. Also translates a turn when DeepSeek is slow or busy |
-| Transliteration | Writes captions in Roman script |
-| Document AI (Sarvam Vision) | Reads a shared photo or a one-page PDF |
-| Sarvam Prism | Gives the probability for each care note and does the safety checks for Dost |
-| Sarvam Dictate | Changes a spoken letter to clean text |
-| Voice Agents | Runs the hands-free call with Dost, our AI friend |
+| Saaras v4 | Changes speech to text ([`real.py`](backend/app/sarvam/real.py)) |
+| Sarvam-Translate | Translates calls, notes and letters ([`real.py`](backend/app/sarvam/real.py)) |
+| DeepSeek V4.1 Flash (Token Factory) | Translates call turns with the earlier turns as context ([`real.py`](backend/app/sarvam/real.py)) |
+| Mayura | Translates wishes in a selected tone ([`real.py`](backend/app/sarvam/real.py)) |
+| Language Identification | Finds the language of a turn or a photo ([`real.py`](backend/app/sarvam/real.py)) |
+| Bulbul v4 Flash | Speaks the translation when there is no cloned voice ([`real.py`](backend/app/sarvam/real.py)) |
+| Instant Voice Cloning | Speaks the translation in your voice ([`real.py`](backend/app/sarvam/real.py)) |
+| Sarvam 105B | Writes call summaries, questions, wishes and monthly recaps. Runs Ask Saath. Also translates a turn when DeepSeek is slow or busy ([`real.py`](backend/app/sarvam/real.py), [`assistant.py`](backend/app/assistant.py)) |
+| Transliteration | Writes captions in Roman script ([`real.py`](backend/app/sarvam/real.py)) |
+| Document AI (Sarvam Vision) | Reads a shared photo or a one-page PDF ([`real.py`](backend/app/sarvam/real.py)) |
+| Sarvam Prism | Gives the probability for each care note and does the safety checks for Dost ([`real.py`](backend/app/sarvam/real.py)) |
+| Sarvam Dictate | Changes a spoken letter to clean text ([`real.py`](backend/app/sarvam/real.py)) |
+| Voice Agents | Runs the hands-free call with Dost, our AI friend ([`dost_live.py`](backend/app/routes/dost_live.py)) |
 
 Cowork reads Saath through a small MCP server in [`backend/app/routes/cowork.py`](backend/app/routes/cowork.py). To connect it:
 
@@ -182,3 +184,5 @@ If a voice clip fails, the call continues with translated captions.
 - Saath asks for consent before it clones a voice.
 - The server must run as one process.
 - Browsers allow the microphone only on HTTPS or `localhost`.
+
+Licence: [MIT](LICENSE).

@@ -1,7 +1,6 @@
 import type { ComponentProps, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import { LANGUAGES, htmlLang } from '../lib/languages'
 import { ArrowIcon, MicIcon, NoteIcon, ShieldIcon, SparkIcon, SpeakerIcon, TranslateIcon, WaveIcon } from '../components/Icons'
-import { Sparkle } from '../components/Decor'
 import { TurnDiagram } from '../components/TurnDiagram'
 import { Answer } from './Faq'
 import { FAQ } from './faqData'
@@ -94,7 +93,10 @@ function SectionHead({ id, title, children }: { id: string; title: ReactNode; ch
  * Everything under the Welcome hero: how a turn works, the languages, the
  * features and a last nudge back to the form.
  */
-export function WelcomeLanding({ onStart, sample }: { onStart: () => void } & ComponentProps<typeof TurnDiagram>) {
+export function WelcomeLanding({ onStart, sample }: {
+  onStart: () => void
+  sample: ComponentProps<typeof TurnDiagram>['sample'] & { said: string; heard: string }
+}) {
   return (
     <div className="landing">
       <section className="landing-block landing-how" id="how" aria-labelledby="how-title">
@@ -156,7 +158,7 @@ export function WelcomeLanding({ onStart, sample }: { onStart: () => void } & Co
         </ul>
       </section>
 
-      <section className="landing-block" aria-labelledby="landing-faq-title">
+      <section className="landing-block landing-faq" aria-labelledby="landing-faq-title">
         <SectionHead id="landing-faq-title" title="Questions families ask first" />
         <div className="faq-list">
           {landingFaq.map((it) => (
@@ -170,26 +172,36 @@ export function WelcomeLanding({ onStart, sample }: { onStart: () => void } & Co
               </div>
             </details>
           ))}
+          <a className="landing-faq-all" href="#faq">
+            See all questions <ArrowIcon />
+          </a>
         </div>
-        <a className="btn btn-ghost landing-faq-all" href="#faq">
-          See all questions
-        </a>
       </section>
 
       <section className="landing-block landing-cta" aria-labelledby="cta-title" data-reveal>
-        <Sparkle size={22} className="cta-spark a" />
-        <Sparkle size={14} className="cta-spark b" />
-        <h2 className="landing-title" id="cta-title">
-          Someone is waiting to hear{' '}
-          <em className="shimmer" data-text="your">
-            your
-          </em>{' '}
-          voice.
-        </h2>
-        <p className="lede">It takes a name, a language and, if you like, 12 seconds of your voice.</p>
-        <button type="button" className="btn btn-primary btn-lg" onClick={onStart} data-magnetic="0.35">
-          Start with your name <ArrowIcon />
-        </button>
+        <div className="cta-copy">
+          <h2 className="landing-title" id="cta-title">
+            Someone is waiting to hear{' '}
+            <em className="shimmer" data-text="your">
+              your
+            </em>{' '}
+            voice.
+          </h2>
+          <p className="lede">It takes a name, a language and, if you like, 12 seconds of your voice.</p>
+          <button type="button" className="btn btn-primary btn-lg" onClick={onStart} data-magnetic="0.35">
+            Start with your name <ArrowIcon />
+          </button>
+        </div>
+        <div className="cta-talk">
+          <p className="cta-line">
+            <small>{sample.said}</small>
+            <span lang={sample.textLang}>{sample.text}</span>
+          </p>
+          <p className="cta-line heard">
+            <small>{sample.heard}</small>
+            <span lang={sample.translatedLang}>{sample.translated}</span>
+          </p>
+        </div>
       </section>
     </div>
   )

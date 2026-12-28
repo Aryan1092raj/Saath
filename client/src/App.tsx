@@ -49,6 +49,7 @@ import { clearSession, hasLegacySignIn, isSecondPhone, onSignedOut } from './lib
 import { isLangCode, type LangCode } from './lib/languages'
 import './settings.css'
 import type { NoteTarget } from './lib/familyApi'
+import { SkeletonPage, type PageShape } from './components/Skeleton'
 import { withViewTransition } from './hooks/viewTransition'
 import './pages.css'
 import { EasyHome } from './screens/EasyHome'
@@ -100,6 +101,12 @@ type Screen =
   | { name: 'family-time' }
 
 type ScreenName = Screen['name']
+const PAGE_SHAPES: Record<ScreenName | Page | 'not-found', PageShape> = {
+  welcome: 'form', voice: 'form', guide: 'article', home: 'cards', family: 'list', history: 'list', chats: 'list',
+  contacts: 'list', call: 'call', summary: 'article', notes: 'list', 'record-note': 'form', letters: 'list',
+  care: 'list', wishes: 'cards', 'memory-book': 'cards', settings: 'form', schedules: 'form', 'family-time': 'cards',
+  privacy: 'article', terms: 'article', faq: 'article', sarvam: 'article', 'not-found': 'article',
+}
 type SectionDestination = { label: string; screen: Screen }
 type SectionGroup = { label: string; mainLabel: string; items: readonly SectionDestination[] }
 
@@ -671,7 +678,7 @@ export function App() {
 
       <main className={`shell shell-${lost ? 'not-found' : (activePage ?? screen.name)}`} id="main" tabIndex={-1}>
         {inApp && sectionTabs}
-        <Suspense fallback={<p className="muted" role="status">Loading…</p>}>
+        <Suspense fallback={<SkeletonPage shape={PAGE_SHAPES[lost ? 'not-found' : activePage ?? screen.name]} />}>
           {lost && (
             <div className="screen" key="not-found">
               <NotFound path={window.location.pathname} onHome={leaveNotFound} onOpenFaq={() => openPage('faq')} />

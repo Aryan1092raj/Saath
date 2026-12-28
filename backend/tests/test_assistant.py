@@ -71,6 +71,12 @@ def test_sarvam_picks_the_action_and_ids_stay_on_the_server(client, room, models
     assert {t["function"]["name"] for t in sent["tools"]} >= {"open_page", "write_letter"}
 
 
+def test_assistant_reply_cleans_markdown_and_keeps_line_breaks(client, room, models):
+    models["sarvam"] = {"content": "**Price:** ₹500 _https://example.com_\nCall 112 or 1800-123-4567"}
+    body = ask(client, room).json()
+    assert body["reply"] == "Price: ₹500\nCall 112 or 1800-123-4567"
+
+
 @pytest.mark.parametrize("broken", [
     500, 429, httpx.ConnectTimeout("slow"), {"content": ""},
     tool("call_person", person="p9"), tool("open_page", page="admin"), tool("delete_account"),

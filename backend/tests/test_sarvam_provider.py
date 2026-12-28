@@ -430,3 +430,9 @@ def test_companion_can_ask_for_a_web_search():
     reply = SimpleNamespace(choices=[SimpleNamespace(message=message, finish_reason="tool_calls")])
     client, _ = stub_client(chat=Recorder(reply))
     assert RealSarvam(client=client).companion_reply([], [{}]) == ("", "rain tomorrow")
+
+
+def test_companion_length_cut_keeps_only_complete_sentences():
+    client, parts = stub_client(chat=chat_answer("पहला वाक्य। अधूरा उत्तर", "length"))
+    assert RealSarvam(client=client).companion_reply([]) == ("पहला वाक्य।", None)
+    assert parts["chat"].calls[0]["max_tokens"] == 300

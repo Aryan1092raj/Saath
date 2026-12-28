@@ -215,7 +215,7 @@ class RealStreamSession:
             "encoding": "linear16",
             "sample_rate": str(SAMPLE_RATE),
             "return_timestamps": "true",  # start_s / end_s on each final
-            "silence_duration_ms": str(_env_int("SAATH_LIVE_SILENCE_MS", 800)),
+            "silence_duration_ms": str(_env_int("SAATH_LIVE_SILENCE_MS", 1000)),
             **({"keyterms": json.dumps(self.keyterms, ensure_ascii=False)} if self.keyterms else {}),
         }
 

@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
+import time
 import sqlite3
 import unicodedata
 from datetime import date
@@ -281,9 +282,27 @@ async def _run(*, db: Database, hub, provider, audio_dir: Path, code: str) -> No
 async def _reply(*, db: Database, hub, provider, audio_dir: Path, code: str, me: dict, person: dict,
                  turns: list[dict], said: list[dict], count: int) -> bool:
     """Say one thing. False when there was nothing to say, or newer words made it stale."""
-    speak = dict(db=db, hub=hub, provider=provider, audio_dir=audio_dir, code=code, me=me)
+    timings = {"risk": 0, "write": 0, "safety": 0, "translate": 0, "speech": 0}
+    started = time.perf_counter()
+    try:
+        return await _reply_work(db=db, hub=hub, provider=provider, audio_dir=audio_dir, code=code, me=me,
+                                 person=person, turns=turns, said=said, count=count, timings=timings)
+    finally:
+        log.info("companion turn ms risk=%d write=%d safety=%d translate=%d speech=%d total=%d", timings["risk"],
+                 timings["write"], timings["safety"], timings["translate"], timings["speech"],
+                 int(round((time.perf_counter() - started) * 1000)))
+
+
+async def _reply_work(*, db: Database, hub, provider, audio_dir: Path, code: str, me: dict, person: dict,
+                      turns: list[dict], said: list[dict], count: int, timings: dict) -> bool:
+    speak = dict(db=db, hub=hub, provider=provider, audio_dir=audio_dir, code=code, me=me, timings=timings)
     if count > MAX_REPLIES:  # she has said goodbye; only the crisis check is left
-        return await _in_crisis(provider, said) and await _say_crisis(**speak, person=person)
+        started = time.perf_counter()
+        crisis = await _in_crisis(provider, said)
+        timings["risk"] += int(round((time.perf_counter() - started) * 1000))
+        if not crisis:
+            return False
+        return await _say_crisis(**speak, person=person)
     await hub.broadcast(code, {"type": "processing", "speaker_id": me["id"], "user_id": me["id"]})
     if not said:
         return await _say(**speak, text=GREETINGS[me["language"]], language=me["language"])
@@ -293,16 +312,19 @@ async def _reply(*, db: Database, hub, provider, audio_dir: Path, code: str, me:
 
     # Read for each reply, so it is never stale. India's clock: the call has no time zone of its own.
     card = "" if closing else await run_in_threadpool(brief, db, person, 330)
-    writing = None if closing else asyncio.create_task(_write(provider, me, turns, card=card))
+    writing = None if closing else asyncio.create_task(_write(provider, me, turns, card=card, timings=timings))
     # Before anything else: neither a failed reply nor a newer message may hide it.
-    if await _in_crisis(provider, said):
+    risk_started = time.perf_counter()
+    crisis = await _in_crisis(provider, said)
+    timings["risk"] += int(round((time.perf_counter() - risk_started) * 1000))
+    if crisis:
         if writing:
             writing.cancel()
         return await _say_crisis(**speak, person=person)
     written, query = await writing if writing else (None, None)
     if query:  # only now, so words said in danger are never sent to a search
         found = await websearch.look_up(query)
-        written, _ = await _write(provider, me, turns, searched=(query, found), card=card)
+        written, _ = await _write(provider, me, turns, searched=(query, found), card=card, timings=timings)
     scene = _scene(db, code)
     if not scene or any(t["speaker_id"] == person["id"] and t["id"] > said[-1]["id"] for t in scene[2]):
         return False
@@ -311,7 +333,8 @@ async def _reply(*, db: Database, hub, provider, audio_dir: Path, code: str, me:
     return await _say(**speak, text=written, language=me["language"])
 
 
-async def _say(*, db: Database, hub, provider, audio_dir: Path, code: str, me: dict, text: str, language: str) -> bool:
+async def _say(*, db: Database, hub, provider, audio_dir: Path, code: str, me: dict, text: str, language: str,
+               timings: dict | None = None) -> bool:
     room = db.get_room(code)
     if not room or room["status"] == "ended" or me["id"] not in room["active_ids"]:
         return False
@@ -320,6 +343,9 @@ async def _say(*, db: Database, hub, provider, audio_dir: Path, code: str, me: d
         return False
     result = await fan_out_turn(db=db, provider=provider, audio_dir=audio_dir, room_code=code, speaker=me,
                                 listeners=listeners, transcript=text, detected_language=language, stt_ms=0, hub=hub)
+    if timings is not None:
+        timings["translate"] += sum(r["translate_ms"] for r in result.renditions)
+        timings["speech"] += sum(r["tts_ms"] for r in result.renditions)
     languages = {uid: u["language"] for uid, u in room_people(db, room).items()}
     await deliver(hub, code, result, me["id"], languages)
     return True
@@ -357,9 +383,10 @@ def _messages(me: dict, turns: list[dict], searched: tuple[str, str | None] | No
 
 def usable(raw: str, language: str) -> str | None:
     """Her line as plain speech, or None when it is not fit to be spoken."""
-    if _NOT_SPEECH.search(raw or ""):
+    checked = re.sub(r"[*#_`]", "", raw or "")
+    if _NOT_SPEECH.search(checked):
         return None
-    text = " ".join(guard.clean_model_text(raw).split())
+    text = " ".join(guard.clean_model_text(checked).replace("*", "").replace("#", "").replace("_", "").replace("`", "").split())
     text = "".join(ch for ch in text if unicodedata.category(ch) != "So").strip().strip('"“”').strip()
     text = re.sub(r"^(?:Dost|दोस्त)\s*:\s*", "", text)
     if not text or not in_script_of(text, language):
@@ -381,17 +408,25 @@ async def _safe(provider, text: str) -> bool:
 
 
 async def _write(provider, me: dict, turns: list[dict],
-                 searched: tuple[str, str | None] | None = None, card: str = "") -> tuple[str | None, str | None]:
+                 searched: tuple[str, str | None] | None = None, card: str = "", timings: dict | None = None) -> tuple[str | None, str | None]:
     """(her line, None), or (None, what she wants to look up first). Both None when nothing is fit to say."""
     messages = _messages(me, turns, searched, card)
     tools = [SEARCH_TOOL] if searched is None and websearch.enabled() else None
     for _ in range(2):
+        started = time.perf_counter()
         raw, query = await run_in_threadpool(provider.companion_reply, messages, tools)
+        if timings is not None:
+            timings["write"] += int(round((time.perf_counter() - started) * 1000))
         if query and tools:
             return None, query
         text = usable(raw, me["language"])
-        if text and await _safe(provider, text):
-            return text, None
+        if text:
+            started = time.perf_counter()
+            safe = await _safe(provider, text)
+            if timings is not None:
+                timings["safety"] += int(round((time.perf_counter() - started) * 1000))
+            if safe:
+                return text, None
     log.info("companion reply was not usable twice, using the safe line")
     return None, None
 

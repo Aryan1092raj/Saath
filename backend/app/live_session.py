@@ -15,6 +15,7 @@ import asyncio
 import json
 import logging
 import time
+import unicodedata
 
 import anyio
 from fastapi import WebSocket
@@ -358,7 +359,8 @@ class LiveConnection:
         if not text:
             await self._room({"type": "live_partial", "user_id": self.user_id, "text": "", "final": True})
             return
-        if isinstance(duration, (int, float)) and duration < self.limits.min_utterance_s:
+        has_words = any(unicodedata.category(ch).startswith("L") for ch in text)
+        if isinstance(duration, (int, float)) and duration < self.limits.min_utterance_s and not has_words:
             await self._room({"type": "live_partial", "user_id": self.user_id, "text": "", "final": True})
             return
         stt_ms = int(round((now - self._speech_end_at) * 1000)) if self._speech_end_at is not None else 0

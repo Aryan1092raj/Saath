@@ -244,7 +244,7 @@ def test_she_stops_after_the_cap_with_one_closing_line(call, fake, prism, monkey
 
 
 @pytest.mark.parametrize("raw", [
-    "See https://x.example now", "Call 98765 43210 now", "<b>சரி</b>", "**சரி**", "", "All right, tell me more.",
+    "See https://x.example now", "Call 98765 43210 now", "<b>சரி</b>", "", "All right, tell me more.",
 ])
 def test_unfit_replies_become_the_safe_line_after_one_retry(call, fake, prism, raw):
     fake.companion_text = raw
@@ -257,12 +257,24 @@ def test_unfit_replies_become_the_safe_line_after_one_retry(call, fake, prism, r
 def test_an_unsafe_or_unchecked_reply_is_never_spoken(call, fake, prism, answer):
     prism.unsafe = answer
     call.type("should I stop my tablets?")
-    assert call.hers()[-1]["transcript"] == companion.SAFE_LINE
+    lines = [turn["transcript"] for turn in call.hers()]
+    assert lines[-1] == companion.SAFE_LINE
+    assert "should I stop my tablets" not in " ".join(lines)
 
 
 def test_long_replies_are_cut_and_emoji_dropped():
     assert len(companion.usable("சரி. " * 300, "ta-IN")) <= companion.MAX_CHARS
     assert companion.usable("Dost: That is lovely 😊", "en-IN") == "That is lovely"
+
+
+@pytest.mark.parametrize("raw", ["**हाँ**", "# जी", "_ठीक है_"])
+def test_harmless_markdown_does_not_reject_speech(raw):
+    assert companion.usable(raw, "hi-IN")
+
+
+@pytest.mark.parametrize("raw", ["<b>हाँ</b>", "{हाँ}", "Call 12345678", "https://example.com हाँ"])
+def test_markdown_cleanup_keeps_rejecting_untrusted_shapes(raw):
+    assert companion.usable(raw, "hi-IN") is None
 
 
 # ---------------- looking things up ----------------

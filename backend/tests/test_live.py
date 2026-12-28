@@ -17,6 +17,7 @@ from app.live_stream import (
     normalize_event,
     realtime_language,
 )
+from app.live_session import LiveConnection
 from app.sarvam.errors import SarvamError
 
 from .conftest import new_user, unsigned
@@ -190,7 +191,7 @@ def test_empty_and_short_finals_are_ignored(client, room, streams):
             assert [m["type"] for m in before] == ["live_partial", "processing", "live_partial"]
 
     streams.opts.clear()
-    streams.opts.update(voiced_per_utterance=2, partial_every=99)  # 0.2 s: too short
+    streams.opts.update(texts=["..."], voiced_per_utterance=2, partial_every=99)  # 0.2 s of noise, no words
     with client.websocket_connect(f"/ws/rooms/{code}?user_id={room['guest']['id']}") as room_ws:
         room_ws.receive_json()
         with client.websocket_connect(live_url(code, host["id"])) as live:
@@ -328,6 +329,27 @@ def test_normalize_reads_events_defensively():
         {"event": "transcript.final", "utterance_idx": 0, "text": "ok", "language": "or-IN", "start_s": 1.0, "end_s": 2.5}
     ) == {"type": "final", "text": "ok", "language_code": "od-IN", "duration_s": 1.5}
     assert normalize_event({"event": "transcript.final", "text": None})["text"] == ""
+
+
+@pytest.mark.anyio
+async def test_short_words_are_kept_but_short_noise_is_dropped():
+    conn = LiveConnection(websocket=None, db=None, hub=None, provider=None, audio_dir=None, room_code="x",
+                          speaker={"id": 1}, language_code=None, limits=LiveLimits())
+    events = []
+    async def room(event):
+        events.append(event)
+
+    conn._room = room
+    await conn._final({"text": "हाँ", "duration_s": 0.1}, 1.0)
+    assert events[0]["text"] == "हाँ" and conn._finals.qsize() == 1
+    events.clear()
+    await conn._final({"text": "…", "duration_s": 0.1}, 1.0)
+    assert events[0]["text"] == "" and conn._finals.qsize() == 1
+
+
+def test_live_default_silence_is_one_second(monkeypatch):
+    monkeypatch.delenv("SAATH_LIVE_SILENCE_MS", raising=False)
+    assert RealStreamSession(None).connect_kwargs()["silence_duration_ms"] == "1000"
     assert normalize_event({"event": "vad.speech_start"}) == {"type": "speech_start"}
     assert normalize_event({"event": "vad.speech_end"}) == {"type": "speech_end"}
     assert normalize_event({"event": "session.end"}) == {"type": "closed"}

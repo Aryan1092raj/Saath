@@ -21,7 +21,7 @@ from .config import LANGUAGES
 from .errors import ApiError
 from .sarvam.config import LLM_MODEL, fake_enabled
 from .sarvam.errors import SarvamError
-from .sarvam.guard import neutralize
+from .sarvam.guard import clean_model_text, neutralize
 from .sarvam.real import _call
 
 log = logging.getLogger("saath.assistant")
@@ -260,7 +260,8 @@ async def ask(*, user: dict, family: list[dict], text: str, history: list[dict],
                     res.raise_for_status()
                 message = res.json()["choices"][0]["message"]
                 action = _action(message, people)
-                reply = (message.get("content") or "").strip()
+                reply = clean_model_text(re.sub(r"[*_`]", "", message.get("content") or ""))
+                reply = re.sub(r"(?m)^\s*#+\s*", "", reply)
                 if action and action["type"] == "search_web":  # answered here; the app has nothing to do
                     reply, action = await websearch.look_up(action["question"]) or SEARCH_FAILED, None
                 if action or reply:

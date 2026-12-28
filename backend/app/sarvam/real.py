@@ -213,7 +213,7 @@ class RealSarvam:
             self._client.chat.completions_v2,
             model=config.CONTEXT_MODEL,
             messages=messages,
-            max_tokens=200,
+            max_tokens=300,
             temperature=0.6,
             reasoning_effort="none",
             request_options={"timeout_in_seconds": config.COMPANION_TIMEOUT_S, "max_retries": 0},
@@ -227,7 +227,11 @@ class RealSarvam:
                 query = None
             if isinstance(query, str) and query.strip():
                 return "", query.strip()
-        return _first_choice(res)[0] or "", None
+        content, finish = _first_choice(res)
+        if finish == "length" and content:
+            ends = [m.end() for m in re.finditer(r"[.!?।॥](?:[\"'’”)]*)?(?:\s|$)", content)]
+            content = content[:ends[-1]].strip() if ends else ""
+        return content or "", None
 
     # ---------- Transliteration ----------
 

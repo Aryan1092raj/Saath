@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { api, cleanRoomCode, describeError, type User } from '../lib/api'
 import { familyApi, type FamilyMember, type NoteTarget, type Streak } from '../lib/familyApi'
 import { NotesEntry, NudgeList, StreakBadge, StreakSlot } from '../components/Family'
-import { careApi, type UserCare } from '../lib/careApi'
+import { careApi, lettersApi, type UserCare } from '../lib/careApi'
+import { familyTimeApi } from '../lib/familyTimeApi'
 import { CareChip, carePeople } from '../components/CareDot'
 import { LANGUAGES, htmlLang, nativeName, type LangCode } from '../lib/languages'
 import { FamilyConstellation } from '../components/FamilyConstellation'
@@ -57,7 +58,7 @@ export function shareLink(code: string): string {
 
 const BETWEEN_CALLS = [
   { screen: 'letters', name: 'Letters', about: 'Talk it out, send it in their language', Icon: NoteIcon },
-  { screen: 'wishes', name: 'Wishes', about: 'Birthdays and festivals, in your voice', Icon: SparkIcon },
+  { screen: 'wishes', name: 'Wishes', about: 'For birthdays and festivals, in their language', Icon: SparkIcon },
   { screen: 'memory-book', name: 'Memories', about: 'Your calls and notes, month by month', Icon: MemoryIcon },
   { screen: 'care', name: 'Care', about: 'Small things from calls worth a follow-up', Icon: ShieldIcon },
 ] as const
@@ -95,7 +96,7 @@ export function Home({
   /** A ring this screen started (a missed planned call), for the "Ringing…" banner. */
   onRinging?: (ring: Ring, name: string) => void
   /** Opens one of the things to do between calls. The block is hidden when not given. */
-  onOpen?: (screen: (typeof BETWEEN_CALLS)[number]['screen']) => void
+  onOpen?: (screen: (typeof BETWEEN_CALLS)[number]['screen'] | 'family-time') => void
   onAddFamily?: () => void
 }) {
   const [creating, setCreating] = useState(false)
@@ -108,6 +109,9 @@ export function Home({
   const [family, setFamily] = useState<FamilyMember[] | null>(null)
   const [streak, setStreak] = useState<Streak | null>(null)
   const [unread, setUnread] = useState(0)
+  const [newLetters, setNewLetters] = useState(0)
+  /** Polls that wait for this person's free times. */
+  const [polls, setPolls] = useState(0)
   const [care, setCare] = useState<UserCare | null>(null)
   const careByPerson = useMemo(() => carePeople(care), [care])
   const careCount = care?.openCount ?? 0
@@ -116,6 +120,9 @@ export function Home({
   // Which family member is lit up in the constellation (visual only).
   const [litId, setLitId] = useState<string | null>(null)
   const callCardRef = useRef<HTMLDivElement>(null)
+  // The person you haven't called for the longest.
+  const callFirst = family?.length ? [...family].sort((a, b) => (b.daysSince ?? 0) - (a.daysSince ?? 0))[0] : null
+  const shown = family?.find((m) => String(m.user.id) === litId) ?? callFirst
 
   useEffect(() => () => window.clearTimeout(copiedTimer.current), [])
 
@@ -133,6 +140,16 @@ export function Home({
       (b) => alive && setUnread(b.unread),
       () => undefined,
     )
+    lettersApi.list(user.id).then(
+      (b) => alive && setNewLetters(b.unread),
+      () => undefined,
+    )
+    familyTimeApi
+      .list()
+      .then((list) => {
+        if (alive) setPolls(list.filter((p) => !p.chosen_slot && p.members.some((m) => m.id === Number(user.id) && !m.answered)).length)
+      })
+      .catch(() => undefined)
     // Care notes are gentle reminders; if they can't load, Home just shows none.
     careApi.forUser(user.id).then(
       (c) => alive && setCare(c),
@@ -229,6 +246,12 @@ export function Home({
               </button>
             )}
             <CareChip count={careCount} onOpen={onOpenCare} />
+            {polls > 0 && onOpen && (
+              <button type="button" className="care-chip" onClick={() => onOpen('family-time')}>
+                <span className="care-dot-pip" aria-hidden="true" />
+                <span>{polls === 1 ? '1 poll needs your times' : `${polls} polls need your times`}</span>
+              </button>
+            )}
           </div>
         </header>
 
@@ -244,7 +267,17 @@ export function Home({
                   <h2 className="h2">Start a call</h2>
                 </div>
                 <p className="muted">You'll get a short code. Send it to Nani, Papa, anyone. They join from their phone.</p>
-                <button className="btn btn-primary btn-block" onClick={start} disabled={creating}>
+                {callFirst && (
+                  <button
+                    className="btn btn-primary btn-block"
+                    onClick={() => callAgain({ user: callFirst.user, displayName: callFirst.displayName })}
+                    disabled={callingId !== null}
+                  >
+                    <PhoneIcon /> Call {callFirst.displayName}
+                    {(callFirst.daysSince ?? 0) > 1 ? `, it's been ${callFirst.daysSince} days` : ''}
+                  </button>
+                )}
+                <button className={`btn ${callFirst ? 'btn-ghost' : 'btn-primary'} btn-block`} onClick={start} disabled={creating}>
                   <PhoneIcon /> {creating ? 'Opening a room…' : 'Start a call'}
                 </button>
               </div>
@@ -338,7 +371,11 @@ export function Home({
               </span>
               <span className="hero-label them">
                 <small>They hear</small>
-                <OtherLanguages mine={user.language} />
+                {shown ? (
+                  <span lang={htmlLang(shown.user.language)}>{nativeName(shown.user.language)}</span>
+                ) : (
+                  <OtherLanguages mine={user.language} />
+                )}
               </span>
             </div>
             {family?.length === 0 && (
@@ -381,7 +418,11 @@ export function Home({
                 <button type="button" onClick={() => onOpen(screen)}>
                   <Icon />
                   <strong>{name}</strong>
-                  <span className="muted small">{about}</span>
+                  <span className="muted small">
+                    {screen === 'letters' && newLetters > 0
+                      ? `${newLetters} new ${newLetters === 1 ? 'letter' : 'letters'} for you`
+                      : about}
+                  </span>
                 </button>
               </li>
             ))}

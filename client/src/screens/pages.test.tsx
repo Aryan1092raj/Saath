@@ -126,11 +126,9 @@ describe('first-time guide in the app', () => {
     expect(container.textContent).toContain('Call home?')
   })
 
-  it('finishing the last step goes on to a shared call when there is one', async () => {
-    window.history.replaceState(null, '', '/?room=K7PM4Q')
+  it('finishing the last step goes Home', async () => {
     await mount(<App />)
     await onboard('Ravi')
-    expect(new URL(window.location.href).searchParams.get('room')).toBe('K7PM4Q')
 
     for (let i = 1; i < GUIDE_STEP_COUNT; i++) await act(async () => button('Next')!.click())
     expect(guideTitle()).toContain('a whole call')
@@ -139,6 +137,16 @@ describe('first-time guide in the app', () => {
 
     expect(hasSeenGuide(21)).toBe(true)
     expect(container.querySelector('.guide')).toBeNull()
+    expect(container.textContent).toContain('Call home?')
+  })
+
+  it('is skipped when a shared call is waiting', async () => {
+    window.history.replaceState(null, '', '/?room=K7PM4Q')
+    await mount(<App />)
+    await onboard('Ravi')
+
+    expect(container.querySelector('.guide')).toBeNull()
+    expect(hasSeenGuide(21)).toBe(false)
     expect(new URL(window.location.href).searchParams.get('room')).toBe('K7PM4Q')
   })
 

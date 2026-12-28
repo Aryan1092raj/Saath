@@ -5,6 +5,8 @@ import { EasyContact } from '../components/EasyContact'
 import { contactLink, contactsApi } from '../lib/contactsApi'
 import { familyApi, type FamilyMember, type VoiceNote } from '../lib/familyApi'
 import { audioUrl } from '../lib/api'
+import { lettersApi, type Letter } from '../lib/careApi'
+import { useTapAudio } from '../hooks/useTapAudio'
 import { callAndRing, elderApi, formatNext, type Ring, type Schedule } from '../lib/elderApi'
 import { easyT, type EasyKey } from '../lib/easyI18n'
 import { htmlLang } from '../lib/languages'
@@ -57,6 +59,8 @@ export function EasyHome({
   const [code, setCode] = useState('')
   const [playingId, setPlayingId] = useState<number | null>(null)
   const audio = useRef<HTMLAudioElement | null>(null)
+  const [letters, setLetters] = useState<Letter[]>([])
+  const letterAudio = useTapAudio<number>(() => setError(t('tryAgain')))
 
   useEffect(() => {
     let alive = true
@@ -78,6 +82,10 @@ export function EasyHome({
     let alive = true
     familyApi.notes(user.id).then(
       (box) => alive && setNotes(box.inbox.filter((n) => n.audioUrl).slice(0, EASY_MAX_NOTES)),
+      () => undefined,
+    )
+    lettersApi.list(user.id).then(
+      (box) => alive && setLetters(box.inbox.filter((l) => !l.sealed && l.translation).slice(0, EASY_MAX_NOTES)),
       () => undefined,
     )
     elderApi.schedules(user.id).then(
@@ -112,7 +120,27 @@ export function EasyHome({
     }
   }
 
+  /** Reads a letter aloud. The voice is made on the first tap. */
+  const playLetter = (l: Letter) => {
+    audio.current?.pause()
+    setPlayingId(null)
+    if (letterAudio.playing === l.id) return letterAudio.stop()
+    void letterAudio.play(l.id, async () => {
+      try {
+        return audioUrl(l.audioUrl) || audioUrl((await lettersApi.speak(l.id, user.id)).audioUrl) || null
+      } catch {
+        setError(t('tryAgain'))
+        return null
+      }
+    })
+    if (l.unread) {
+      void lettersApi.markRead(l.id, user.id).catch(() => undefined)
+      setLetters((list) => list.map((x) => (x.id === l.id ? { ...x, unread: false } : x)))
+    }
+  }
+
   const play = (n: VoiceNote) => {
+    letterAudio.stop()
     const src = audioUrl(n.audioUrl)
     if (!src) return
     if (playingId === n.id) {
@@ -228,7 +256,7 @@ export function EasyHome({
 
       <section className="easy-notes" aria-label={t('voiceNotes')}>
         <h2 className="easy-label">{t('voiceNotes')}</h2>
-        {notes.length === 0 ? (
+        {notes.length === 0 && letters.length === 0 ? (
           <p className="easy-muted">{t('noNotes')}</p>
         ) : (
           <ul className="easy-note-list">
@@ -249,6 +277,27 @@ export function EasyHome({
                     <span className="easy-note-text">
                       <strong>{t('from', from)}</strong>
                       {n.translation && <span className="easy-note-words">{n.translation}</span>}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+            {letters.map((l) => {
+              const playing = letterAudio.playing === l.id
+              return (
+                <li key={`letter-${l.id}`}>
+                  <button
+                    type="button"
+                    className={`easy-note${l.unread ? ' unread' : ''}`}
+                    onClick={() => playLetter(l)}
+                    aria-pressed={playing}
+                  >
+                    <span className="easy-note-icon" aria-hidden="true">
+                      {playing ? <StopIcon width={30} height={30} /> : <PlayIcon width={30} height={30} />}
+                    </span>
+                    <span className="easy-note-text">
+                      <strong>{t('from', l.sender?.name ?? '')}</strong>
+                      <span className="easy-note-words">{l.preview}</span>
                     </span>
                   </button>
                 </li>

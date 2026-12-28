@@ -61,7 +61,7 @@ export function WishesEntry({
           ))}
         </ul>
       ) : (
-        <p className="muted">A festival, a birthday, or just because: send family a warm wish, in their language and your voice.</p>
+        <p className="muted">A festival, a birthday, or just because: send family a warm wish in their language.</p>
       )}
       <button type="button" className="btn-link wishes-entry-any" onClick={() => onWish()}>
         {shown.length > 0 ? 'Send any other wish' : 'Send a wish'}

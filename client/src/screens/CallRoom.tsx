@@ -30,6 +30,7 @@ import { HoldToTalk } from '../components/HoldToTalk'
 import { VoiceOrb, type OrbMode } from '../components/VoiceOrb'
 import { DOST } from '../components/Dost'
 import { easyModeOn } from '../hooks/fxEnv'
+import { easyT } from '../lib/easyI18n'
 import { Notice } from '../components/Notice'
 import { CallExtras, ReactionPops, SLOW_RATE, TypeBox, loadSlowPref, saveSlowPref, type Pop } from '../components/CallExtras'
 import { CopyIcon, FlipIcon, PhoneOffIcon, PlayIcon, ShareIcon, SparkIcon, SpeakerIcon, VideoIcon, VideoOffIcon, WaveIcon } from '../components/Icons'
@@ -266,6 +267,8 @@ export function CallRoom({
   const socketRef = useRef<RoomSocket | null>(null)
   const video = useVideo(socketRef, others, setHint)
   const isGroup = others.length > 1
+  /** Easy mode: the few big words are in the person's own language. */
+  const easyWords = easyModeOn() && user.language !== 'en-IN'
   const othersRef = useRef<User[]>([])
   othersRef.current = others
   const orderIds = useMemo(() => mergeOrder(order, Object.keys(people)), [order, people])
@@ -1635,7 +1638,7 @@ export function CallRoom({
             </button>
           )}
           <button className="btn btn-danger" onClick={end} disabled={ending} aria-live="polite">
-            <PhoneOffIcon /> {ending ? 'Ending call…' : confirmEnd ? 'Tap again to end' : 'End call'}
+            <PhoneOffIcon /> {easyWords ? `${easyT(user.language, 'end')}${confirmEnd ? '?' : ''}` : ending ? 'Ending call…' : confirmEnd ? 'Tap again to end' : 'End call'}
           </button>
         </div>
       </div>
@@ -1645,15 +1648,17 @@ export function CallRoom({
           <div className="card rise">
             <VoiceOrb mode="idle" className="gate-orb" flat />
             <h2 className="h2" id="gate-title">
-              Ready to talk?
+              {easyWords ? `${easyT(user.language, 'hello')}, ${user.name}` : 'Ready to talk?'}
             </h2>
-            <p className="muted">
-              Tap once so your phone can play {isGroup ? "your family's voices" : partner ? `${partner.name}'s voice` : 'their voice'} and use
-              your microphone.
-            </p>
-            {others.some((o) => o.language !== user.language) && <p>Speak your language, they hear theirs.</p>}
+            {!easyWords && (
+              <p className="muted">
+                Tap once so your phone can play {isGroup ? "your family's voices" : partner ? `${partner.name}'s voice` : 'their voice'} and
+                use your microphone.
+              </p>
+            )}
+            {!easyWords && others.some((o) => o.language !== user.language) && <p>Speak your language, they hear theirs.</p>}
             <button className="btn btn-primary btn-block" onClick={joinAudio} disabled={unlocking} autoFocus>
-              {unlocking ? 'Getting ready…' : 'Join with audio'}
+              {easyWords ? easyT(user.language, unlocking ? 'loading' : 'join') : unlocking ? 'Getting ready…' : 'Join with audio'}
             </button>
           </div>
         </div>

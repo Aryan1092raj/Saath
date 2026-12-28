@@ -344,7 +344,7 @@
 
 .home-family-empty {
   position: absolute;
-  inset: 50% auto auto 50%;
+  inset: auto auto 12px 50%;
   z-index: 2;
   display: grid;
   justify-items: center;
@@ -352,7 +352,7 @@
   width: max-content;
   max-width: 75%;
   text-align: center;
-  transform: translate(-50%, -50%);
+  transform: translateX(-50%);
 }
 
 .home-family-empty p {

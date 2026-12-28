@@ -45,7 +45,7 @@ import type { WriteTo } from './screens/Letters'
 import type { WishPreset } from './screens/Wishes'
 import { Notice } from './components/Notice'
 import { accountApi } from './lib/accountApi'
-import { clearSession, hasLegacySignIn, onSignedOut } from './lib/session'
+import { clearSession, hasLegacySignIn, isSecondPhone, onSignedOut } from './lib/session'
 import { isLangCode, type LangCode } from './lib/languages'
 import './settings.css'
 import type { NoteTarget } from './lib/familyApi'
@@ -314,15 +314,16 @@ export function App() {
     if (pageFromHash() !== p) {
       const url = new URL(window.location.href)
       url.hash = p
-      window.history.pushState({ saathPage: p }, '', url)
+      // `from` marks a page opened from another page: closing it must not go back to that one.
+      window.history.pushState({ saathPage: p, from: pageFromHash() }, '', url)
     }
     setPage(p)
     window.scrollTo({ top: 0 })
   }, [setPage])
 
   const closePage = useCallback(() => {
-    const state = window.history.state as { saathPage?: Page } | null
-    if (state?.saathPage) window.history.back()
+    const state = window.history.state as { saathPage?: Page; from?: Page | null } | null
+    if (state?.saathPage && !state.from) window.history.back()
     else {
       const url = new URL(window.location.href)
       url.hash = ''
@@ -376,9 +377,25 @@ export function App() {
 
   /** New people see the guide once, then go on to their call or Home. */
   const afterOnboarding = useCallback(() => {
-    if (user && !hasSeenGuide(user.id)) setScreen({ name: 'guide' })
+    if (user && !pendingRoom && !hasSeenGuide(user.id)) setScreen({ name: 'guide' })
     else finishOnboarding()
-  }, [user, finishOnboarding, setScreen])
+  }, [user, pendingRoom, finishOnboarding, setScreen])
+
+  // "Open the other phone": join as Nani in Hindi, with no form. If it fails, the form is still there.
+  const joinedAsNani = useRef(false)
+  useEffect(() => {
+    if (user || !pendingRoom || !isSecondPhone() || joinedAsNani.current) return
+    joinedAsNani.current = true
+    const code = pendingRoom
+    api.createUser('Nani', 'hi-IN').then(
+      (u) => {
+        updateUser({ ...u, voice_id: u.voice_id ?? null })
+        setPendingRoom(null)
+        setScreen({ name: 'call', code })
+      },
+      () => undefined,
+    )
+  }, [user, pendingRoom, updateUser, setScreen])
 
   const dark = theme.mode === 'dark'
   const toggleTheme = () => changeTheme({ ...theme, mode: dark ? 'light' : 'dark' })
@@ -396,7 +413,9 @@ export function App() {
   /** A call with Dost: hands-free where the server has it, or else a call room she is asked into. */
   const callDost = async () => {
     if (!user) return
-    if (await dostLiveApi.enabled()) {
+    const devices = await navigator.mediaDevices?.enumerateDevices().catch(() => null)
+    const noMic = !!devices && !devices.some((d) => d.kind === 'audioinput')
+    if (!noMic && (await dostLiveApi.enabled())) {
       setDostLive(true)
       return
     }
@@ -607,7 +626,17 @@ export function App() {
               />
             )}
 
-            {screen.name === 'voice' && user && !screen.redo && <EasyOffer user={user} easy={easy} onEasyChange={setEasy} />}
+            {screen.name === 'voice' && user && !screen.redo && (
+              <EasyOffer
+                user={user}
+                easy={easy}
+                onEasyChange={(on) => {
+                  setEasy(on)
+                  // The voice step and the guide are in small English: go straight to the call or Easy Home.
+                  if (on) finishOnboarding()
+                }}
+              />
+            )}
             {screen.name === 'voice' && user && (
               <VoiceSetup
                 user={user}

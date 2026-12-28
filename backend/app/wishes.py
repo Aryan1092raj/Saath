@@ -209,7 +209,8 @@ WISH_SYSTEM = (
     "\"tell her I passed\" becomes \"I passed\". The memories are background from recent calls. At most one "
     "of them belongs in the wish, and only if the relative would be glad to hear it in front of others: a "
     "recipe, a trip, a garden. Leave out illness, doctors, money and quarrels unless the note itself brings "
-    "them up. With nothing fitting, a simple sincere wish for the occasion is better.\n\n"
+    "them up. When one fits, use it and name the thing itself: a wish that could go to anyone is a wasted "
+    "one. With nothing fitting, a simple sincere wish for the occasion is better.\n\n"
     "Reply with one JSON object and nothing else."
 )
 

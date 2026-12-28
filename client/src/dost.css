@@ -399,3 +399,9 @@ html:not([data-easy='1']) .call:has(> .video-stage[data-count='1'] > .dost) .fee
 .shell:has(> .dost-buddy) > .screen {
   min-width: 0;
 }
+
+.dost-live-alert {
+  margin: 0;
+  padding: var(--s3) var(--s4);
+  border-radius: 12px;
+}

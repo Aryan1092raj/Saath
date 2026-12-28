@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, describeError, type CallSummary, type Id } from '../lib/api'
 import { htmlLang } from '../lib/languages'
+import { questionsForOthers } from '../lib/questions'
 import { ShareError, lastCall, shareApi, type Recap } from '../lib/shareApi'
 import { familyApi, type FamilyMember } from '../lib/familyApi'
 import { RelationChips } from '../components/Family'
@@ -214,14 +215,14 @@ export function Summary({
 
       {summary && (
         <div className="summary-grid">
-          {summary.follow_ups.length > 0 && (
+          {questionsForOthers(summary.follow_ups).length > 0 && (
             <section className="card rise" style={{ ['--d' as string]: '0.12s' }} aria-labelledby="next-title">
               <h2 className="h2" id="next-title">
                 Ask next time
               </h2>
               <p className="faint">Saved for your next call.</p>
               <ul className="followups">
-                {summary.follow_ups.map((f, i) => (
+                {questionsForOthers(summary.follow_ups).map((f, i) => (
                   <li key={i}>{f}</li>
                 ))}
               </ul>

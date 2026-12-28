@@ -521,14 +521,16 @@ html[data-easy='1'] .topbar {
 }
 
 /* weak phones, Easy mode, and people who turn transparency off */
-html:is([data-lite='1'], [data-easy='1']) .topbar {
+html:is([data-lite='1'], [data-easy='1']) .topbar,
+html[data-theme='light']:is([data-lite='1'], [data-easy='1']) .topbar {
   border-color: var(--line-2);
   background: var(--bg);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 @media (prefers-reduced-transparency: reduce) {
-  :root .topbar {
+  :root .topbar,
+  :root[data-theme='light'] .topbar {
     border-color: var(--line-2);
     background: var(--bg);
     -webkit-backdrop-filter: none;

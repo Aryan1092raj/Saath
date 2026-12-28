@@ -1,3 +1,4 @@
+import { questionsForOthers } from '../lib/questions'
 import { useEffect, useMemo, useState } from 'react'
 import { api, describeError, type User } from '../lib/api'
 import { careApi, type UserCare } from '../lib/careApi'
@@ -203,13 +204,13 @@ export function FamilyPage({
 
         <div className="family-extras">
           <WishesEntry upcoming={upcoming} skip={wish?.key} onWish={onOpenWishes} onOpenBook={onOpenMemoryBook} />
-          {starters.length > 0 && (
+          {questionsForOthers(starters).length > 0 && (
             <section className="card" aria-labelledby="starters-title">
               <h2 className="h2" id="starters-title">
                 Talk about next time
               </h2>
               <ul className="ask-list">
-                {starters.map((s, i) => (
+                {questionsForOthers(starters).map((s, i) => (
                   <li key={i}>{s}</li>
                 ))}
               </ul>

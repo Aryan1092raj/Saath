@@ -235,7 +235,7 @@ function NewPoll({ user, onMade, onAddFamily }: { user: User; onMade: (poll: Pol
               className="input"
               value={title}
               maxLength={80}
-              placeholder="Diwali call"
+              placeholder="New Year call"
               onChange={(e) => setTitle(e.target.value)}
             />
           </div>
@@ -541,6 +541,11 @@ function PollPage({ id, user, onBack }: { id: number; user: User; onBack: () => 
                 {mine.size === 0 ? 'Save: I am not free' : 'Save my times'}
               </button>
               {dirty && <span className="faint small">Not saved yet</span>}
+              {ok && !dirty && (
+                <span className="faint small" role="status">
+                  Saved
+                </span>
+              )}
             </div>
           </section>
         )}

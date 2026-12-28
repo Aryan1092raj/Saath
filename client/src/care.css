@@ -246,7 +246,7 @@
   border-radius: var(--r-sm);
   background:
     linear-gradient(90deg, transparent calc(var(--s4) + 4px), color-mix(in srgb, var(--them) 35%, transparent) calc(var(--s4) + 4px), transparent calc(var(--s4) + 6px)),
-    repeating-linear-gradient(transparent 0 1.7rem, var(--line) 1.7rem calc(1.7rem + 1px)),
+    linear-gradient(transparent calc(100% - 1px), var(--line) 0) 0 var(--s4) / 100% 1.7rem,
     var(--surface-2);
   box-shadow: none;
   font-size: 1.0625rem;

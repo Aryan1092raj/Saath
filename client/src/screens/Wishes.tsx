@@ -479,7 +479,7 @@ export function Wishes({ user, onBack, preset, onAddFamily }: { user: User; onBa
           </h1>
           <p className="muted">
             New Year, Pongal, a birthday, or just because. Saath writes a warm wish from your recent calls and puts it in their
-            language. They hear it in your own voice.
+            language. They hear it {user.voice_id ? 'in your own voice' : 'in a clear standard voice'}.
           </p>
         </div>
         <Keepsake3D what="diya" />

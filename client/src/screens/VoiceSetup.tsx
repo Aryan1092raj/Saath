@@ -290,7 +290,7 @@ export function VoiceSetup({
         </button>
       </div>
 
-      <VoiceCheck />
+      {redo && <VoiceCheck />}
     </div>
   )
 }

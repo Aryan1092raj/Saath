@@ -149,9 +149,7 @@ describe('privacy and terms', () => {
 
     await act(async () => visibleButton('Back')!.click())
     await act(async () => new Promise((r) => setTimeout(r, 0)))
-    // history.back() from #terms lands on /privacy again; Back there goes to the app.
-    expect(container.querySelector('.legal h1')?.textContent).toBe('Privacy policy')
-    await act(async () => visibleButton('Back')!.click())
+    // Terms was opened from Privacy: closing it goes to the app, not back to Privacy.
     expect(window.location.pathname).toBe('/')
     expect(container.querySelector('.legal')).toBeNull()
   })

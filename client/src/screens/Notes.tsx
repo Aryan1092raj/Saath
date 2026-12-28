@@ -198,7 +198,7 @@ export function Notes({
             for busy days
           </em>
         </h1>
-        <p className="muted">Leave a message in your language. They hear it in theirs, in your voice.</p>
+        <p className="muted">Leave a message in your language. They hear it in theirs{user.voice_id ? ', in your voice' : ''}.</p>
       </header>
 
       {error && <Notice onClose={() => setError(null)}>{error}</Notice>}

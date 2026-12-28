@@ -52,6 +52,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   act(() => root.unmount())
   container.remove()
   setCareFetcher((...args) => fetch(...args))
@@ -60,6 +61,7 @@ afterEach(() => {
 
 describe('CareNotes on the summary', () => {
   it('waits while pending, then shows the note with its quote and no score', async () => {
+    vi.useFakeTimers()
     let calls = 0
     setCareFetcher(async () => {
       calls += 1
@@ -67,9 +69,10 @@ describe('CareNotes on the summary', () => {
         ? json(200, { status: 'pending', notes: [], checked: [] })
         : json(200, { status: 'ready', notes: [note()], checked: [], disclaimer: 'Not medical advice.' })
     })
-    await mount(<CareNotes code="ABC234" userId={1} pollMs={60} />)
+    await act(async () => root.render(<CareNotes code="ABC234" userId={1} pollMs={60} />))
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); await Promise.resolve() })
     expect(container.textContent).toContain('Looking back over the call')
-    await act(async () => new Promise((r) => setTimeout(r, 120)))
+    await act(async () => vi.advanceTimersByTimeAsync(60))
     expect(calls).toBe(2)
     expect(container.textContent).toContain('Nani mentioned a health problem or pain')
     expect(container.querySelector('.care-quote')?.textContent).toContain('My knee hurts')

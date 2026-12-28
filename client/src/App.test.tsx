@@ -56,6 +56,7 @@ beforeAll(async () => void (await loadRest()))
 
 beforeEach(() => {
   localStorage.clear()
+  sessionStorage.clear()
   window.history.replaceState(null, '', '/')
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo
   window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia
@@ -75,6 +76,133 @@ afterEach(() => {
 })
 
 describe('App', () => {
+  it('opens an addressed screen for a saved sign-in and keeps one entry per screen', async () => {
+    localStorage.setItem('saath.session', JSON.stringify({ user: { id: 1, name: 'Asha', language: 'en-IN', voice_id: null }, token: 't1' }))
+    window.history.replaceState(null, '', '/settings')
+    await render()
+    expect(container.querySelector('.shell-settings')).not.toBeNull()
+    expect(document.title).toBe('Settings · Saath')
+    const length = window.history.length
+    const settings = container.querySelector('.topbar button[aria-label="Settings"]') as HTMLButtonElement
+    await act(async () => settings.click())
+    expect(window.history.length).toBe(length)
+    expect(window.location.pathname).toBe('/settings')
+  })
+
+  it('keeps addressed screen history state after navigation', async () => {
+    localStorage.setItem('saath.session', JSON.stringify({ user: { id: 1, name: 'Asha', language: 'en-IN', voice_id: null }, token: 't1' }))
+    window.history.replaceState(null, '', '/')
+    await render()
+    await act(async () => button('Letters')!.click())
+    expect((window.history.state as { saathScreen?: { name: string } }).saathScreen?.name).toBe('letters')
+    await act(async () => (container.querySelector('.section-tabs-back button') as HTMLButtonElement).click())
+    expect(window.location.pathname).toBe('/')
+    expect(container.querySelector('.shell-home')).not.toBeNull()
+  })
+
+  it.each(['/faq', '/privacy', '/terms', '/guide', '/sarvam'])('keeps a direct public address for signed-in users: %s', async (path) => {
+    localStorage.setItem('saath.session', JSON.stringify({ user: { id: 1, name: 'Asha', language: 'en-IN', voice_id: null }, token: 't1' }))
+    window.history.replaceState(null, '', path)
+    await render()
+    expect(window.location.pathname).toBe(path)
+  })
+
+  it('pushes addressed navigation and restores the screen on browser back and forward', async () => {
+    localStorage.setItem('saath.session', JSON.stringify({ user: { id: 1, name: 'Asha', language: 'en-IN', voice_id: null }, token: 't1' }))
+    window.history.replaceState(null, '', '/')
+    await render()
+    const family = Array.from(container.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Family') as HTMLButtonElement
+    await act(async () => family.click())
+    expect(window.location.pathname).toBe('/family')
+    const contacts = Array.from(container.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Contacts') as HTMLButtonElement
+    await act(async () => contacts.click())
+    expect(window.location.pathname).toBe('/contacts')
+    await act(async () => { window.history.back(); await new Promise((r) => setTimeout(r, 20)) })
+    expect(window.location.pathname).toBe('/family')
+    expect(container.querySelector('.shell-family')).not.toBeNull()
+    await act(async () => { window.history.forward(); await new Promise((r) => setTimeout(r, 20)) })
+    expect(window.location.pathname).toBe('/contacts')
+    expect(container.querySelector('.shell-contacts')).not.toBeNull()
+  })
+
+  it('returns from the recording page to Voice notes on browser back', async () => {
+    localStorage.setItem('saath.session', JSON.stringify({ user: { id: 1, name: 'Asha', language: 'en-IN', voice_id: null }, token: 't1' }))
+    setFamilyFetcher(async (url) => json(200, String(url).includes('/family')
+      ? { family: [{ user: { id: 2, name: 'Nani', language: 'ta-IN' } }] }
+      : { inbox: [], sent: [], unread: 0 }))
+    window.history.replaceState(null, '', '/voice-notes')
+    await render()
+    await act(async () => { await new Promise((r) => setTimeout(r, 20)) })
+    await act(async () => (container.querySelector('.notes-family-row') as HTMLButtonElement).click())
+    expect(container.querySelector('.shell-record-note')).not.toBeNull()
+    await act(async () => { window.history.back(); await new Promise((r) => setTimeout(r, 20)) })
+    expect(window.location.pathname).toBe('/voice-notes')
+    expect(container.querySelector('.shell-notes')).not.toBeNull()
+  })
+
+  it('keeps a requested address through sign-in and onboarding', async () => {
+    window.history.replaceState(null, '', '/settings')
+    setFetcher(async () => json(200, { id: 11, name: 'Asha', language: 'en-IN', voice_id: null, token: 'tok-11' }))
+    await render()
+    expect(container.textContent).toContain('Talk to family in')
+    await act(async () => typeInto(container.querySelector('#name') as HTMLInputElement, 'Asha'))
+    await act(async () => button('Continue')!.click())
+    const english = Array.from(container.querySelectorAll('[role="radio"]')).find((r) => r.textContent?.includes('English')) as HTMLButtonElement
+    await act(async () => english.click())
+    await act(async () => button('This is my language')!.click())
+    await act(async () => new Promise((r) => setTimeout(r, 0)))
+    await act(async () => button('Skip, use a standard voice')!.click())
+    await act(async () => button('Skip')!.click())
+    expect(container.querySelector('.shell-settings')).not.toBeNull()
+    expect(window.location.pathname).toBe('/settings')
+  })
+
+  it('?room wins over an addressed screen', async () => {
+    localStorage.setItem('saath.session', JSON.stringify({ user: { id: 1, name: 'Asha', language: 'en-IN', voice_id: null }, token: 't1' }))
+    window.history.replaceState(null, '', '/settings?room=ABC234')
+    setFetcher(async (url) => String(url).includes('/join')
+      ? json(200, { code: 'ABC234', users: [], turns: [] })
+      : json(200, []))
+    await render()
+    expect(container.querySelector('.shell-call')).not.toBeNull()
+    expect(window.location.search).toBe('?room=ABC234')
+  })
+
+  it('does not loop when browser Back follows the in-app Back button', async () => {
+    localStorage.setItem('saath.session', JSON.stringify({ user: { id: 1, name: 'Asha', language: 'en-IN', voice_id: null }, token: 't1' }))
+    window.history.replaceState(null, '', '/')
+    await render()
+    await act(async () => button('Letters')!.click())
+    expect(window.location.pathname).toBe('/letters')
+    await act(async () => (container.querySelector('.section-tabs-back button') as HTMLButtonElement).click())
+    await act(async () => new Promise((r) => setTimeout(r, 20)))
+    expect(window.location.pathname).toBe('/')
+    expect(container.querySelector('main')?.className).toBe('shell shell-home')
+    await act(async () => window.dispatchEvent(new PopStateEvent('popstate')))
+    expect(container.querySelector('main')?.className).toBe('shell shell-home')
+    expect(window.location.pathname).toBe('/')
+  })
+
+  it('clears a private address when signing out', async () => {
+    localStorage.setItem('saath.session', JSON.stringify({ user: { id: 1, name: 'Asha', language: 'en-IN', voice_id: null }, token: 't1' }))
+    window.history.replaceState(null, '', '/settings')
+    await render()
+    await act(async () => button('Sign out')!.click())
+    expect(container.textContent).toContain('Talk to family in')
+    expect(window.location.pathname).toBe('/')
+  })
+
+  it('keeps the call and room address when browser Back is pressed during a call', async () => {
+    localStorage.setItem('saath.session', JSON.stringify({ user: { id: 1, name: 'Asha', language: 'en-IN', voice_id: null }, token: 't1' }))
+    window.history.replaceState(null, '', '/settings')
+    window.history.pushState({}, '', '/?room=ABC234')
+    await render()
+    expect(container.querySelector('.shell-call')).not.toBeNull()
+    await act(async () => { window.history.back(); await new Promise((r) => setTimeout(r, 20)); window.dispatchEvent(new PopStateEvent('popstate')) })
+    expect(container.querySelector('.shell-call')).not.toBeNull()
+    expect(window.location.search).toBe('?room=ABC234')
+  })
+
   it('onboards a new user and moves to voice setup', async () => {
     const calls: { url: string; body: unknown }[] = []
     const auth: (string | undefined)[] = []
@@ -401,7 +529,10 @@ describe('App navigation', () => {
     expect(noteBtn).toBeDefined()
     await act(async () => noteBtn!.click())
     await settle()
-    await act(async () => button('Back')!.click())
+    const back = container.querySelector('button[aria-label="Back"]') as HTMLButtonElement
+    expect(container.querySelectorAll('.back-button')).toHaveLength(1)
+    expect(back.closest('.page-head-title-row')).not.toBeNull()
+    await act(async () => back.click())
     await settle()
     expect(container.querySelector('.home-nudges')).not.toBeNull()
   })

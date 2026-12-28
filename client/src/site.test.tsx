@@ -110,7 +110,7 @@ describe('page not found', () => {
     const letters = Array.from(container.querySelectorAll('.topnav-link')).find((b) => b.textContent === 'Letters') as HTMLButtonElement
     await act(async () => letters.click())
     expect(container.querySelector('.lost')).toBeNull()
-    expect(window.location.pathname).toBe('/')
+    expect(window.location.pathname).toBe('/letters')
   })
 
   it('never hides a call link', async () => {

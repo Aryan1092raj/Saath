@@ -61,7 +61,7 @@ import { OutgoingRing } from './components/OutgoingRing'
 import { EasyOffer } from './components/EasyOffer'
 import { applyEasy, loadEasy, saveEasy, type Ring } from './lib/elderApi'
 import './easy.css'
-import { isKnownPath, pageFromLocation, pageInPath, type Page } from './lib/routes'
+import { isKnownPath, pageFromLocation, pageInPath, screenFromPath, SCREEN_PATHS, type AddressedScreen, type Page } from './lib/routes'
 import { track } from './lib/analytics'
 import { setCanonical } from './lib/seo'
 import { TopNav, type NavItem } from './components/TopNav'
@@ -193,6 +193,21 @@ function roomFromUrl(): string | null {
   return code.length === 6 ? code : null
 }
 
+function screenForAddress(name: AddressedScreen): Screen {
+  return { name } as Screen
+}
+
+function addressScreen(s: Screen): Screen | null {
+  if (!(s.name in SCREEN_PATHS)) return null
+  if (s.name === 'family') return { name: 'family', ...(s.focusId ? { focusId: s.focusId } : {}) }
+  if (s.name === 'chats') return { name: 'chats', ...(s.open ? { open: s.open } : {}) }
+  if (s.name === 'letters') return { name: 'letters', ...(s.writeTo ? { writeTo: s.writeTo } : {}), ...(s.from ? { from: s.from } : {}) }
+  if (s.name === 'wishes') return { name: 'wishes', ...(s.preset ? { preset: s.preset } : {}) }
+  if (s.name === 'memory-book') return { name: 'memory-book', ...(s.withId ? { withId: s.withId } : {}) }
+  if (s.name === 'schedules') return { name: 'schedules', ...(s.withId ? { withId: s.withId } : {}), ...(s.from ? { from: s.from } : {}) }
+  return { name: s.name } as Screen
+}
+
 /** The code of a family link that was opened (`/?family=...`). */
 function familyFromUrl(): string | null {
   return familyCode(new URLSearchParams(window.location.search).get('family') ?? '')
@@ -206,14 +221,17 @@ function contactFromUrl(): string | null {
 function clearFromUrl(param: 'family' | 'contact') {
   const url = new URL(window.location.href)
   url.searchParams.delete(param)
-  window.history.replaceState(null, '', url)
+  window.history.replaceState(window.history.state, '', url)
 }
 
 function setRoomInUrl(code: string | null) {
   const url = new URL(window.location.href)
-  if (code) url.searchParams.set('room', code)
+  if (code) {
+    url.pathname = '/'
+    url.searchParams.set('room', code)
+  }
   else url.searchParams.delete('room')
-  window.history.replaceState(null, '', url)
+  if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url)
 }
 
 /** Leaves an unknown address for the app's root, keeping any ?room= and #page. */
@@ -221,7 +239,7 @@ function clearLostPath() {
   if (isKnownPath()) return
   const url = new URL(window.location.href)
   url.pathname = '/'
-  window.history.replaceState(null, '', url)
+  window.history.replaceState(window.history.state, '', url)
 }
 
 const LEGACY_NOTE = 'Saath now keeps each sign-in safe with its own key. Please sign in again to carry on.'
@@ -241,7 +259,11 @@ export function App() {
     if (!u) return { name: 'welcome' }
     const room = roomFromUrl()
     if (room) return { name: 'call', code: room }
-    return { name: familyFromUrl() ? 'family' : contactFromUrl() ? 'contacts' : 'home' }
+    const requested = screenFromPath(window.location.pathname)
+    if (familyFromUrl()) return { name: 'family' }
+    if (contactFromUrl()) return { name: 'contacts' }
+    if (requested) return screenForAddress(requested)
+    return { name: 'home' }
   })
   // The page is painted before React draws, so 3D scenes find the right colours.
   const [theme, setTheme] = useState<Theme>(() => {
@@ -308,17 +330,58 @@ export function App() {
   // Finishing the guide starts the tour.
   const [tour, setTour] = useState(false)
   const screenScroll = useRef(0)
+  const screenRef = useRef(screen)
+  screenRef.current = screen
+  const requestedAfterOnboarding = useRef<AddressedScreen | null>(screenFromPath(window.location.pathname))
   // Screen and page changes cross-fade with the View Transitions API where it exists.
   // Going anywhere in the app also leaves a "page not found" address.
   const setScreen = useCallback(
-    (s: Screen) =>
+    (s: Screen, mode: 'push' | 'replace' = 'push') =>
       withViewTransition(() => {
-        clearLostPath()
+        const requested = addressScreen(s)
+        if (requested) {
+          const path = SCREEN_PATHS[requested.name as AddressedScreen]
+          const current = window.location.pathname.replace(/\/+$/, '') || '/'
+          const state = window.history.state as { saathScreen?: Screen } | null
+          if (current !== path) {
+            const url = new URL(window.location.href)
+            url.pathname = path
+            url.hash = ''
+            url.searchParams.delete('room')
+            const nextState = { saathScreen: requested }
+            if (mode === 'replace') window.history.replaceState(nextState, '', url)
+            else window.history.pushState(nextState, '', url)
+          } else {
+            const nextState = { ...window.history.state, saathScreen: requested }
+            const sameScreen = JSON.stringify(state?.saathScreen) === JSON.stringify(requested)
+            if (mode === 'push' && !sameScreen) window.history.pushState(nextState, '', window.location.href)
+            else window.history.replaceState(nextState, '', window.location.href)
+          }
+        } else if (mode === 'replace') {
+          const url = new URL(window.location.href)
+          url.pathname = '/'
+          window.history.replaceState(null, '', url)
+        } else {
+          if (!isKnownPath()) clearLostPath()
+          // Its own step in the history, so the browser's Back returns to the page it was opened from.
+          if (s.name === 'record-note') window.history.pushState(null, '', window.location.href)
+        }
         setNotFound(false)
         setScreenNow(s)
       }),
     [],
   )
+  useEffect(() => {
+    if (user && isKnownPath() && !pageInPath() && screen.name !== 'welcome' && screen.name !== 'voice' && screen.name !== 'guide' && addressScreen(screen)) {
+      const current = window.location.pathname.replace(/\/+$/, '') || '/'
+      const path = SCREEN_PATHS[screen.name as AddressedScreen]
+      if (current !== path || !(window.history.state as { saathScreen?: unknown } | null)?.saathScreen) {
+        const url = new URL(window.location.href)
+        url.pathname = path
+        window.history.replaceState({ saathScreen: addressScreen(screen) }, '', url)
+      }
+    }
+  }, [])
   const setPage = useCallback((p: Page | null) => withViewTransition(() => setPageNow(p)), [])
 
   useEffect(() => setEasyNow(loadEasy(user?.id)), [user?.id])
@@ -345,7 +408,8 @@ export function App() {
         setUser(null)
         setTour(false)
         setSignInNote(EXPIRED_NOTE)
-        setScreen({ name: 'welcome' })
+        requestedAfterOnboarding.current = null
+        setScreen({ name: 'welcome' }, 'replace')
       }),
     [setScreen],
   )
@@ -394,6 +458,18 @@ export function App() {
   // Browser back and forward move between pages, since each page has its own hash.
   useEffect(() => {
     const sync = () => {
+      if (screenRef.current.name === 'call') {
+        const url = new URL(window.location.href)
+        url.pathname = '/'
+        url.searchParams.set('room', screenRef.current.code)
+        window.history.pushState({ saathScreen: { name: 'call', code: screenRef.current.code } }, '', url)
+        return
+      }
+      const saved = (window.history.state as { saathScreen?: Screen } | null)?.saathScreen
+      const pathScreen = screenFromPath(window.location.pathname)
+      const next = saved && addressScreen(saved) ? saved : pathScreen ? screenForAddress(pathScreen) : null
+      const flow = ['welcome', 'voice', 'guide'].includes(screenRef.current.name)
+      if (user && next && !flow) setScreenNow(next)
       setPageNow(pageFromHash())
       setNotFound(!isKnownPath())
     }
@@ -403,7 +479,7 @@ export function App() {
       window.removeEventListener('popstate', sync)
       window.removeEventListener('hashchange', sync)
     }
-  }, [])
+  }, [user])
 
   const openPage = useCallback((p: Page) => {
     if (pageFromHash() === null) screenScroll.current = window.scrollY
@@ -418,15 +494,10 @@ export function App() {
   }, [setPage])
 
   const closePage = useCallback(() => {
-    const state = window.history.state as { saathPage?: Page; from?: Page | null } | null
-    if (state?.saathPage && !state.from) window.history.back()
-    else {
-      const url = new URL(window.location.href)
-      url.hash = ''
-      // Opened from a shared /privacy link: closing it lands on the app itself.
-      if (pageInPath(url.pathname)) url.pathname = '/'
-      window.history.replaceState(null, '', url)
-    }
+    const url = new URL(window.location.href)
+    url.hash = ''
+    if (pageInPath(url.pathname)) url.pathname = '/'
+    window.history.replaceState(window.history.state, '', url)
     setPage(null)
     const y = screenScroll.current
     window.requestAnimationFrame?.(() => window.scrollTo({ top: y }))
@@ -453,7 +524,8 @@ export function App() {
       setUser(null)
       setTour(false)
       setSignInNote(note)
-      setScreen({ name: 'welcome' })
+      requestedAfterOnboarding.current = null
+      setScreen({ name: 'welcome' }, 'replace')
     },
     [setScreen],
   )
@@ -463,7 +535,14 @@ export function App() {
       const code = pendingRoom
       setPendingRoom(null)
       setScreen({ name: 'call', code })
-    } else setScreen({ name: familyInvite ? 'family' : contact ? 'contacts' : 'home' })
+    } else if (familyInvite) setScreen({ name: 'family' })
+    else if (contact) setScreen({ name: 'contacts' })
+    else if (requestedAfterOnboarding.current) {
+      const requested = requestedAfterOnboarding.current
+      requestedAfterOnboarding.current = null
+      setScreen(screenForAddress(requested), 'replace')
+    }
+    else setScreen({ name: 'home' }, 'replace')
   }, [pendingRoom, familyInvite, contact, setScreen])
 
   const contactUsed = useCallback(() => {
@@ -549,10 +628,10 @@ export function App() {
     const t = TITLES[view]
     document.title = t ? `${t} · Saath` : DEFAULT_TITLE
     if (activePage) setCanonical(`/${activePage}`)
-    else if (!lost) setCanonical('/')
+    else if (!lost) setCanonical(addressScreen(screen) ? SCREEN_PATHS[screen.name as AddressedScreen] : '/')
     track(`view:${view}`)
     if (view === 'call') track('call_started')
-  }, [view, activePage, lost, screenKey])
+  }, [view, activePage, lost, screenKey, screen])
 
   const skipToMain = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -606,15 +685,25 @@ export function App() {
     pageLink('faq', 'FAQ'),
   ]
   const currentSection = !activePage ? sectionFor(screen.name) : undefined
-  const sectionTabs = currentSection && (
+  const sectionTabs = currentSection && screen.name !== 'record-note' && (
     <SectionTabs
       label={currentSection.label}
       items={currentSection.items.map((item) => ({
         key: item.screen.name,
         label: item.label,
-        current: item.screen.name === screen.name || (item.screen.name === 'notes' && screen.name === 'record-note'),
+        current: item.screen.name === screen.name,
         onSelect: () => setScreen(item.screen),
       }))}
+      back={['notes', 'letters', 'care', 'wishes', 'memory-book', 'schedules', 'family-time'].includes(screen.name)
+        ? {
+            label: screen.name === 'notes' ? 'Home' : 'Back',
+            onBack: () => {
+              if (screen.name === 'letters') setScreen({ name: screen.from ?? 'home' })
+              else if (screen.name === 'schedules') setScreen({ name: screen.from ?? 'home' })
+              else setScreen({ name: 'home' })
+            },
+          }
+        : undefined}
     />
   )
 
@@ -677,7 +766,7 @@ export function App() {
       {!inCall && <StorageNotice onOpenPrivacy={() => openPage('privacy')} />}
 
       <main className={`shell shell-${lost ? 'not-found' : (activePage ?? screen.name)}`} id="main" tabIndex={-1}>
-        {inApp && sectionTabs}
+        {(inApp || easy && user !== null) && sectionTabs}
         <Suspense fallback={<SkeletonPage shape={PAGE_SHAPES[lost ? 'not-found' : activePage ?? screen.name]} />}>
           {lost && (
             <div className="screen" key="not-found">

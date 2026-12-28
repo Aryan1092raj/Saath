@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.main import create_app
+from app.web import CLIENT_PAGES
 
 INDEX = "<!doctype html><title>Saath</title><div id=root></div>"
 
@@ -53,7 +54,7 @@ def test_manifest_has_its_own_type(web):
 
 
 def test_client_pages_get_the_app(web):
-    for path in ("/privacy", "/terms", "/faq", "/guide", "/sarvam", "/faq/"):
+    for path in ("/faq/", *(f"/{page}" for page in CLIENT_PAGES)):
         r = web.get(path)
         assert r.status_code == 200, path
         assert r.text == INDEX

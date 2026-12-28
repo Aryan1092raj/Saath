@@ -7,7 +7,7 @@ import webPy from '../../../backend/app/web.py?raw'
 import viteConfig from '../../vite.config.ts?raw'
 import { FAQ } from '../screens/faqData'
 import { answerHtml, appJsonLd, cleanSiteUrl, faqJsonLd, jsonLdScript, sitemapXml } from './seo'
-import { PAGES, PUBLIC_PATHS, isKnownPath, pageFromLocation } from './routes'
+import { CLIENT_PATHS, PAGES, PUBLIC_PATHS, isKnownPath, pageFromLocation, screenFromPath } from './routes'
 
 const publicFiles = Object.keys(import.meta.glob('../../public/*', { query: '?url', import: 'default' })).map((k) =>
   k.replace('../../public/', ''),
@@ -99,9 +99,9 @@ describe('routes, robots and sitemap', () => {
   })
 
   it('matches the pages the server answers with the app', () => {
-    const line = webPy.split('\n').find((l: string) => l.startsWith('CLIENT_PAGES'))!
-    const listed = [...line.matchAll(/"([^"]*)"/g)].map((m) => m[1]).sort()
-    expect(listed).toEqual(['', ...PAGES].sort())
+    const block = webPy.match(/CLIENT_PAGES = frozenset\(\{([\s\S]*?)\}\)/)![1]
+    const listed = [...block.matchAll(/"([^"]*)"/g)].map((m) => m[1]).sort()
+    expect(listed).toEqual(CLIENT_PATHS.slice().sort())
   })
 
   it('reads pages from the hash first, then the path', () => {
@@ -114,6 +114,8 @@ describe('routes, robots and sitemap', () => {
     expect(isKnownPath('/faq')).toBe(true)
     expect(isKnownPath('/nope')).toBe(false)
     expect(isKnownPath('/faq/more')).toBe(false)
+    expect(screenFromPath('/planned-calls')).toBe('schedules')
+    expect(isKnownPath('/planned-calls')).toBe(true)
   })
 
   it('takes a site address with or without a slash, and ignores junk', () => {

@@ -6,7 +6,7 @@ import { loadRomanPref, saveRomanPref } from '../lib/shareApi'
 import { loadLivePref, saveLivePref } from '../lib/storage'
 import { COLOURS, type Colour, type Theme } from '../lib/theme'
 import { Notice } from '../components/Notice'
-import { BackIcon, MicIcon, MoonIcon, SunIcon } from '../components/Icons'
+import { MicIcon, MoonIcon, SunIcon } from '../components/Icons'
 import { agoText, daysSinceIso } from '../lib/familyApi'
 import { CoworkCard } from '../components/CoworkCard'
 import { MemoryCard } from '../components/MemoryCard'
@@ -14,6 +14,7 @@ import { EasySettings } from '../components/EasySettings'
 import { Bone, SkeletonGroup } from '../components/Skeleton'
 import { analyticsOptedOut, browserSaysNoTracking, setAnalyticsOptOut } from '../lib/analytics'
 import '../settings.css'
+import { BackButton } from '../components/BackButton'
 
 export const DELETE_WORD = 'DELETE'
 
@@ -206,13 +207,10 @@ export function Settings({
 
   return (
     <div className="settings-screen">
-      <button type="button" className="btn-link back" onClick={onBack}>
-        <BackIcon /> Back
-      </button>
       <header className="page-head">
-        <h1 className="display">
+        <div className="page-head-title-row"><h1 className="display">
           You, your voice, <em>your data</em>
-        </h1>
+        </h1><BackButton label="Back" onClick={onBack} /></div>
         <p className="muted">Change how Saath knows you, choose your defaults and see or remove what is kept.</p>
       </header>
 

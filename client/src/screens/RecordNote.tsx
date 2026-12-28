@@ -6,9 +6,10 @@ import { htmlLang, nativeName } from '../lib/languages'
 import { HoldToTalk } from '../components/HoldToTalk'
 import { Notice } from '../components/Notice'
 import { TypeNote } from '../components/TypeNote'
-import { BackIcon, CheckIcon, PlayIcon, RedoIcon, StopIcon } from '../components/Icons'
+import { CheckIcon, PlayIcon, RedoIcon, StopIcon } from '../components/Icons'
 import '../family.css'
 import { track } from '../lib/analytics'
+import { BackButton } from '../components/BackButton'
 
 type Phase = 'record' | 'review' | 'sending' | 'sent'
 
@@ -97,14 +98,11 @@ export function RecordNote({
 
   return (
     <div className="record-note">
-      <button type="button" className="btn-link back" onClick={onBack}>
-        <BackIcon /> Back
-      </button>
       <header className="page-head">
-        <h1 className="display">
+        <div className="page-head-title-row"><h1 className="display">
           {to.replyToId ? 'Reply to ' : 'A note for '}
           <em>{to.displayName}</em>
-        </h1>
+        </h1><BackButton label="Back" onClick={onBack} /></div>
         {!typing && (
           <p className="muted">
             Speak in your language. {to.displayName} hears it in{' '}

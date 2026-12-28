@@ -82,6 +82,16 @@ function mount(overrides: Partial<Parameters<typeof Settings>[0]> = {}) {
 }
 
 describe('Settings', () => {
+  it('shows one title-line back button and calls its handler', async () => {
+    const props = mount()
+    await flush()
+    const back = container.querySelector('button[aria-label="Back"]') as HTMLButtonElement
+    expect(container.querySelectorAll('.back-button')).toHaveLength(1)
+    expect(back.closest('.page-head-title-row')).not.toBeNull()
+    await act(async () => back.click())
+    expect(props.onBack).toHaveBeenCalledOnce()
+  })
+
   it('shows signed-in device skeleton only while the first request is pending', async () => {
     let resolveSessions!: (response: Response) => void
     reply = (url) => url.endsWith('/auth/sessions')

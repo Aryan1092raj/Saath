@@ -9,7 +9,7 @@ import { BookSearch } from '../components/BookSearch'
 import { EmptyState } from '../components/EmptyState'
 import { Notice } from '../components/Notice'
 import { Bone, SkeletonGroup } from '../components/Skeleton'
-import { BackIcon, MemoryIcon, RedoIcon, SpeakerIcon, SparkIcon, StopIcon } from '../components/Icons'
+import { MemoryIcon, RedoIcon, SpeakerIcon, SparkIcon, StopIcon } from '../components/Icons'
 import { KindIcon, OccasionIcon } from '../components/OccasionIcon'
 import '../wishes.css'
 
@@ -142,7 +142,7 @@ function RecapPanel({
  * The family memory book: calls, voice notes, letters, photos, wishes and care follow-ups,
  * month by month, with a short recap of each month that Saath can read aloud.
  */
-export function MemoryBook({ user, onBack, initialWith = null }: { user: User; onBack: () => void; initialWith?: Id | null }) {
+export function MemoryBook({ user, initialWith = null }: { user: User; onBack: () => void; initialWith?: Id | null }) {
   const [withId, setWithId] = useState<string | null>(initialWith === null ? null : String(initialWith))
   const [book, setBook] = useState<Book | null>(null)
   const [people, setPeople] = useState<Book['people']>([])
@@ -219,9 +219,6 @@ export function MemoryBook({ user, onBack, initialWith = null }: { user: User; o
 
   return (
     <div className="book-screen">
-      <button type="button" className="btn-link back" onClick={onBack}>
-        <BackIcon /> Back
-      </button>
       <header className="page-head care-head">
         <div className="care-head-copy">
           <h1 className="display">

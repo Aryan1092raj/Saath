@@ -314,6 +314,21 @@
   margin: 0 auto;
 }
 
+.notes-family-list { display: flex; flex-direction: column; gap: var(--s2); }
+.notes-family-row {
+  display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 72px;
+  padding: var(--s3); border: 1px solid var(--line); border-radius: var(--r-sm);
+  background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+.notes-family-row:hover { background: var(--you-tint); }
+.notes-family-row > svg { flex: none; margin-left: auto; }
+.notes-family-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.notes-family-copy .faint { min-height: 1em; }
+.notes-empty-stack { max-width: 54ch; margin-inline: auto; }
+.notes-empty-stack .empty-primary { align-items: center; text-align: center; }
+
+@media (min-width: 768px) { .notes-screen { max-width: none; } }
+
 .chip-btn {
   display: inline-flex;
   align-items: center;

@@ -473,7 +473,7 @@ describe('Notes screen', () => {
     expect(onRecord).toHaveBeenCalledWith({ user: nani, displayName: 'Nani', replyToId: 7 })
 
     // A new note can go to anyone in the family.
-    await act(async () => (container.querySelector('.chip-btn') as HTMLButtonElement).click())
+    await act(async () => (container.querySelector('.notes-family-row') as HTMLButtonElement).click())
     expect(onRecord).toHaveBeenLastCalledWith({ user: papa, displayName: 'Raj' })
   })
 

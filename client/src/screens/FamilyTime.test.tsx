@@ -118,6 +118,17 @@ const open = async () => {
   await settle()
 }
 
+it('puts one All polls back button beside an opened poll title', async () => {
+  await open()
+  const back = container.querySelector('button[aria-label="All polls"]') as HTMLButtonElement
+  expect(container.querySelectorAll('.back-button')).toHaveLength(1)
+  expect(back.closest('.page-head-title-row')).not.toBeNull()
+  click(back)
+  await settle()
+  expect(container.querySelectorAll('.back-button')).toHaveLength(0)
+  expect(container.textContent).toContain('Already asked')
+})
+
 it('marks a slot by click and by key, then saves only my slots', async () => {
   await open()
   expect(mine(S[0]).getAttribute('aria-label')).toBe(`${formatSlot(S[0])}. I am free`)

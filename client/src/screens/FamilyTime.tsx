@@ -13,13 +13,14 @@ import {
   type PollSummary,
 } from '../lib/familyTimeApi'
 import { Notice } from '../components/Notice'
-import { BackIcon, CheckIcon, PhoneIcon, ShareIcon } from '../components/Icons'
+import { CheckIcon, PhoneIcon, ShareIcon } from '../components/Icons'
 import { Bone, SkeletonGroup } from '../components/Skeleton'
 import { EmptyState, Tiles } from '../components/EmptyState'
 import { GroupPicker } from '../components/GroupPicker'
 import { TimeGrid } from '../components/TimeGrid'
 import '../easy.css'
 import '../family-time.css'
+import { BackButton } from '../components/BackButton'
 
 const MAX_DATES = 14
 const HOURS = Array.from({ length: 25 }, (_, h) => h)
@@ -38,13 +39,13 @@ function daysFromToday(n: number): string {
 const toggled = <T,>(list: T[], x: T) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x])
 
 /** "Find a time": everyone marks when they are free, and the page shows what suits the most people. */
-export function FamilyTime({ user, onBack, onAddFamily }: { user: User; onBack: () => void; onAddFamily?: () => void }) {
+export function FamilyTime({ user, onAddFamily }: { user: User; onBack: () => void; onAddFamily?: () => void }) {
   const [openId, setOpenId] = useState<number | null>(null)
   if (openId !== null) return <PollPage key={openId} id={openId} user={user} onBack={() => setOpenId(null)} />
-  return <PollList user={user} onBack={onBack} onOpen={setOpenId} onAddFamily={onAddFamily} />
+  return <PollList user={user} onOpen={setOpenId} onAddFamily={onAddFamily} />
 }
 
-function PollList({ user, onBack, onOpen, onAddFamily }: { user: User; onBack: () => void; onOpen: (id: number) => void; onAddFamily?: () => void }) {
+function PollList({ user, onOpen, onAddFamily }: { user: User; onOpen: (id: number) => void; onAddFamily?: () => void }) {
   const ids = useId()
   const [polls, setPolls] = useState<PollSummary[] | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -72,9 +73,6 @@ function PollList({ user, onBack, onOpen, onAddFamily }: { user: User; onBack: (
 
   return (
     <div className="plans-screen family-time">
-      <button type="button" className="btn-link back" onClick={onBack}>
-        <BackIcon /> Back
-      </button>
       <header className="page-head">
         <h1 className="display">
           A time that <em>suits everyone</em>
@@ -391,21 +389,17 @@ function PollPage({ id, user, onBack }: { id: number; user: User; onBack: () => 
     }
   }
 
-  const back = (
-    <button type="button" className="btn-link back" onClick={onBack}>
-      <BackIcon /> All polls
-    </button>
-  )
-
   if (!poll)
     return (
-      <div className="plans-screen family-time">
-        {back}
+      <div className="plans-screen family-time family-time-poll-detail">
         {error ? (
-          <Notice onRetry={() => setReload((n) => n + 1)}>This poll didn't load. {error}</Notice>
+          <>
+            <header className="page-head"><div className="page-head-title-row"><h1 className="display">Find a time</h1><BackButton label="All polls" onClick={onBack} /></div></header>
+            <Notice onRetry={() => setReload((n) => n + 1)}>This poll didn't load. {error}</Notice>
+          </>
         ) : (
         <>
-          <header className="page-head"><Bone w="52%" h="2em" /><p className="muted">Times are shown in your time zone.</p></header>
+          <header className="page-head"><div className="page-head-title-row"><h1 className="display"><Bone w="52%" h="2em" /></h1><BackButton label="All polls" onClick={onBack} /></div><p className="muted">Times are shown in your time zone.</p></header>
           <SkeletonGroup label="Loading the poll…" className="family-time-cols">
             <section className="card settings-card"><Bone w="40%" h="1.3em" />{[0, 1, 2].map((i) => <div className="plan-row family-time-row" key={i}><div className="plan-main"><Bone w="58%" h="1em" /><Bone w="40%" h="0.85em" /></div><Bone w="6em" h="44px" /></div>)}</section>
             <section className="card settings-card"><Bone w="44%" h="1.3em" /><Bone h="180px" /><Bone w="9em" h="44px" /></section>
@@ -449,12 +443,9 @@ function PollPage({ id, user, onBack }: { id: number; user: User; onBack: () => 
     })
 
   return (
-    <div className="plans-screen family-time">
-      {back}
+    <div className="plans-screen family-time family-time-poll-detail">
       <header className="page-head">
-        <h1 className="display" ref={heading} tabIndex={-1}>
-          {poll.title}
-        </h1>
+        <div className="page-head-title-row"><h1 className="display" ref={heading} tabIndex={-1}>{poll.title}</h1><BackButton label="All polls" onClick={onBack} /></div>
         <p className="muted">Times are shown in your time zone, {zone}.</p>
       </header>
 

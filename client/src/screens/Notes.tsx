@@ -16,8 +16,7 @@ import { Notice } from '../components/Notice'
 import { Bone, SkeletonGroup } from '../components/Skeleton'
 import { EmptyState } from '../components/EmptyState'
 import { VoiceDisc } from '../components/VoiceDisc'
-import { prefersReducedMotion } from '../three/support'
-import { BackIcon, MicIcon, PlayIcon, StopIcon } from '../components/Icons'
+import { MicIcon, PlayIcon, StopIcon } from '../components/Icons'
 import { onTabListKey } from '../hooks/tabKeys'
 import '../family.css'
 
@@ -100,12 +99,6 @@ export function Notes({
   const [box, setBox] = useState<NotesBox | null>(null)
   const [family, setFamily] = useState<FamilyMember[]>([])
   const [tab, setTab] = useState<Tab>('inbox')
-  /** From an empty list: jump to the "Send a note" picker. */
-  const toSend = () => {
-    const first = document.querySelector<HTMLButtonElement>('.notes-new .chip-btn')
-    first?.scrollIntoView?.({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' })
-    first?.focus({ preventScroll: true })
-  }
   const [error, setError] = useState<string | null>(null)
   const [playing, setPlaying] = useState<number | null>(null)
   const audio = useRef<HTMLAudioElement | null>(null)
@@ -188,17 +181,16 @@ export function Notes({
 
   return (
     <div className="notes-screen">
-      <button type="button" className="btn-link back" onClick={onBack}>
-        <BackIcon /> Home
-      </button>
-      <header className="page-head notes-head">
-        <h1 className="display">
-          Voice notes{' '}
-          <em className="shimmer" data-text="for busy days">
-            for busy days
-          </em>
-        </h1>
-        <p className="muted">Leave a message in your language. They hear it in theirs{user.voice_id ? ', in your voice' : ''}.</p>
+      <header className="page-head letters-head notes-head">
+        <div className="letters-head-copy">
+          <h1 className="display">
+            Voice notes{' '}
+            <em className="shimmer" data-text="for busy days">
+              for busy days
+            </em>
+          </h1>
+          <p className="muted">Leave a message in your language. They hear it in theirs{user.voice_id ? ', in your voice' : ''}.</p>
+        </div>
       </header>
 
       {error && <Notice onClose={() => setError(null)}>{error}</Notice>}
@@ -210,15 +202,17 @@ export function Notes({
               Send a note
             </h2>
           </div>
-          <div className="chips">
+          <div className="notes-family-list">
             {family.map((m) => (
               <button
                 type="button"
                 key={String(m.user.id)}
-                className="chip chip-btn"
+                className="notes-family-row"
                 onClick={() => onRecord({ user: m.user, displayName: m.displayName })}
               >
-                <MicIcon width={14} height={14} /> {m.displayName}
+                <Avatar name={m.displayName} them />
+                <span className="notes-family-copy"><strong>{m.displayName}</strong><span className="faint">{m.user.language ? nativeName(m.user.language) : ' '}</span></span>
+                <MicIcon width={22} height={22} />
               </button>
             ))}
           </div>
@@ -269,17 +263,11 @@ export function Notes({
                 <span className="faint">A note is translated into their language.</span>
               </article>
             }
-            action={
-              family.length > 0 ? (
-                <button type="button" className="btn btn-ghost btn-sm" onClick={toSend}>
-                  <MicIcon width={16} height={16} /> Send a note
-                </button>
-              ) : (
+            action={family.length === 0 ? (
                 <button type="button" className="btn btn-ghost btn-sm" onClick={onBack}>
                   Go to Home
                 </button>
-              )
-            }
+              ) : undefined}
           >
             <p className="muted">
               {tab === 'inbox'

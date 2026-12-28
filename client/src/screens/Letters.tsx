@@ -16,7 +16,7 @@ import { OpenOnPicker, openDayText } from '../components/OpenOnPicker'
 import { ProgressRing } from '../components/ProgressRing'
 import { SealedLetter } from '../components/SealedLetter'
 import { Bone, SkeletonGroup } from '../components/Skeleton'
-import { BackIcon, CheckIcon, MicIcon, RedoIcon, SpeakerIcon, StopIcon, TranslateIcon } from '../components/Icons'
+import { CheckIcon, MicIcon, RedoIcon, SpeakerIcon, StopIcon, TranslateIcon } from '../components/Icons'
 import { onTabListKey } from '../hooks/tabKeys'
 import { useTapAudio } from '../hooks/useTapAudio'
 import '../care.css'
@@ -113,7 +113,7 @@ export interface WriteTo {
   roomCode?: string | null
 }
 
-export function Letters({ user, onBack, writeTo }: { user: User; onBack: () => void; writeTo?: WriteTo }) {
+export function Letters({ user, writeTo }: { user: User; onBack: () => void; writeTo?: WriteTo }) {
   const [tab, setTab] = useState<Tab>(writeTo ? 'write' : 'inbox')
   const [box, setBox] = useState<LetterBox | null>(null)
   const [family, setFamily] = useState<FamilyMember[] | null>(null)
@@ -295,9 +295,6 @@ export function Letters({ user, onBack, writeTo }: { user: User; onBack: () => v
 
   return (
     <div className="letters-screen">
-      <button type="button" className="btn-link back" onClick={onBack}>
-        <BackIcon /> Back
-      </button>
       <header className="page-head letters-head">
         <div className="letters-head-copy">
           <h1 className="display">

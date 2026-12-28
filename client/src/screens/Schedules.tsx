@@ -13,7 +13,6 @@ import {
 } from '../lib/elderApi'
 import { Notice } from '../components/Notice'
 import { PlanCalendar } from '../components/PlanCalendar'
-import { BackIcon } from '../components/Icons'
 import { Bone, SkeletonGroup } from '../components/Skeleton'
 import { EmptyState } from '../components/EmptyState'
 import '../easy.css'
@@ -40,7 +39,7 @@ export function draftProblem(d: Draft, editing: boolean): string | null {
 }
 
 /** Plan weekly calls ("Sundays 7 pm with Nani"), add them to a calendar, change or remove them. */
-export function Schedules({ user, initialWith, onBack }: { user: User; initialWith?: Id; onBack: () => void }) {
+export function Schedules({ user, initialWith }: { user: User; initialWith?: Id; onBack: () => void }) {
   const ids = useId()
   const [list, setList] = useState<ScheduleList | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -176,9 +175,6 @@ export function Schedules({ user, initialWith, onBack }: { user: User; initialWi
 
   return (
     <div className="plans-screen">
-      <button type="button" className="btn-link back" onClick={onBack}>
-        <BackIcon /> Back
-      </button>
       <header className="page-head">
         <h1 className="display">
           A call they can <em>count on</em>

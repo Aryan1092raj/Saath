@@ -8,11 +8,11 @@ import { CareLantern } from '../components/CareLantern'
 import { EmptyState, Tiles } from '../components/EmptyState'
 import { Notice } from '../components/Notice'
 import { Bone, SkeletonGroup } from '../components/Skeleton'
-import { BackIcon, CheckIcon, MoonIcon, NoteIcon, ShieldIcon } from '../components/Icons'
+import { CheckIcon, MoonIcon, NoteIcon, ShieldIcon } from '../components/Icons'
 import '../care.css'
 
 /** Every open care note from past calls, grouped by person, with a way to tick them off. */
-export function Care({ user, onBack }: { user: User; onBack: () => void }) {
+export function Care({ user }: { user: User; onBack: () => void }) {
   const [care, setCare] = useState<UserCare | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState<number | null>(null)
@@ -59,9 +59,6 @@ export function Care({ user, onBack }: { user: User; onBack: () => void }) {
 
   return (
     <div className="care-screen">
-      <button type="button" className="btn-link back" onClick={onBack}>
-        <BackIcon /> Back
-      </button>
       <header className="page-head care-head">
         <div className="care-head-copy">
           <h1 className="display">

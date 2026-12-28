@@ -608,6 +608,10 @@ html[data-theme='light']:is([data-lite='1'], [data-easy='1']) .topbar {
   cursor: pointer;
 }
 
+.back-button {
+  border-radius: 50%;
+}
+
 .icon-btn:hover:not(:disabled) {
   border-color: var(--line-2);
   background: var(--surface);

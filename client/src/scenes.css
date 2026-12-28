@@ -887,9 +887,9 @@
 
 @media (min-width: 768px) {
   .keepsake {
-    width: 240px;
-    height: 170px;
-    margin-top: -72px;
+    width: 200px;
+    height: 140px;
+    margin-top: calc(-1 * var(--s3));
   }
 }
 
@@ -1473,12 +1473,11 @@
     gap: var(--s5);
   }
 
-  /* the art reaches up beside the Back button, so it adds no empty rows */
   .letter-scene,
   .care-lantern {
-    width: 240px;
-    height: 170px;
-    margin-top: -72px;
+    width: 200px;
+    height: 140px;
+    margin-top: calc(-1 * var(--s3));
   }
 }
 

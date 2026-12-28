@@ -22,7 +22,7 @@ import { Avatar } from '../components/Avatar'
 import { EmptyState } from '../components/EmptyState'
 import { Notice } from '../components/Notice'
 import { Bone, SkeletonGroup } from '../components/Skeleton'
-import { BackIcon, CheckIcon, RedoIcon, SpeakerIcon, SparkIcon, StopIcon, TranslateIcon } from '../components/Icons'
+import { CheckIcon, RedoIcon, SpeakerIcon, SparkIcon, StopIcon, TranslateIcon } from '../components/Icons'
 import { OccasionIcon } from '../components/OccasionIcon'
 import { onTabListKey } from '../hooks/tabKeys'
 import { useTapAudio } from '../hooks/useTapAudio'
@@ -194,7 +194,7 @@ function DatesRow({
  * Voice wishes: pick someone and an occasion, Sarvam 105B writes a warm wish from your
  * recent calls, Mayura puts it in their language, and it arrives in your own voice.
  */
-export function Wishes({ user, onBack, preset, onAddFamily }: { user: User; onBack: () => void; preset?: WishPreset; onAddFamily?: () => void }) {
+export function Wishes({ user, preset, onAddFamily }: { user: User; onBack: () => void; preset?: WishPreset; onAddFamily?: () => void }) {
   const [tab, setTab] = useState<Tab>('send')
   const [error, setError] = useState<string | null>(null)
   const { playing, play, stop: stopAudio } = useTapAudio<number>(setError)
@@ -469,9 +469,6 @@ export function Wishes({ user, onBack, preset, onAddFamily }: { user: User; onBa
 
   return (
     <div className="wishes-screen">
-      <button type="button" className="btn-link back" onClick={onBack}>
-        <BackIcon /> Back
-      </button>
       <header className="page-head care-head">
         <div className="care-head-copy">
           <h1 className="display">

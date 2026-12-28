@@ -29,12 +29,14 @@ const IDEAS = [
 
 /** What Dost may know before it says hello. A slow or failed answer never holds the call up. */
 async function aboutCaller(id: User['id'], name: string): Promise<Record<string, string>> {
-  const late = new Promise<[]>((done) => window.setTimeout(() => done([]), 3000))
+  let timeout = 0
+  const late = new Promise<[]>((done) => { timeout = window.setTimeout(() => done([]), 800) })
   const [family, starters, card] = await Promise.all([
     Promise.race([familyApi.family(id).catch(() => []), late]),
     Promise.race([api.nextCall(id).catch(() => []), late]),
     Promise.race([dostLiveApi.card().catch(() => ''), late]),
   ])
+  window.clearTimeout(timeout)
   return {
     person_name: name === 'Guest' ? UNKNOWN : name.split(' ')[0],
     family_names: family.slice(0, 6).map((m) => m.nickname || m.user.name).join(', ') || UNKNOWN,
@@ -60,6 +62,7 @@ export function DostLive({ user, onClose, onAgain }: { user: User; onClose: () =
   const audioRef = useRef<{ output: (chunk: Uint8Array, rate?: number) => Promise<void>; interrupt: () => void } | null>(null)
   const hushed = useRef(false)
   const stoppedReply = useRef(false)
+  const nextReplyAfterStop = useRef(false)
   const said = useRef<Line[]>([])
 
   useAwake(true)
@@ -72,6 +75,7 @@ export function DostLive({ user, onClose, onAgain }: { user: User; onClose: () =
     let firstAudio = true
     let firstTranscript = true
     let hasDostTranscript = false
+    nextReplyAfterStop.current = false
     hushed.current = false
     stoppedReply.current = false
     audioRef.current = null
@@ -109,20 +113,14 @@ export function DostLive({ user, onClose, onAgain }: { user: User; onClose: () =
         console.debug('Dost transcript', performance.now())
       }
       const id = nextId++
-      const add = (all: Line[]): Line[] => {
-        // Someone who goes on after a short pause is sent again from the start, so the longer line wins.
-        const last = all.at(-1)
-        const again = last?.role === role && line.startsWith(last.text.replace(/[\s.,!?।]+$/, ''))
-        return [...(again ? all.slice(0, -1) : all), { id, role, text: line }]
-      }
-      said.current = add(said.current) // now, since the call can end before the next render
-      setLines(add)
+      const item = { id, role, text: line }
+      said.current = [...said.current, item] // now, since the call can end before the next render
+      setLines((all) => [...all, item])
       const check = () => dostLiveApi.check(role, line)
       check().catch(() => new Promise((r) => window.setTimeout(r, 1500)).then(check)).then(
         (r) => {
-          if (!alive) return
           if (r.crisis) setCrisis(r.crisis)
-          if (r.translation) setLines((all) => all.map((l) => (l.id === id ? { ...l, translation: r.translation } : l)))
+          if (alive && r.translation) setLines((all) => all.map((l) => (l.id === id && l.text === line ? { ...l, translation: r.translation } : l)))
         },
         () => {}, // the caption is already on screen, and Dost has its own safety rules
       )
@@ -131,8 +129,7 @@ export function DostLive({ user, onClose, onAgain }: { user: User; onClose: () =
       const [sdk, about] = await Promise.all([
         import('@sarvam/voice-agents-sdk/browser'),
         aboutCaller(userId, userName),
-        // Asked for here, because the SDK hides a blocked microphone.
-        navigator.mediaDevices.getUserMedia({ audio: true }).then((mic) => mic.getTracks().forEach((t) => t.stop())),
+        navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then((mic) => mic.getTracks().forEach((t) => t.stop())),
       ])
       if (!alive || ending) return
       let connected = () => {}
@@ -170,10 +167,20 @@ export function DostLive({ user, onClose, onAgain }: { user: User; onClose: () =
         transcriptCallback: async ({ role, content }) => heard(role === 'user' ? 'user' : 'dost', content),
         // startCallback comes before there is a connection, so it can't say the call is live.
         stateCallback: (s) => {
-          if (s === sdk.AgentState.SPEAKING && stoppedReply.current) return
+          if (s === sdk.AgentState.SPEAKING && stoppedReply.current) {
+            if (!nextReplyAfterStop.current) return
+            stoppedReply.current = false
+            hushed.current = false
+            nextReplyAfterStop.current = false
+          }
           setAgentState(s)
           if (s === sdk.AgentState.SPEAKING) setSpeechPending(!hasDostTranscript)
-          if (s === sdk.AgentState.LISTENING) setSpeechPending(false)
+          if (s === sdk.AgentState.LISTENING) {
+            setSpeechPending(false)
+            // The SDK says this only once a reply is over, so the next one is new.
+            hasDostTranscript = false
+            nextReplyAfterStop.current = stoppedReply.current
+          }
           if (s === sdk.AgentState.CONNECTED) connected()
         },
         endCallback: async () => {
@@ -196,6 +203,7 @@ export function DostLive({ user, onClose, onAgain }: { user: User; onClose: () =
     }
     connect().catch((err: unknown) => {
       if (!alive) return
+      void stop()
       const name = err instanceof Error ? err.name : ''
       setError(
         name === 'NotAllowedError'
@@ -233,7 +241,7 @@ export function DostLive({ user, onClose, onAgain }: { user: User; onClose: () =
 
   useEffect(() => {
     log.current?.scrollTo({ top: log.current.scrollHeight })
-  }, [lines])
+  }, [lines, speechPending, state])
 
   const getLevel = () => voice.current()
 
@@ -321,6 +329,7 @@ export function DostLive({ user, onClose, onAgain }: { user: User; onClose: () =
               className="btn btn-ghost"
               onClick={() => {
                 stoppedReply.current = true
+                nextReplyAfterStop.current = false
                 hushed.current = true
                 audioRef.current?.interrupt()
                 setAgentState('listening')

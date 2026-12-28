@@ -202,12 +202,14 @@ html:not([data-easy='1']) .call:has(> .video-stage[data-count='1'] > .dost) .fee
 .dost-room .dost-live-feed {
   align-self: stretch;
   width: 100%;
-  min-height: 0;
+  min-width: 0;
+  min-height: 3.1em;
   margin: 0;
   padding: var(--s1) 0;
   border: 0;
   background: none;
   box-shadow: none;
+  overflow-x: hidden;
   overscroll-behavior: contain;
 }
 

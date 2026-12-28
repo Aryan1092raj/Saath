@@ -13,6 +13,7 @@ import { DostLive } from './DostLive'
 interface Options {
   config: { agent_variables: Record<string, string> }
   stateCallback: (s: string) => void
+  eventCallback: (e: { type: string }) => void
   transcriptCallback: (m: { role: string; content: string }) => Promise<void>
   endCallback: () => Promise<void>
 }
@@ -40,6 +41,7 @@ vi.mock('@sarvam/voice-agents-sdk/browser', () => ({
 
 const ME = { id: 1, name: 'Asha Rao', language: 'en-IN', voice_id: null } as User
 const mic = vi.fn()
+const trackStop = vi.fn()
 const onClose = vi.fn()
 let container: HTMLDivElement
 let root: Root
@@ -51,7 +53,8 @@ beforeEach(() => {
   sdk.options = null
   sdk.start = async () => {}
   sdk.stop.mockClear()
-  mic.mockReset().mockResolvedValue({ getTracks: () => [{ stop: () => {} }] })
+  trackStop.mockReset()
+  mic.mockReset().mockResolvedValue({ getTracks: () => [{ stop: trackStop }] })
   vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: mic } })
   vi.spyOn(familyApi, 'family').mockResolvedValue([])
   vi.spyOn(dostLiveApi, 'card').mockResolvedValue('{"notes":[]}')
@@ -88,10 +91,10 @@ it('writes down both sides, shows helplines in danger, and hangs up when closed'
     await options.transcriptCallback({ role: 'user', content: 'I want.' })
     await options.transcriptCallback({ role: 'user', content: 'I want to die' })
   })
-  expect(container.querySelectorAll('p.user')).toHaveLength(1)
+  expect(container.querySelectorAll('p.user')).toHaveLength(2)
   expect(status()).toContain('listening')
   expect(container.querySelector('p.dost')?.textContent).toBe('Dostनमस्तेHello')
-  expect(container.querySelector('p.user')?.textContent).toBe('YouI want to die')
+  expect(Array.from(container.querySelectorAll('p.user')).map((p) => p.textContent)).toEqual(['YouI want.', 'YouI want to die'])
   expect(alertText()).toContain('14416')
 
   act(() => container.querySelector('button')!.click())
@@ -99,7 +102,7 @@ it('writes down both sides, shows helplines in danger, and hangs up when closed'
   act(() => root.unmount())
   expect(sdk.stop).toHaveBeenCalled()
   expect(dostLiveApi.keepNotes).toHaveBeenCalledTimes(1)
-  expect(vi.mocked(dostLiveApi.keepNotes).mock.calls[0][0].map((l) => l.text)).toEqual(['नमस्ते', 'I want to die'])
+  expect(vi.mocked(dostLiveApi.keepNotes).mock.calls[0][0].map((l) => l.text)).toEqual(['नमस्ते', 'I want.', 'I want to die'])
   root = createRoot(container)
 })
 
@@ -142,6 +145,39 @@ it('checks a line again when the first safety check fails', async () => {
   await act(async () => vi.advanceTimersByTimeAsync(1500))
   expect(check).toHaveBeenCalledTimes(2)
   expect(alertText()).toContain('14416')
+})
+
+it('keeps transcript callbacks as separate saved lines and attaches late checks to their own text', async () => {
+  let resolveFirst!: (value: { translation: string | null; crisis: string | null }) => void
+  const check = vi.spyOn(dostLiveApi, 'check').mockImplementationOnce(() => new Promise((resolve) => { resolveFirst = resolve }))
+    .mockResolvedValue({ translation: 'Second translation', crisis: 'Please call 112.' })
+  const options = await call()
+  await act(async () => {
+    await options.transcriptCallback({ role: 'user', content: 'I am' })
+    await options.transcriptCallback({ role: 'user', content: 'I am okay' })
+  })
+  expect(check.mock.calls.map(([, text]) => text)).toEqual(['I am', 'I am okay'])
+  await act(async () => resolveFirst({ translation: 'First translation', crisis: null }))
+  const userLines = Array.from(container.querySelectorAll('p.user'))
+  expect(userLines).toHaveLength(2)
+  expect(userLines[0].textContent).toContain('I amFirst translation')
+  expect(userLines[1].textContent).toContain('I am okaySecond translation')
+  expect(alertText()).toContain('Please call 112.')
+  act(() => root.unmount())
+  expect(vi.mocked(dostLiveApi.keepNotes).mock.calls.at(-1)?.[0].map((line) => line.text)).toEqual(['I am', 'I am okay'])
+  root = createRoot(container)
+})
+
+it('bounds caller details to 800 ms and keeps values that arrived in time', async () => {
+  vi.useFakeTimers()
+  vi.mocked(familyApi.family).mockImplementation(() => new Promise(() => {}))
+  vi.mocked(api.nextCall).mockResolvedValue(['A timely topic'])
+  await act(async () => root.render(<DostLive user={ME} onClose={onClose} onAgain={vi.fn()} />))
+  await act(async () => { await Promise.resolve() })
+  await act(async () => vi.advanceTimersByTimeAsync(800))
+  await act(async () => vi.waitFor(() => expect(sdk.options).not.toBeNull()))
+  expect((sdk.options as Options).config.agent_variables.last_topic).toBe('A timely topic')
+  expect((sdk.options as Options).config.agent_variables.family_names).toBe('not known')
 })
 
 it('never says it is listening when the microphone is blocked', async () => {
@@ -207,10 +243,62 @@ it('returns the status to the caller after stopping and ignores the stopped repl
   expect(status()).toBe('Your turn. Just talk.')
   await act(async () => {
     await options.transcriptCallback({ role: 'user', content: 'I have another question' })
+    options.stateCallback('listening')
     options.stateCallback('speaking')
   })
   expect(status()).toBe('Dost is talking...')
   expect(Array.from(container.querySelectorAll('button')).some((b) => b.textContent?.includes('Stop talking'))).toBe(true)
+})
+
+it('starts Dost’s next reply after Stop talking even without another user transcript', async () => {
+  const options = await call()
+  await act(async () => { options.stateCallback('connected'); options.stateCallback('speaking') })
+  act(() => Array.from(container.querySelectorAll('button')).find((b) => b.textContent?.includes('Stop talking'))!.click())
+  await act(async () => { await options.transcriptCallback({ role: 'bot', content: 'The stopped reply' }) })
+  await act(async () => options.stateCallback('speaking'))
+  expect(status()).toBe('Your turn. Just talk.')
+  await act(async () => {
+    options.stateCallback('listening')
+    options.stateCallback('speaking')
+  })
+  expect(container.textContent).toContain('Waiting for Dost’s words')
+  expect(status()).toBe('Dost is talking...')
+  await act(async () => sdk.audio!.output(new Uint8Array([0, 0])))
+  expect(sdk.played).toHaveBeenCalledOnce()
+})
+
+it('uses the SDK microphone constraints for the permission check', async () => {
+  await call()
+  expect(mic).toHaveBeenCalledOnce()
+  expect(mic).toHaveBeenCalledWith({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+  expect(trackStop).toHaveBeenCalledOnce()
+})
+
+it('releases a microphone that finishes opening after the call unmounts', async () => {
+  let resolveMic!: (stream: { getTracks: () => { stop: typeof trackStop }[] }) => void
+  mic.mockImplementation(() => new Promise((resolve) => { resolveMic = resolve }))
+  await act(async () => root.render(<DostLive user={ME} onClose={onClose} onAgain={vi.fn()} />))
+  act(() => root.unmount())
+  root = createRoot(container)
+  await act(async () => resolveMic({ getTracks: () => [{ stop: trackStop }] }))
+  expect(trackStop).toHaveBeenCalledOnce()
+  expect(sdk.options).toBeNull()
+})
+
+it('stops the SDK when connection startup fails', async () => {
+  sdk.start = async () => { throw new Error('connection failed') }
+  await call()
+  await act(async () => vi.waitFor(() => expect(sdk.stop).toHaveBeenCalled()))
+  expect(trackStop).toHaveBeenCalledOnce()
+  expect(status()).toBe('Call ended')
+})
+
+it('scrolls the feed when the pending Dost bubble appears', async () => {
+  const options = await call()
+  const scrollTo = vi.spyOn(Element.prototype, 'scrollTo').mockImplementation(() => {})
+  await act(async () => { options.stateCallback('connected'); options.stateCallback('speaking') })
+  expect(container.textContent).toContain('Waiting for Dost’s words…')
+  expect(scrollTo).toHaveBeenCalled()
 })
 
 it('ends immediately on offline even when SDK stop never settles', async () => {

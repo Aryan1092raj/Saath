@@ -17,7 +17,7 @@ const me = { id: 4, name: 'Aryan', language: 'en-IN' as const, voice_id: 'v-1' }
 let container: HTMLDivElement
 let root: Root
 let calls: { url: string; method: string; body: unknown; auth?: string }[]
-let reply: (url: string, method: string) => Response
+let reply: (url: string, method: string) => Response | Promise<Response>
 
 beforeEach(() => {
   localStorage.clear()
@@ -40,7 +40,7 @@ beforeEach(() => {
       body: init?.body ? JSON.parse(String(init.body)) : null,
       auth: headers.Authorization,
     })
-    return reply(String(url), init?.method ?? 'GET')
+    return await reply(String(url), init?.method ?? 'GET')
   })
   container = document.createElement('div')
   document.body.appendChild(container)
@@ -82,6 +82,26 @@ function mount(overrides: Partial<Parameters<typeof Settings>[0]> = {}) {
 }
 
 describe('Settings', () => {
+  it('shows signed-in device skeleton only while the first request is pending', async () => {
+    let resolveSessions!: (response: Response) => void
+    reply = (url) => url.endsWith('/auth/sessions')
+      ? new Promise<Response>((resolve) => { resolveSessions = resolve })
+      : json(200, {})
+    mount()
+    expect(container.querySelector('.settings-devices-loading.skeleton-group')).not.toBeNull()
+    await act(async () => resolveSessions(json(200, { sessions: [] })))
+    await flush()
+    expect(container.querySelector('.settings-devices-loading')).toBeNull()
+
+    reply = (url) => {
+      if (url.endsWith('/auth/sessions')) throw new TypeError('offline')
+      return json(200, {})
+    }
+    mount({ user: { ...me, id: 5 } })
+    await flush()
+    expect(container.querySelector('.settings-devices-loading')).toBeNull()
+  })
+
   it('shows what to fill in for Cowork, and disconnects', async () => {
     const before = reply
     reply = (url, method) =>

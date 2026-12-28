@@ -12,6 +12,7 @@ import { Notice } from '../components/Notice'
 import { ArrowIcon, CheckIcon, CopyIcon, MemoryIcon, NoteIcon, PhoneIcon, ShareIcon, ShieldIcon, SparkIcon } from '../components/Icons'
 import { NextCall } from '../components/NextCall'
 import { WeekPlanCard } from '../components/WeekPlanCard'
+import { Bone, SkeletonGroup } from '../components/Skeleton'
 import { ContactRequests } from '../components/ContactRequests'
 import type { Ring } from '../lib/elderApi'
 import '../family.css'
@@ -107,6 +108,7 @@ export function Home({
   const copiedTimer = useRef<number | undefined>(undefined)
   // Family features load on their own; any failure just hides that part of Home.
   const [family, setFamily] = useState<FamilyMember[] | null>(null)
+  const [familyFailed, setFamilyFailed] = useState(false)
   const [streak, setStreak] = useState<Streak | null>(null)
   const [unread, setUnread] = useState(0)
   const [newLetters, setNewLetters] = useState(0)
@@ -130,7 +132,7 @@ export function Home({
     let alive = true
     familyApi.family(user.id).then(
       (f) => alive && setFamily(f),
-      () => undefined,
+      () => alive && setFamilyFailed(true),
     )
     familyApi.streak(user.id).then(
       (s) => alive && setStreak(s),
@@ -267,6 +269,11 @@ export function Home({
                   <h2 className="h2">Start a call</h2>
                 </div>
                 <p className="muted">You'll get a short code. Send it to Nani, Papa, anyone. They join from their phone.</p>
+                {family === null && !familyFailed && (
+                  <SkeletonGroup label="Loading your family…" className="home-family-loading">
+                    <Bone h="48px" />
+                  </SkeletonGroup>
+                )}
                 {callFirst && (
                   <button
                     className="btn btn-primary btn-block"

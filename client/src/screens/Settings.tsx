@@ -11,6 +11,7 @@ import { agoText, daysSinceIso } from '../lib/familyApi'
 import { CoworkCard } from '../components/CoworkCard'
 import { MemoryCard } from '../components/MemoryCard'
 import { EasySettings } from '../components/EasySettings'
+import { Bone, SkeletonGroup } from '../components/Skeleton'
 import { analyticsOptedOut, browserSaysNoTracking, setAnalyticsOptOut } from '../lib/analytics'
 import '../settings.css'
 
@@ -388,7 +389,19 @@ export function Settings({
               Where you are signed in
             </h2>
             {devices === null ? (
-              <p className="muted">Loading…</p>
+              <SkeletonGroup label="Loading…" className="settings-devices-loading">
+                <ul className="settings-devices">
+                  {[0, 1].map((i) => (
+                    <li key={i}>
+                      <span>
+                        <Bone w="10em" h="1em" />
+                        <Bone w="7em" h="0.8em" />
+                      </span>
+                      {i === 1 && <Bone w="5em" h="32px" />}
+                    </li>
+                  ))}
+                </ul>
+              </SkeletonGroup>
             ) : devices.length === 0 ? (
               <p className="muted">Only this device.</p>
             ) : (

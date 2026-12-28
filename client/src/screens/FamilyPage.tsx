@@ -8,7 +8,7 @@ import { carePeople } from '../components/CareDot'
 import { FamilyCircle, FamilyNext } from '../components/Family'
 import { FamilyConnect } from '../components/FamilyConnect'
 import { Notice } from '../components/Notice'
-import { SkeletonList } from '../components/Skeleton'
+import { Bone, SkeletonGroup } from '../components/Skeleton'
 import { WishesEntry } from '../components/WishesEntry'
 import { prefersReducedMotion } from '../three/support'
 import type { WishPreset } from './Wishes'
@@ -189,7 +189,25 @@ export function FamilyPage({
               {familyError ? (
                 <Notice onRetry={() => setFamilyTry((n) => n + 1)}>Your family list didn't load. {familyError}</Notice>
               ) : (
-                <SkeletonList rows={2} avatar label="Loading your family…" />
+                <>
+                  <div className="card-title"><h2 className="h2">Your family</h2></div>
+                  <SkeletonGroup label="Loading your family…">
+                    <ul className="family-grid">
+                      {[0, 1].map((i) => (
+                        <li key={i} className="family-member">
+                          <div className="family-head">
+                            <Bone w="36px" h="36px" round />
+                            <span className="family-who">
+                              <Bone w="45%" h="1.2em" />
+                              <Bone w="30%" h="0.9em" />
+                            </span>
+                            <Bone w="36px" h="36px" round />
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </SkeletonGroup>
+                </>
               )}
             </section>
           )}

@@ -6,7 +6,7 @@ import { htmlLang, nativeName } from '../lib/languages'
 import { Avatar } from '../components/Avatar'
 import { BackIcon, NoteIcon } from '../components/Icons'
 import { Notice } from '../components/Notice'
-import { SkeletonList } from '../components/Skeleton'
+import { Bone, SkeletonGroup, SkeletonList } from '../components/Skeleton'
 import { useFamilyNames } from '../hooks/useFamilyNames'
 import { usePoll } from '../hooks/usePoll'
 import '../chats.css'
@@ -411,9 +411,21 @@ export function Chats({
         <NewChat userId={user.id} onMade={setOpen} onCancel={() => setMaking(false)} onOpenFamily={onOpenFamily} />
       )}
       {!chats && !error && (
-        <section className="card">
-          <SkeletonList rows={2} avatar label="Loading your chats…" />
-        </section>
+        <SkeletonGroup label="Loading your chats…">
+          <ul className="chat-list">
+            {[0, 1].map((i) => (
+              <li key={i}>
+                <div className="card">
+                  <Bone w="36px" h="36px" round />
+                  <span className="chat-row">
+                    <Bone w="40%" h="1.2em" />
+                    <Bone w="80%" h="0.9em" />
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </SkeletonGroup>
       )}
       {!making && chats?.length === 0 && (
         <section className="card chat-start">

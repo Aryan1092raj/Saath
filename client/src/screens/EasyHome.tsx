@@ -12,6 +12,7 @@ import { easyT, type EasyKey } from '../lib/easyI18n'
 import { htmlLang } from '../lib/languages'
 import { initials } from '../components/Avatar'
 import { PhoneIcon, PlayIcon, StopIcon } from '../components/Icons'
+import { Bone, SkeletonGroup } from '../components/Skeleton'
 import '../easy.css'
 
 export const EASY_MAX_TILES = 4
@@ -215,7 +216,13 @@ export function EasyHome({
 
       <section className="easy-family" aria-label={t('family')}>
         <h2 className="easy-label">{t('family')}</h2>
-        {family === null && !familyFailed && <p className="easy-muted">{t('loading')}</p>}
+        {family === null && !familyFailed && (
+          <SkeletonGroup label={t('loading')} className="easy-family-loading">
+            <ul className="easy-tiles" data-count="2">
+              {[0, 1].map((i) => <li key={i}><Bone h="210px" /></li>)}
+            </ul>
+          </SkeletonGroup>
+        )}
         {familyFailed && (
           <button type="button" className="easy-small-btn" onClick={() => setTryAgain((n) => n + 1)}>
             {t('tryAgain')}

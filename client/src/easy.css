@@ -821,6 +821,11 @@ html[data-easy='1'] .outgoing-ring {
   gap: var(--s3);
 }
 
+.skeleton-group.plan-list .skeleton-shapes {
+  display: grid;
+  gap: var(--s3);
+}
+
 .plan-row {
   display: grid;
   gap: var(--s2);
@@ -1005,4 +1010,9 @@ html[data-easy='1'] .outgoing-ring {
 .settings-error {
   margin: 0;
   color: var(--danger);
+}
+
+.easy-family-loading .skeleton-bone {
+  width: 100%;
+  border-radius: 28px;
 }

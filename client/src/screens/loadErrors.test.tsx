@@ -5,6 +5,9 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setCareFetcher } from '../lib/careApi'
 import { setFamilyFetcher } from '../lib/familyApi'
+import { setFetcher } from '../lib/api'
+import { Chats } from './Chats'
+import { Contacts } from './Contacts'
 import { setWishesFetcher } from '../lib/wishesApi'
 import type { User } from '../lib/api'
 import { Care } from './Care'
@@ -62,8 +65,51 @@ afterEach(() => {
   act(() => root.unmount())
   container.remove()
   setFamilyFetcher((...a) => fetch(...a))
+  setFetcher((...a) => fetch(...a))
   setCareFetcher((...a) => fetch(...a))
   setWishesFetcher((...a) => fetch(...a))
+})
+
+describe('screen skeletons', () => {
+  it('Chats: skeleton leaves after data and after an error', async () => {
+    let resolveChats!: (response: Response) => void
+    setFetcher(async (url) => String(url).endsWith('/chats')
+      ? new Promise<Response>((resolve) => { resolveChats = resolve })
+      : json(200, { family: [] }))
+    await mount(<Chats user={me} onOpenFamily={() => undefined} />)
+    expect(container.querySelector('.skeleton-group')).not.toBeNull()
+    await act(async () => resolveChats(json(200, { chats: [] })))
+    await flush()
+    expect(container.querySelector('.skeleton-group')).toBeNull()
+
+    setFetcher(async (url) => {
+      if (String(url).endsWith('/chats')) throw new TypeError('offline')
+      return json(200, { family: [] })
+    })
+    await mount(<Chats user={{ ...me, id: 8 }} onOpenFamily={() => undefined} />)
+    await flush()
+    expect(container.querySelector('.skeleton-group')).toBeNull()
+  })
+
+  it('Contacts: skeleton leaves after data and after an error', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json(200, { outgoing: [] })))
+    let resolveFamily!: (response: Response) => void
+    setFamilyFetcher((url) => String(url).includes('/family')
+      ? new Promise<Response>((resolve) => { resolveFamily = resolve })
+      : Promise.resolve(json(200, { outgoing: [] })))
+    await mount(<Contacts user={me} onLinkUsed={() => undefined} onOpenChats={() => undefined}
+      onEnterCall={() => undefined} onLetter={() => undefined} onPlan={() => undefined} />)
+    expect(container.querySelector('.skeleton-group')).not.toBeNull()
+    await act(async () => resolveFamily(json(200, { family: [] })))
+    await flush()
+    expect(container.querySelector('.skeleton-group')).toBeNull()
+
+    setFamilyFetcher(async () => { throw new TypeError('offline') })
+    await mount(<Contacts user={{ ...me, id: 9 }} onLinkUsed={() => undefined} onOpenChats={() => undefined}
+      onEnterCall={() => undefined} onLetter={() => undefined} onPlan={() => undefined} />)
+    await flush()
+    expect(container.querySelector('.skeleton-group')).toBeNull()
+  })
 })
 
 describe('a list that fails to load says so and can be loaded again', () => {

@@ -12,7 +12,7 @@ import { EmptyState } from '../components/EmptyState'
 import { NicknameForm } from '../components/Family'
 import { PhoneIcon } from '../components/Icons'
 import { Notice } from '../components/Notice'
-import { SkeletonList } from '../components/Skeleton'
+import { Bone, SkeletonGroup } from '../components/Skeleton'
 import '../family.css'
 import '../chats.css'
 import '../contacts.css'
@@ -298,8 +298,23 @@ export function Contacts({
       )}
       {loadError && <Notice onRetry={() => void load()}>{loadError}</Notice>}
       {!contacts && !loadError && (
-        <section className="card">
-          <SkeletonList rows={3} avatar label="Loading your contacts…" />
+        <section className="card family-card" aria-label="Your contacts">
+          <SkeletonGroup label="Loading your contacts…">
+            <ul className="family-grid">
+              {[0, 1, 2].map((i) => (
+                <li key={i} className="family-member">
+                  <div className="family-head">
+                    <Bone w="36px" h="36px" round />
+                    <span className="family-who">
+                      <Bone w="45%" h="1.2em" />
+                      <Bone w="30%" h="0.9em" />
+                    </span>
+                    <Bone w="36px" h="36px" round />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </SkeletonGroup>
         </section>
       )}
       {contacts && (contacts.length > 0 || waiting.length > 0) && (

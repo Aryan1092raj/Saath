@@ -141,6 +141,48 @@ const familyProps = {
 }
 
 describe('Home and Family pages', () => {
+
+  it('shows the call target skeleton only during the first family load', async () => {
+    let resolveFamily!: (response: Response) => void
+    setFamilyFetcher((url) => String(url).includes('/family')
+      ? new Promise<Response>((resolve) => { resolveFamily = resolve })
+      : Promise.resolve(json(200, { inbox: [], sent: [], unread: 0 })))
+    await mount(<Home {...homeProps} />)
+    expect(container.querySelector('.home-family-loading.skeleton-group')).not.toBeNull()
+    await act(async () => resolveFamily(json(200, familyBody)))
+    await flush()
+    expect(container.querySelector('.skeleton-group')).toBeNull()
+    expect(container.textContent).toContain('Call Nani')
+
+    setFamilyFetcher(async (url) => {
+      if (String(url).includes('/family')) throw new TypeError('offline')
+      return json(200, { inbox: [], sent: [], unread: 0 })
+    })
+    await mount(<Home {...homeProps} user={{ ...me, id: 4 }} />)
+    await flush()
+    expect(container.querySelector('.skeleton-group')).toBeNull()
+  })
+
+  it('shows FamilyPage skeleton only until its family request settles', async () => {
+    let resolveFamily!: (response: Response) => void
+    setFamilyFetcher((url) => String(url).includes('/family')
+      ? new Promise<Response>((resolve) => { resolveFamily = resolve })
+      : Promise.resolve(json(200, { inbox: [], sent: [], unread: 0 })))
+    await mount(<FamilyPage {...familyProps} />)
+    expect(container.querySelector('.skeleton-group')).not.toBeNull()
+    await act(async () => resolveFamily(json(200, familyBody)))
+    await flush()
+    expect(container.querySelector('.skeleton-group')).toBeNull()
+
+    setFamilyFetcher(async (url) => {
+      if (String(url).includes('/family')) throw new TypeError('offline')
+      return json(200, { inbox: [], sent: [], unread: 0 })
+    })
+    await mount(<FamilyPage {...familyProps} user={{ ...me, id: 4 }} />)
+    await flush()
+    expect(container.querySelector('.skeleton-group')).toBeNull()
+  })
+
   it('shows the family, streak, nudge and unread badge', async () => {
     setFamilyFetcher(async (url) => {
       const u = String(url)

@@ -24,7 +24,7 @@ const person = (id: number, name: string, nickname: string | null = null) => ({
   unread_notes: 0,
 })
 
-type Route = (url: string, init: RequestInit) => Response | undefined
+type Route = (url: string, init: RequestInit) => Response | Promise<Response> | undefined
 let routes: Route[]
 let calls: { url: string; init: RequestInit }[]
 let container: HTMLDivElement
@@ -69,7 +69,7 @@ function serve(extra: Route[] = []) {
     vi.fn(async (url: string, init: RequestInit = {}) => {
       calls.push({ url, init })
       for (const r of routes) {
-        const res = r(url, init)
+        const res = await r(url, init)
         if (res) return res
       }
       return json(404, { error: { code: 'not_found', message: url } })
@@ -106,6 +106,21 @@ afterEach(() => {
 })
 
 describe('EasyHome', () => {
+  it('shows family tiles skeleton only while the first request is pending', async () => {
+    let resolveFamily!: (response: Response) => void
+    serve([(url) => url.includes('/family')
+      ? new Promise<Response>((resolve) => { resolveFamily = resolve })
+      : undefined])
+    await render()
+    expect(container.querySelector('.skeleton-group')).not.toBeNull()
+    await act(async () => resolveFamily(json(200, { family: [person(2, 'Aryan')] })))
+    expect(container.querySelector('.skeleton-group')).toBeNull()
+
+    serve([(url) => url.includes('/family') ? Promise.reject(new TypeError('offline')) : undefined])
+    await render({ user: { ...nani, id: 8 } })
+    expect(container.querySelector('.skeleton-group')).toBeNull()
+  })
+
   it('shows at most four big family tiles with words in her language', async () => {
     serve()
     await render()

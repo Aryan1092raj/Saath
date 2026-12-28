@@ -51,6 +51,14 @@ def ask(client, room, text="call Ravi", **data):
     return client.post("/api/assistant", data={"text": text, **data}, headers=client.headers_for(room["host"]["id"]))
 
 
+def test_open_page_labels_match_the_section_navigation():
+    open_page = next(t["function"] for t in assistant._tools({}) if t["function"]["name"] == "open_page")
+    description = open_page["description"]
+    assert "past calls, under Memories" in description
+    assert "the Memory book, under Memories" in description
+    assert "Find a time, under Plan" in description
+
+
 def test_sarvam_picks_the_action_and_ids_stay_on_the_server(client, room, models):
     models["sarvam"] = tool("call_person", person="p1")
     before = metrics.snapshot()["providers"].get("assistant", {}).get("count", 0)

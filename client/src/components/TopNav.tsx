@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CloseIcon, DownIcon, MenuIcon } from './Icons'
+import { CloseIcon, MenuIcon } from './Icons'
 
 export interface NavItem {
   key: string
@@ -8,18 +8,16 @@ export interface NavItem {
   onSelect: () => void
 }
 
-/** The header's links. `more` sits behind a More button; narrow screens fold everything behind a menu button. */
+/** The header's links; narrow screens fold them behind a menu button. */
 export function TopNav({ main, more }: { main: NavItem[]; more: NavItem[] }) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
-  const moreRef = useRef<HTMLButtonElement>(null)
 
   const closeMenu = () => {
     setOpen(false)
     // Only the button for this screen width is shown; focusing the hidden one does nothing.
     buttonRef.current?.focus()
-    moreRef.current?.focus()
   }
 
   useEffect(() => {
@@ -77,20 +75,6 @@ export function TopNav({ main, more }: { main: NavItem[]; more: NavItem[] }) {
       </button>
       <div className="site-menu" id="site-menu" data-open={open}>
         {links(main, 'Main')}
-        <button
-          type="button"
-          ref={moreRef}
-          className="topnav-more"
-          aria-expanded={open}
-          aria-controls="more-menu"
-          data-current={more.some((item) => item.current)}
-          onClick={() => setOpen(!open)}
-        >
-          More <DownIcon width={14} height={14} />
-        </button>
-        <div className="more-menu" id="more-menu">
-          {links(more, 'More')}
-        </div>
       </div>
     </div>
   )

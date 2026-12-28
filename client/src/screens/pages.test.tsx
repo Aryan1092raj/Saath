@@ -155,17 +155,43 @@ describe('first-time guide in the app', () => {
     await mount(<App />)
     expect(container.textContent).toContain('Call home?')
 
-    const faqLink = Array.from(container.querySelectorAll('.topnav-link')).find((b) => b.textContent === 'FAQ') as HTMLButtonElement
+    const faqLink = container.querySelector('[data-nav="faq"]') as HTMLButtonElement
     await act(async () => faqLink.click())
     expect(window.location.hash).toBe('#faq')
     expect(faqLink.getAttribute('aria-current')).toBe('page')
     expect(container.querySelector('.faq')).not.toBeNull()
     expect(container.querySelector('.home')?.closest('[hidden]')).not.toBeNull()
 
-    await act(async () => faqLink.click())
+    await act(async () => (container.querySelector('.faq .back') as HTMLButtonElement).click())
     await flush()
     expect(container.querySelector('.faq')).toBeNull()
     expect(container.querySelector('.home')?.closest('[hidden]')).toBeNull()
+  })
+
+  it('groups section links and opens destinations without a matching data-nav link', async () => {
+    localStorage.setItem('saath.session', JSON.stringify({ user: { id: 3, name: 'Asha', language: 'en-IN', voice_id: null }, token: 't3' }))
+    await mount(<App />)
+    expect(Array.from(container.querySelectorAll('.topnav-link')).map((el) => el.textContent)).toEqual(['Home', 'Family', 'Plan', 'Letters', 'Memories'])
+    const open = async (key: string) => {
+      const link = container.querySelector(`[data-nav="${key}"]`) as HTMLButtonElement
+      expect(link).not.toBeNull()
+      await act(async () => link.click())
+      await flush()
+    }
+    await open('family')
+    expect(container.querySelector('.section-tabs')?.textContent).toBe('PeopleContactsChatCare')
+    await open('care')
+    expect(container.querySelector('.care-screen')).not.toBeNull()
+    await open('letters')
+    await open('wishes')
+    expect(container.querySelector('.wishes-screen')).not.toBeNull()
+    await open('history')
+    await open('memory-book')
+    expect(container.querySelector('.book-screen')).not.toBeNull()
+    await open('guide')
+    expect(container.querySelector('.guide')).not.toBeNull()
+    await open('faq')
+    expect(container.querySelector('.faq')).not.toBeNull()
   })
 
   it('hides the help links during a live call', async () => {
@@ -184,6 +210,17 @@ describe('first-time guide in the app', () => {
 })
 
 describe('Guide', () => {
+  it('names past calls under Memories and the people pages under Family', async () => {
+    await mount(<Guide firstTime={false} onDone={() => undefined} />)
+    let found = false
+    const dots = container.querySelectorAll('.guide-dot')
+    for (let i = 0; i < dots.length; i++) {
+      await act(async () => (dots[i] as HTMLButtonElement).click())
+      found ||= container.querySelector('.guide-body')?.textContent?.includes('Past calls under Memories') ?? false
+    }
+    expect(found).toBe(true)
+  })
+
   it('moves with buttons, dots and arrow keys, and Esc skips', async () => {
     const onDone = vi.fn()
     await mount(<Guide firstTime onDone={onDone} />)

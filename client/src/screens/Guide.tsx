@@ -235,7 +235,7 @@ const STEPS: Step[] = [
         After the call, <em className="them">a little memory</em>.
       </>
     ),
-    body: "When you end a call, Saath writes a short memory of what you talked about, plus a few things to ask next time. You'll find them under History and Family.",
+    body: "When you end a call, Saath writes a short memory of what you talked about, plus a few things to ask next time. Find them in Past calls under Memories, and on each person's page under Family.",
     art: ArtMemory,
     lines: ['Your call ends', 'Next time, ask: “How is your knee?”'],
   },

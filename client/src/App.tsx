@@ -64,6 +64,7 @@ import { isKnownPath, pageFromLocation, pageInPath, type Page } from './lib/rout
 import { track } from './lib/analytics'
 import { setCanonical } from './lib/seo'
 import { TopNav, type NavItem } from './components/TopNav'
+import { SectionTabs } from './components/FamilyTabs'
 import { DostBuddy } from './components/Dost'
 import { dostLiveApi } from './lib/dostLiveApi'
 import { familyCode, type Chat } from './lib/chatApi'
@@ -96,6 +97,51 @@ type Screen =
   | { name: 'settings' }
   | { name: 'schedules'; withId?: Id; from?: 'contacts' }
   | { name: 'family-time' }
+
+type ScreenName = Screen['name']
+type SectionDestination = { label: string; screen: Screen }
+type SectionGroup = { label: string; mainLabel: string; items: readonly SectionDestination[] }
+
+const SECTION_GROUPS: readonly SectionGroup[] = [
+  {
+    label: 'Family',
+    mainLabel: 'Family',
+    items: [
+      { label: 'People', screen: { name: 'family' } },
+      { label: 'Contacts', screen: { name: 'contacts' } },
+      { label: 'Chat', screen: { name: 'chats' } },
+      { label: 'Care', screen: { name: 'care' } },
+    ],
+  },
+  {
+    label: 'Plan',
+    mainLabel: 'Plan',
+    items: [
+      { label: 'Find a time', screen: { name: 'family-time' } },
+      { label: 'Planned calls', screen: { name: 'schedules' } },
+    ],
+  },
+  {
+    label: 'Letters',
+    mainLabel: 'Letters',
+    items: [
+      { label: 'Letters', screen: { name: 'letters' } },
+      { label: 'Wishes', screen: { name: 'wishes' } },
+      { label: 'Voice notes', screen: { name: 'notes' } },
+    ],
+  },
+  {
+    label: 'Memories',
+    mainLabel: 'Memories',
+    items: [
+      { label: 'Past calls', screen: { name: 'history' } },
+      { label: 'Memory book', screen: { name: 'memory-book' } },
+    ],
+  },
+]
+
+const sectionFor = (name: ScreenName) =>
+  SECTION_GROUPS.find((group) => group.items.some((item) => item.screen.name === name || (name === 'record-note' && item.screen.name === 'notes')))
 
 /** Pages (lib/routes.ts) open over any screen except a live call, from the URL hash or their own path. */
 const pageFromHash = (): Page | null => pageFromLocation()
@@ -483,24 +529,32 @@ export function App() {
   const mainNav: NavItem[] = inApp
     ? [
         link('home', 'Home', { name: 'home' }),
-        { ...link('family', 'Family', { name: 'family' }), current: !activePage && ['family', 'contacts', 'chats'].includes(screen.name) },
-        link('history', 'History', { name: 'history' }),
-        link('family-time', 'Find a time', { name: 'family-time' }),
+        ...SECTION_GROUPS.map((group) => {
+          const destination = group.items[0].screen
+          return {
+            ...link(destination.name, group.mainLabel, destination),
+            current: !activePage && sectionFor(screen.name) === group,
+          }
+        }),
       ]
     : []
   const settings = link('settings', 'Settings', { name: 'settings' })
   const moreNav: NavItem[] = [
-    ...(inApp
-      ? [
-          link('letters', 'Letters', { name: 'letters' }),
-          link('care', 'Care', { name: 'care' }),
-          link('wishes', 'Wishes', { name: 'wishes' }),
-          link('memory-book', 'Memories', { name: 'memory-book' }),
-        ]
-      : []),
     pageLink('guide', 'Guide'),
     pageLink('faq', 'FAQ'),
   ]
+  const currentSection = !activePage ? sectionFor(screen.name) : undefined
+  const sectionTabs = currentSection && (
+    <SectionTabs
+      label={currentSection.label}
+      items={currentSection.items.map((item) => ({
+        key: item.screen.name,
+        label: item.label,
+        current: item.screen.name === screen.name || (item.screen.name === 'notes' && screen.name === 'record-note'),
+        onSelect: () => setScreen(item.screen),
+      }))}
+    />
+  )
 
   return (
     <div className={`app${inCall ? ' app-call' : ''}`}>
@@ -544,14 +598,14 @@ export function App() {
                   <GearIcon />
                 </button>
               )}
-              <button
+              {!inApp && <button
                 type="button"
                 className="icon-btn"
                 onClick={toggleTheme}
                 aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
               >
                 {dark ? <SunIcon /> : <MoonIcon />}
-              </button>
+              </button>}
             </div>
           </div>
         </header>
@@ -561,6 +615,7 @@ export function App() {
       {!inCall && <StorageNotice onOpenPrivacy={() => openPage('privacy')} />}
 
       <main className={`shell shell-${lost ? 'not-found' : (activePage ?? screen.name)}`} id="main" tabIndex={-1}>
+        {inApp && sectionTabs}
         <Suspense fallback={<p className="muted" role="status">Loading…</p>}>
           {lost && (
             <div className="screen" key="not-found">
@@ -706,8 +761,6 @@ export function App() {
                   setFamilyInvite(null)
                   clearFromUrl('family')
                 }}
-                onOpenChats={() => setScreen({ name: 'chats' })}
-                onOpenContacts={() => setScreen({ name: 'contacts' })}
                 onContactLink={(target) => {
                   setContact(target)
                   setScreen({ name: 'contacts' })
@@ -726,7 +779,6 @@ export function App() {
                 user={user}
                 link={contact}
                 onLinkUsed={contactUsed}
-                onOpenPeople={() => setScreen({ name: 'family' })}
                 onOpenChats={(open) => setScreen({ name: 'chats', open })}
                 onEnterCall={(code) => setScreen({ name: 'call', code })}
                 onRinging={onRinging}
@@ -740,7 +792,6 @@ export function App() {
                 user={user}
                 initial={screen.open}
                 onOpenFamily={() => setScreen({ name: 'family' })}
-                onOpenContacts={() => setScreen({ name: 'contacts' })}
               />
             )}
 
@@ -883,6 +934,12 @@ export function App() {
             </button>
             <button type="button" onClick={() => openPage('terms')}>
               Terms
+            </button>
+            <button type="button" data-nav="guide" aria-current={activePage === 'guide' ? 'page' : undefined} onClick={() => openPage('guide')}>
+              Guide
+            </button>
+            <button type="button" data-nav="faq" aria-current={activePage === 'faq' ? 'page' : undefined} onClick={() => openPage('faq')}>
+              FAQ
             </button>
             <button type="button" onClick={() => openPage('sarvam')}>
               How Saath uses Sarvam

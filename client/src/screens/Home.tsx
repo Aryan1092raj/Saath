@@ -59,7 +59,7 @@ export function shareLink(code: string): string {
 const BETWEEN_CALLS = [
   { screen: 'letters', name: 'Letters', about: 'Talk it out, send it in their language', Icon: NoteIcon },
   { screen: 'wishes', name: 'Wishes', about: 'For birthdays and festivals, in their language', Icon: SparkIcon },
-  { screen: 'memory-book', name: 'Memories', about: 'Your calls and notes, month by month', Icon: MemoryIcon },
+  { screen: 'memory-book', name: 'Memory book', about: 'Your calls and notes, month by month', Icon: MemoryIcon },
   { screen: 'care', name: 'Care', about: 'Small things from calls worth a follow-up', Icon: ShieldIcon },
 ] as const
 

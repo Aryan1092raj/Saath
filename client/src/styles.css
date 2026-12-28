@@ -509,8 +509,7 @@ input {
 
 /* text that stays readable on glass */
 .topbar .brand small { color: var(--text-2); }
-.topbar .topnav-link,
-.topbar .topnav-more { color: var(--text); }
+.topbar .topnav-link { color: var(--text); }
 
 /* Easy mode keeps the plain full-width bar: its buttons are bigger. */
 html[data-easy='1'] .topbar {

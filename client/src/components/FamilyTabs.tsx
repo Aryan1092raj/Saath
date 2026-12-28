@@ -1,30 +1,26 @@
-/** The parts of the Family page. They are separate screens, so this is navigation, not an ARIA tab list. */
-export function FamilyTabs({
-  current,
-  onPeople,
-  onContacts,
-  onChats,
-}: {
-  current: 'people' | 'contacts' | 'chats'
-  onPeople?: () => void
-  onContacts?: () => void
-  onChats?: () => void
-}) {
-  const tab = (key: 'people' | 'contacts' | 'chats', label: string, onClick?: () => void) => (
-    <button
-      type="button"
-      className={`notes-tab${current === key ? ' active' : ''}`}
-      aria-current={current === key ? 'page' : undefined}
-      onClick={current === key ? undefined : onClick}
-    >
-      {label}
-    </button>
-  )
+export interface SectionTabItem {
+  key: string
+  label: string
+  current: boolean
+  onSelect: () => void
+}
+
+/** Navigation between screens in one section of the app. */
+export function SectionTabs({ label, items }: { label: string; items: SectionTabItem[] }) {
   return (
-    <nav className="notes-tabs" aria-label="Family">
-      {tab('people', 'People', onPeople)}
-      {tab('contacts', 'Contacts', onContacts)}
-      {tab('chats', 'Chat', onChats)}
+    <nav className="section-tabs" aria-label={label}>
+      {items.map((item) => (
+        <button
+          type="button"
+          key={item.key}
+          className={`notes-tab${item.current ? ' active' : ''}`}
+          data-nav={item.key}
+          aria-current={item.current ? 'page' : undefined}
+          onClick={item.current ? undefined : item.onSelect}
+        >
+          {item.label}
+        </button>
+      ))}
     </nav>
   )
 }

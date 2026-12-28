@@ -10,7 +10,6 @@ import { ContactAdd } from '../components/ContactAdd'
 import { ContactRequests } from '../components/ContactRequests'
 import { EmptyState } from '../components/EmptyState'
 import { NicknameForm } from '../components/Family'
-import { FamilyTabs } from '../components/FamilyTabs'
 import { PhoneIcon } from '../components/Icons'
 import { Notice } from '../components/Notice'
 import { SkeletonList } from '../components/Skeleton'
@@ -23,7 +22,6 @@ export function Contacts({
   user,
   link = null,
   onLinkUsed,
-  onOpenPeople,
   onOpenChats,
   onEnterCall,
   onRinging,
@@ -34,7 +32,6 @@ export function Contacts({
   /** From an opened contact link: someone's code, or the id of a contact you saved. */
   link?: string | null
   onLinkUsed: () => void
-  onOpenPeople: () => void
   onOpenChats: (chat?: Chat) => void
   onEnterCall: (code: string) => void
   onRinging?: (ring: Ring, name: string) => void
@@ -286,7 +283,6 @@ export function Contacts({
           </button>
         )}
       </header>
-      <FamilyTabs current="contacts" onPeople={onOpenPeople} onChats={() => onOpenChats()} />
       {error && <Notice onClose={() => setError(null)}>{error}</Notice>}
       {said && (
         <div ref={saidRef} tabIndex={-1} className="contact-said">

@@ -63,6 +63,14 @@ describe('Assistant', () => {
     expect(onOpenPage).toHaveBeenCalledWith('history')
   })
 
+  it.each(['wishes', 'care', 'memory-book', 'guide', 'faq'] as const)('opens %s from Ask Saath', async (page) => {
+    vi.spyOn(assistantApi, 'ask').mockResolvedValue(answer({ type: 'open_page', page }))
+    await show()
+    await act(async () => button('Ask Saath')!.click())
+    await ask(`open ${page}`)
+    expect(onOpenPage).toHaveBeenCalledWith(page)
+  })
+
   it('rings nobody until the user says so', async () => {
     vi.spyOn(assistantApi, 'ask').mockResolvedValue(answer({ type: 'call_person', person_id: 2, name: 'Nani' }))
     const ring = vi.spyOn(elder, 'callAndRing').mockResolvedValue({ code: 'ABC234', ring: null, ringError: null })

@@ -149,8 +149,9 @@ describe('Home and Family pages', () => {
       return json(200, { inbox: [note], sent: [], unread: 2 })
     })
     const onOpenNotes = vi.fn()
-    await mount(<Home {...homeProps} onOpenNotes={onOpenNotes} onRecordNote={() => undefined} />)
+    await mount(<Home {...homeProps} onOpenNotes={onOpenNotes} onRecordNote={() => undefined} onOpen={() => undefined} />)
 
+    expect(container.textContent).toContain('Memory book')
     expect(container.textContent).toContain('3 weeks in a row')
     expect(container.querySelectorAll('.streak-week.called')).toHaveLength(3)
     expect(container.textContent).toContain('Ask Nani: How is the knee?')

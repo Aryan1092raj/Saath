@@ -4,7 +4,6 @@ import { chatApi, type Chat, type ChatMessage } from '../lib/chatApi'
 import { familyApi, type FamilyMember } from '../lib/familyApi'
 import { htmlLang, nativeName } from '../lib/languages'
 import { Avatar } from '../components/Avatar'
-import { FamilyTabs } from '../components/FamilyTabs'
 import { BackIcon, NoteIcon } from '../components/Icons'
 import { Notice } from '../components/Notice'
 import { SkeletonList } from '../components/Skeleton'
@@ -358,13 +357,11 @@ export function Chats({
   user,
   initial = null,
   onOpenFamily,
-  onOpenContacts,
 }: {
   user: User
   /** A chat to open at once, picked from a contact. */
   initial?: Chat | null
   onOpenFamily: () => void
-  onOpenContacts?: () => void
 }) {
   const names = useFamilyNames(user.id)
   const [chats, setChats] = useState<Chat[] | null>(null)
@@ -409,7 +406,6 @@ export function Chats({
           </button>
         )}
       </header>
-      <FamilyTabs current="chats" onPeople={onOpenFamily} onContacts={onOpenContacts} />
       {error && <Notice onRetry={() => void load()}>{error}</Notice>}
       {making && (
         <NewChat userId={user.id} onMade={setOpen} onCancel={() => setMaking(false)} onOpenFamily={onOpenFamily} />

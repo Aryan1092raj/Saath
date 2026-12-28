@@ -12,7 +12,6 @@ import { SkeletonList } from '../components/Skeleton'
 import { WishesEntry } from '../components/WishesEntry'
 import { prefersReducedMotion } from '../three/support'
 import type { WishPreset } from './Wishes'
-import { FamilyTabs } from '../components/FamilyTabs'
 import '../family.css'
 
 /** Everyone you call: who to call today, one row per person, what's coming up and things to ask. */
@@ -21,8 +20,6 @@ export function FamilyPage({
   focusId = null,
   invite = null,
   onInviteUsed,
-  onOpenChats,
-  onOpenContacts,
   onContactLink,
   onEnterCall,
   onHome,
@@ -37,8 +34,6 @@ export function FamilyPage({
   /** The code from a family link that was opened. */
   invite?: string | null
   onInviteUsed?: () => void
-  onOpenChats?: () => void
-  onOpenContacts?: () => void
   onContactLink?: (target: string) => void
   onEnterCall: (code: string) => void
   onHome: () => void
@@ -150,8 +145,6 @@ export function FamilyPage({
           </button>
         )}
       </header>
-      {onOpenChats && <FamilyTabs current="people" onContacts={onOpenContacts} onChats={onOpenChats} />}
-
       {error && <Notice onClose={() => setError(null)}>{error}</Notice>}
 
       {(mustAdd || adding) && (

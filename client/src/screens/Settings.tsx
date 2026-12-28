@@ -42,7 +42,7 @@ interface Props {
   /** Opens planned calls. */
   onOpenSchedules?: () => void
   /** Opens the privacy policy or the terms. */
-  onOpenPage?: (page: 'privacy' | 'terms') => void
+  onOpenPage?: (page: 'privacy' | 'terms' | 'guide' | 'faq') => void
 }
 
 /** Settings and privacy: profile, voice, preferences, devices, your data, delete account. */
@@ -517,6 +517,10 @@ export function Settings({
           </section>
         </div>
       </div>
+      <nav className="settings-help" aria-label="Help">
+        <button type="button" className="btn btn-ghost" data-nav="guide" onClick={() => onOpenPage?.('guide')}>Guide</button>
+        <button type="button" className="btn btn-ghost" data-nav="faq" onClick={() => onOpenPage?.('faq')}>FAQ</button>
+      </nav>
     </div>
   )
 }

@@ -54,8 +54,8 @@ const STEPS: Step[] = [
   {
     screen: 'family-time',
     target: '.family-time .page-head',
-    title: 'Find a time',
-    body: 'Pick some days. Everyone marks when they are free. Saath shows the best time to call.',
+    title: 'Plan a call',
+    body: 'Open Plan, then Find a time. Pick some days. Everyone marks when they are free. Saath shows the best time to call.',
   },
   {
     screen: 'settings',

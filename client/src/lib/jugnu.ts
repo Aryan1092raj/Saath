@@ -189,7 +189,7 @@ export function createJugnu(host: HTMLElement, screen: string, loop: FrameLoop =
     return { left: p.x + pad, top: p.y + pad, right: p.x + size - pad, bottom: p.y + size - pad }
   }
   const width = () => document.documentElement.clientWidth
-  const height = () => window.innerHeight
+  const height = () => window.innerHeight - (document.querySelector<HTMLElement>('[data-phone-nav]')?.offsetHeight ?? 0)
   const inside = (p: Point): Point => ({ x: clamp(p.x, EDGE, width() - size - EDGE), y: clamp(p.y, EDGE, height() - size - EDGE) })
 
   /** True when no control is underneath. The outer 12% of the box is empty, so it may brush past. */
@@ -847,6 +847,9 @@ export function createJugnu(host: HTMLElement, screen: string, loop: FrameLoop =
     // Visits are to a place on the page, so a scroll ends them.
     if (state === 'home' || state === 'visiting') later('layout', 140, settle)
   }
+  const onPhoneNavChange = () => {
+    if (state === 'home' || state === 'visiting') later('layout', 0, settle)
+  }
   const onScroll = () => {
     lastActive = performance.now()
     if ((state === 'home' && !wish.target) || state === 'visiting') later('layout', 180, settle)
@@ -886,6 +889,7 @@ export function createJugnu(host: HTMLElement, screen: string, loop: FrameLoop =
   window.addEventListener('keydown', wake, { passive: true })
   window.addEventListener('scroll', onScroll, { passive: true, capture: true })
   window.addEventListener('resize', onLayout)
+  window.addEventListener('phone-nav-change', onPhoneNavChange)
   window.addEventListener('online', onNet)
   window.addEventListener('offline', onNet)
   document.addEventListener('visibilitychange', onHidden)
@@ -914,6 +918,7 @@ export function createJugnu(host: HTMLElement, screen: string, loop: FrameLoop =
       window.removeEventListener('keydown', wake)
       window.removeEventListener('scroll', onScroll, { capture: true })
       window.removeEventListener('resize', onLayout)
+      window.removeEventListener('phone-nav-change', onPhoneNavChange)
       window.removeEventListener('online', onNet)
       window.removeEventListener('offline', onNet)
       document.removeEventListener('visibilitychange', onHidden)

@@ -269,7 +269,7 @@
   padding: 0 var(--s3);
   border: 0;
   border-radius: 999px;
-  font-family: var(--font-ui);
+  font-family: inherit;
   font-size: 14px;
   letter-spacing: normal;
   text-transform: none;
@@ -315,58 +315,62 @@
   gap: var(--s4);
 }
 
-.menu-btn {
-  display: none;
-}
+.phone-nav { display: none; }
 
-@media (min-width: 1100px) {
-  .site-menu {
-    position: relative;
-    gap: 2px;
-  }
+@media (max-width: 767px) {
+  .site-nav[data-full='true'] { display: none; }
 
-}
+  .app-with-phone-nav { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
 
-/* Below this the row of links no longer fits beside the logo: they move into a panel. */
-@media (max-width: 1099px) {
-  .menu-btn {
-    display: inline-grid;
-    place-items: center;
-  }
-
-  .site-menu {
-    display: none;
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 0;
+  .phone-nav {
+    position: fixed;
+    z-index: 25;
     right: 0;
-    max-height: calc(100dvh - var(--bar) - 16px);
-    overflow-y: auto;
-    padding: var(--s3);
-    background: var(--bg);
-    border: 1px solid var(--line-2);
-    border-radius: 20px;
-    box-shadow: var(--shadow-pop);
-  }
-
-  .site-menu[data-open='true'] {
+    bottom: 0;
+    left: 0;
     display: grid;
-    gap: var(--s3);
+    grid-template-columns: repeat(5, minmax(48px, 1fr));
+    align-items: center;
+    height: calc(56px + env(safe-area-inset-bottom));
+    padding: 0 max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left));
+    border-top: 1px solid var(--line-2);
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
   }
 
-  .site-menu .topnav {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: var(--s2);
-  }
-
-  .site-menu .topnav-link {
-    height: 48px;
-    padding: 0 var(--s4);
-    font-size: var(--fs-sm);
-    border-color: var(--line);
+  .phone-nav-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 3px 2px;
+    border: 0;
     border-radius: var(--r-sm);
-    background: var(--surface);
+    background: transparent;
+    color: var(--text-2);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: normal;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .phone-nav-link svg { width: 19px; height: 19px; }
+  .phone-nav-link[aria-current='page'] {
+    color: var(--text);
+    background: color-mix(in srgb, var(--you-ink) 16%, transparent);
+  }
+
+  .app-with-phone-nav .assistant-open,
+  .app-with-phone-nav .assistant,
+  .app-with-phone-nav .call-alerts {
+    bottom: calc(56px + env(safe-area-inset-bottom) + var(--s3));
   }
 }
 
@@ -380,7 +384,7 @@
   border-radius: 999px;
   background: none;
   color: var(--text-2);
-  font-family: var(--font-ui);
+  font-family: inherit;
   font-size: 14px;
   font-weight: 500;
   letter-spacing: normal;
@@ -624,6 +628,10 @@
     z-index: 1;
     background: var(--surface);
   }
+}
+
+@media (max-width: 767px) {
+  .app-with-phone-nav .guide-nav { bottom: calc(56px + env(safe-area-inset-bottom)); }
 }
 
 /* two lines that arrive in turn under the picture: what you do, then what happens */

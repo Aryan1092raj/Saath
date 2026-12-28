@@ -204,3 +204,24 @@ export const DownIcon = (p: P) => (
     <path d="M12 5v14M6 13l6 6 6-6" />
   </svg>
 )
+
+export const HomeIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z" />
+    <path d="M9.5 20.5V14h5v6.5" />
+  </svg>
+)
+
+export const PeopleIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0" />
+    <path d="M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14a6.5 6.5 0 0 1 3.5 6" />
+  </svg>
+)
+
+export const CalendarIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" />
+    <path d="M4 10h16M8 3v4M16 3v4" />
+  </svg>
+)

@@ -172,6 +172,7 @@ describe('first-time guide in the app', () => {
     localStorage.setItem('saath.session', JSON.stringify({ user: { id: 3, name: 'Asha', language: 'en-IN', voice_id: null }, token: 't3' }))
     await mount(<App />)
     expect(Array.from(container.querySelectorAll('.topnav-link')).map((el) => el.textContent)).toEqual(['Home', 'Family', 'Plan', 'Letters', 'Memories'])
+    expect(container.querySelector('.menu-btn')).toBeNull()
     const open = async (key: string) => {
       const link = container.querySelector(`[data-nav="${key}"]`) as HTMLButtonElement
       expect(link).not.toBeNull()

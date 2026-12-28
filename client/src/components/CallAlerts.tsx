@@ -42,6 +42,7 @@ export function CallAlerts({
   active,
   onJoin,
   onRinging,
+  onIncomingChange,
 }: {
   user: User
   /** False during a call: no polling, no cards. */
@@ -50,6 +51,7 @@ export function CallAlerts({
   onJoin: (code: string) => void
   /** A ring we started, so the app can show "Ringing Nani…". */
   onRinging?: (ring: Ring, name: string) => void
+  onIncomingChange?: (active: boolean) => void
 }) {
   const [ring, setRing] = useState<Ring | null>(null)
   const [answering, setAnswering] = useState(false)
@@ -61,6 +63,9 @@ export function CallAlerts({
   const handled = useRef<Set<number>>(new Set())
   const notified = useRef<Set<string>>(new Set())
   const lang = user.language
+
+  useEffect(() => onIncomingChange?.(ring !== null), [ring, onIncomingChange])
+  useEffect(() => () => onIncomingChange?.(false), [onIncomingChange])
 
   useEffect(() => armRingtone(), [])
 

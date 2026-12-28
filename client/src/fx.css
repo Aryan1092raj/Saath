@@ -299,6 +299,12 @@ html.fx-on [data-tilt-fx] {
     border-color var(--dur-2);
 }
 
+@media (max-width: 767px) {
+  body:has(.app-with-phone-nav) .fx-top {
+    bottom: calc(56px + env(safe-area-inset-bottom) + var(--s3));
+  }
+}
+
 .fx-top[data-show='off'] {
   opacity: 0;
   scale: 0.6;

@@ -64,6 +64,7 @@ import { isKnownPath, pageFromLocation, pageInPath, type Page } from './lib/rout
 import { track } from './lib/analytics'
 import { setCanonical } from './lib/seo'
 import { TopNav, type NavItem } from './components/TopNav'
+import { PhoneNav, shouldShowPhoneNav } from './components/PhoneNav'
 import { SectionTabs } from './components/FamilyTabs'
 import { DostBuddy } from './components/Dost'
 import { dostLiveApi } from './lib/dostLiveApi'
@@ -253,8 +254,50 @@ export function App() {
   // Easy mode (grandparents): remembered per person on this device for the first paint, then checked with the server.
   const [easy, setEasyNow] = useState(() => loadEasy(loadUser()?.id))
   const [outgoing, setOutgoing] = useState<{ ring: Ring; name: string } | null>(null)
+  const [incomingRing, setIncomingRing] = useState(false)
+  const [keyboardOpen, setKeyboardOpen] = useState(false)
   const [dostLive, setDostLive] = useState(false)
   const [dostCall, setDostCall] = useState(0)
+
+  useEffect(() => {
+    const textField = (target: EventTarget | null) => {
+      if (!(target instanceof HTMLElement)) return false
+      if (target.isContentEditable || target instanceof HTMLTextAreaElement) return true
+      if (!(target instanceof HTMLInputElement)) return false
+      return !['button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit'].includes(target.type)
+    }
+
+    let hasTextFocus = textField(document.activeElement)
+    let focusTimer = 0
+    const update = () => {
+      const viewport = window.visualViewport
+      setKeyboardOpen(hasTextFocus || !!viewport && window.innerHeight - viewport.height > 120)
+    }
+    const onFocusIn = (event: FocusEvent) => {
+      hasTextFocus = textField(event.target)
+      update()
+    }
+    const onFocusOut = () => {
+      window.clearTimeout(focusTimer)
+      focusTimer = window.setTimeout(() => {
+        hasTextFocus = textField(document.activeElement)
+        update()
+      }, 0)
+    }
+    const viewport = window.visualViewport
+    document.addEventListener('focusin', onFocusIn)
+    document.addEventListener('focusout', onFocusOut)
+    window.addEventListener('resize', update)
+    viewport?.addEventListener('resize', update)
+    update()
+    return () => {
+      window.clearTimeout(focusTimer)
+      document.removeEventListener('focusin', onFocusIn)
+      document.removeEventListener('focusout', onFocusOut)
+      window.removeEventListener('resize', update)
+      viewport?.removeEventListener('resize', update)
+    }
+  }, [])
   // Finishing the guide starts the tour.
   const [tour, setTour] = useState(false)
   const screenScroll = useRef(0)
@@ -538,6 +581,18 @@ export function App() {
         }),
       ]
     : []
+  const showPhoneNav = shouldShowPhoneNav({
+    inApp,
+    inCall,
+    dostLive,
+    easy,
+    incomingRing,
+    outgoingRing: outgoing !== null,
+    keyboardOpen,
+  })
+  useEffect(() => {
+    window.dispatchEvent(new Event('phone-nav-change'))
+  }, [showPhoneNav])
   const settings = link('settings', 'Settings', { name: 'settings' })
   const moreNav: NavItem[] = [
     pageLink('guide', 'Guide'),
@@ -557,7 +612,7 @@ export function App() {
   )
 
   return (
-    <div className={`app${inCall ? ' app-call' : ''}`}>
+    <div className={`app${inCall ? ' app-call' : ''}${showPhoneNav ? ' app-with-phone-nav' : ''}`}>
       <a className="skip-link" href="#main" onClick={skipToMain}>
         Skip to content
       </a>
@@ -880,12 +935,14 @@ export function App() {
           {inApp && !lost && !activePage && DOST_VIEWS.has(screen.name) && <DostBuddy key={`dost-${screenKey}`} onCall={callDost} />}
         </Suspense>
       </main>
+      {showPhoneNav && <PhoneNav items={mainNav} />}
       {user && (
         <CallAlerts
           user={user}
           active={!inCall && screen.name !== 'welcome' && screen.name !== 'voice'}
           onJoin={(code) => setScreen({ name: 'call', code })}
           onRinging={onRinging}
+          onIncomingChange={setIncomingRing}
         />
       )}
       {inApp && !inCall && (

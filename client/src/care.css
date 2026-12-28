@@ -147,6 +147,11 @@
   gap: var(--s3);
 }
 
+.skeleton-group.care-loading .skeleton-shapes {
+  display: grid;
+  gap: var(--s4);
+}
+
 .care-group-head {
   display: flex;
   align-items: center;
@@ -294,6 +299,12 @@
 }
 
 .letter-to {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.skeleton-group.skeleton-people .skeleton-shapes {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s2);

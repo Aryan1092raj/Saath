@@ -3,7 +3,7 @@ import { api, describeError, type PastCall, type User } from '../lib/api'
 import { htmlLang, nativeName } from '../lib/languages'
 import { EmptyState } from '../components/EmptyState'
 import { Notice } from '../components/Notice'
-import { SkeletonList } from '../components/Skeleton'
+import { Bone, SkeletonGroup } from '../components/Skeleton'
 import '../family.css'
 
 function formatWhen(iso: string | null): string {
@@ -42,7 +42,9 @@ export function History({ user, onHome }: { user: User; onHome: () => void }) {
         {error ? (
           <Notice onRetry={() => setAttempt((n) => n + 1)}>Past calls didn't load. {error}</Notice>
         ) : calls === null ? (
-          <SkeletonList rows={3} label="Loading past calls…" />
+          <SkeletonGroup label="Loading past calls…" className="history-list">
+            {[0, 1, 2].map((i) => <div className="card" key={i}><div className="call-meta"><Bone w="7em" h="1em" /><Bone w="5em" h="0.8em" /><span className="spacer" /><Bone w="4em" h="1.5em" round /></div><Bone w="94%" h="1em" /><Bone w="68%" h="1em" /><Bone w="6em" h="0.8em" /></div>)}
+          </SkeletonGroup>
         ) : calls.length === 0 ? (
           <EmptyState
             art="calls"

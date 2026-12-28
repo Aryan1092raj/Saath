@@ -13,7 +13,7 @@ import { htmlLang, nativeName } from '../lib/languages'
 import { AiVoice } from '../components/AiVoice'
 import { Avatar } from '../components/Avatar'
 import { Notice } from '../components/Notice'
-import { SkeletonList } from '../components/Skeleton'
+import { Bone, SkeletonGroup } from '../components/Skeleton'
 import { EmptyState } from '../components/EmptyState'
 import { VoiceDisc } from '../components/VoiceDisc'
 import { prefersReducedMotion } from '../three/support'
@@ -256,7 +256,9 @@ export function Notes({
         {list === null && loadError && (
           <Notice onRetry={() => setLoadTry((n) => n + 1)}>Your voice notes didn't load. {loadError}</Notice>
         )}
-        {list === null && !loadError && <SkeletonList rows={3} avatar label="Loading voice notes…" />}
+        {list === null && !loadError && <SkeletonGroup label="Loading voice notes…" className="note-list">
+          {[0, 1, 2].map((i) => <div className="note" key={i}><div className="note-head"><Bone w="44px" h="44px" round /><div className="note-who"><Bone w="42%" h="1em" /><Bone w="30%" h="0.8em" /></div></div><Bone w="88%" h="1em" /><Bone w="72%" h="1em" /></div>)}
+        </SkeletonGroup>}
         {list?.length === 0 && (
           <EmptyState
             art="notes"

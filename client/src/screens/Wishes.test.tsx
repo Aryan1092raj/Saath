@@ -169,6 +169,25 @@ afterEach(() => {
 })
 
 describe('Wishes', () => {
+  it('shows the wish card layout while wishes load and removes it for data or an error', async () => {
+    let release: (response: Response) => void = () => undefined
+    server((url) => url.endsWith('/wishes') ? new Promise<Response>((resolve) => { release = resolve }) as unknown as Response : null)
+    await mount(<Wishes user={me} onBack={() => undefined} />)
+    await click(button('Received'))
+    expect(container.querySelector('.wish-list.skeleton-group')).not.toBeNull()
+    await act(async () => release(json(200, { inbox: [received], sent: [], drafts: [], unread: 1 })))
+    await flush()
+    expect(container.querySelector('.wish-list.skeleton-group')).toBeNull()
+
+    act(() => root.unmount())
+    root = createRoot(container)
+    server((url) => url.endsWith('/wishes') ? json(500, { error: { code: 'internal', message: 'boom' } }) : null)
+    await mount(<Wishes user={me} onBack={() => undefined} />)
+    await click(button('Received'))
+    expect(container.querySelector('.wish-list.skeleton-group')).toBeNull()
+    expect(container.querySelector('.notice')).not.toBeNull()
+  })
+
   it('offers a family invite when no one is connected', async () => {
     emptyFamily = true
     const onAddFamily = vi.fn()

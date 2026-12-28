@@ -121,6 +121,23 @@ afterEach(() => {
 })
 
 describe('MemoryBook', () => {
+  it('shows the month and timeline layout until the first book arrives, then removes it on data or error', async () => {
+    let release: (response: Response) => void = () => undefined
+    setWishesFetcher(async () => new Promise<Response>((resolve) => { release = resolve }))
+    await mount(<MemoryBook user={me} onBack={() => undefined} />)
+    expect(container.querySelector('.book-loading.skeleton-group')).not.toBeNull()
+    await act(async () => release(json(200, book(null))))
+    await flush()
+    expect(container.querySelector('.book-loading.skeleton-group')).toBeNull()
+
+    act(() => root.unmount())
+    root = createRoot(container)
+    setWishesFetcher(async () => json(500, { error: { code: 'internal', message: 'boom' } }))
+    await mount(<MemoryBook user={me} onBack={() => undefined} />)
+    expect(container.querySelector('.book-loading.skeleton-group')).toBeNull()
+    expect(container.querySelector('.notice')).not.toBeNull()
+  })
+
   it('shows months with every kind of memory', async () => {
     await mount(<MemoryBook user={me} onBack={() => undefined} />)
     const months = container.querySelectorAll('.book-month')

@@ -14,7 +14,7 @@ import {
 import { Notice } from '../components/Notice'
 import { PlanCalendar } from '../components/PlanCalendar'
 import { BackIcon } from '../components/Icons'
-import { SkeletonList } from '../components/Skeleton'
+import { Bone, SkeletonGroup } from '../components/Skeleton'
 import { EmptyState } from '../components/EmptyState'
 import '../easy.css'
 
@@ -202,7 +202,12 @@ export function Schedules({ user, initialWith, onBack }: { user: User; initialWi
           {editing ? `Change the call with ${editing.displayName}` : 'Plan a weekly call'}
         </h2>
         {family === null && !editing ? (
-          <SkeletonList rows={1} label="Loading your family…" />
+          <SkeletonGroup label="Loading your family…" className="stack">
+            <div className="field"><Bone w="22%" h="0.9em" /><Bone h="48px" /></div>
+            <div className="field"><Bone w="18%" h="0.9em" /><Bone h="48px" /></div>
+            <div className="field"><Bone w="20%" h="0.9em" /><Bone h="48px" /></div>
+            <Bone w="9em" h="48px" />
+          </SkeletonGroup>
         ) : family?.length === 0 && !editing ? (
           <p className="muted">Once you have called someone on Saath, you can plan regular calls with them here.</p>
         ) : (
@@ -290,7 +295,9 @@ export function Schedules({ user, initialWith, onBack }: { user: User; initialWi
           Your plans
         </h2>
         {loadError && <Notice onRetry={() => setReload((n) => n + 1)}>Your plans didn't load. {loadError}</Notice>}
-        {!list && !loadError && <SkeletonList rows={2} label="Loading your plans…" />}
+        {!list && !loadError && <SkeletonGroup label="Loading your plans…" className="plan-list">
+          {[0, 1].map((i) => <div className="plan-row" key={i}><div className="plan-main"><Bone w="38%" h="1em" /><Bone w="56%" h="0.85em" /><Bone w="32%" h="0.8em" /></div><div className="btn-row"><Bone w="8em" h="40px" /><Bone w="5em" h="40px" /></div></div>)}
+        </SkeletonGroup>}
         {list && list.schedules.length === 0 && (
           <EmptyState art="calls" compact>
             <p className="muted">

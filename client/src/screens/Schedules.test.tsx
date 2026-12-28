@@ -88,6 +88,34 @@ describe('draftProblem', () => {
 })
 
 describe('Schedules screen', () => {
+  it('shows the plan row layout only while plans are unknown', async () => {
+    let release: (response: Response) => void = () => undefined
+    let fail = false
+    const real = globalThis.fetch as unknown as (url: string, init?: RequestInit) => Promise<Response>
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+      if (url === '/api/users/1/schedules') {
+        if (fail) return json(500, { error: { code: 'internal', message: 'boom' } })
+        return new Promise<Response>((resolve) => { release = resolve })
+      }
+      return real(url, init)
+    })
+    await act(async () => root.render(<Schedules user={me} onBack={vi.fn()} />))
+    await settle()
+    expect(container.querySelector('.plan-list.skeleton-group')).not.toBeNull()
+    await act(async () => release(json(200, { schedules: [plan], shared: [], next: plan })))
+    await settle()
+    expect(container.querySelector('.plan-list.skeleton-group')).toBeNull()
+    expect(container.textContent).toContain('Sun · 19:00 · Knee')
+
+    act(() => root.unmount())
+    root = createRoot(container)
+    fail = true
+    await act(async () => root.render(<Schedules user={me} onBack={vi.fn()} />))
+    await settle()
+    expect(container.querySelector('.plan-list.skeleton-group')).toBeNull()
+    expect(container.textContent).toContain("Your plans didn't load")
+  })
+
   it('lists plans and makes a new one with the chosen days, time and this browser offset', async () => {
     await act(async () => {
       root.render(<Schedules user={me} onBack={vi.fn()} />)

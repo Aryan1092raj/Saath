@@ -7,7 +7,7 @@ import { CareNoteCard } from '../components/CareNotes'
 import { CareLantern } from '../components/CareLantern'
 import { EmptyState, Tiles } from '../components/EmptyState'
 import { Notice } from '../components/Notice'
-import { SkeletonList } from '../components/Skeleton'
+import { Bone, SkeletonGroup } from '../components/Skeleton'
 import { BackIcon, CheckIcon, MoonIcon, NoteIcon, ShieldIcon } from '../components/Icons'
 import '../care.css'
 
@@ -80,7 +80,9 @@ export function Care({ user, onBack }: { user: User; onBack: () => void }) {
       {!care && loadError ? (
         <Notice onRetry={() => setLoadTry((n) => n + 1)}>Care notes didn't load. {loadError}</Notice>
       ) : !care ? (
-        <SkeletonList rows={3} label="Loading care notes…" avatar />
+        <SkeletonGroup label="Loading care notes…" className="care-loading">
+          {[0, 1].map((i) => <section className="card care-group" key={i}><div className="care-group-head"><Bone w="44px" h="44px" round /><div><Bone w="8em" h="1.2em" /><Bone w="5em" h="0.8em" /></div></div><div className="care-list">{[0, 1].map((j) => <div className="care-note" key={j}><div className="care-note-head"><Bone w="32px" h="32px" round /><div className="care-note-title"><Bone w="9em" h="1em" /><Bone w="5em" h="0.8em" /></div></div><Bone w="92%" h="1em" /><Bone w="72%" h="1em" /><Bone w="7em" h="40px" /></div>)}</div></section>)}
+        </SkeletonGroup>
       ) : care.notes.length === 0 ? (
         <EmptyState
           art="family"

@@ -8,7 +8,7 @@ import { Avatar } from '../components/Avatar'
 import { BookSearch } from '../components/BookSearch'
 import { EmptyState } from '../components/EmptyState'
 import { Notice } from '../components/Notice'
-import { SkeletonList } from '../components/Skeleton'
+import { Bone, SkeletonGroup } from '../components/Skeleton'
 import { BackIcon, MemoryIcon, RedoIcon, SpeakerIcon, SparkIcon, StopIcon } from '../components/Icons'
 import { KindIcon, OccasionIcon } from '../components/OccasionIcon'
 import '../wishes.css'
@@ -263,7 +263,9 @@ export function MemoryBook({ user, onBack, initialWith = null }: { user: User; o
       {!book && loadError ? (
         <Notice onRetry={() => setLoadTry((n) => n + 1)}>Your memory book didn't open. {loadError}</Notice>
       ) : !book ? (
-        <SkeletonList rows={3} label="Opening your memory book…" />
+        <SkeletonGroup label="Opening your memory book…" className="book-loading">
+          {[0, 1].map((i) => <div className="book-month" key={i}><div className="book-month-head"><Bone w="38%" h="1.6em" /><Bone w="24%" h="0.9em" /></div><div className="book-recap"><Bone w="52%" h="1em" /><Bone w="86%" h="1em" /><Bone w="68%" h="1em" /></div><ol className="book-timeline">{[0, 1, 2].map((j) => <li key={j}><div className="book-item"><Bone w="36px" h="36px" round /><div className="book-item-body"><Bone w="56%" h="1em" /><Bone w="88%" h="1em" /><Bone w="64%" h="1em" /></div></div></li>)}</ol></div>)}
+        </SkeletonGroup>
       ) : searching && book.months.length === 0 ? null : book.months.length === 0 ? (
         <EmptyState
           art="calls"

@@ -82,6 +82,17 @@ afterEach(() => {
 })
 
 describe('Letters', () => {
+  it('shows the letter layout while the inbox is unknown, then replaces it with data', async () => {
+    let release: (response: Response) => void = () => undefined
+    setCareFetcher(async (url) => String(url).endsWith('/letters') ? new Promise<Response>((resolve) => { release = resolve }) : json(200, { family: [] }))
+    await mount(<Letters user={me} onBack={() => undefined} />)
+    expect(container.querySelector('.letter-list.skeleton-group')).not.toBeNull()
+    await act(async () => release(json(200, { inbox: [letter], sent: [], unread: 1 })))
+    await flush()
+    expect(container.querySelector('.letter-list.skeleton-group')).toBeNull()
+    expect(container.querySelector('.letter-preview')?.textContent).toContain('mangoes')
+  })
+
   it('opens a letter, marks it read and reads it aloud', async () => {
     const seen: string[] = []
     setCareFetcher(async (url) => {

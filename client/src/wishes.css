@@ -9,6 +9,12 @@
   margin: 0 auto;
 }
 
+.skeleton-group.wish-people .skeleton-shapes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
 /* ---------- shared bits ---------- */
 
 .chip-btn.active,

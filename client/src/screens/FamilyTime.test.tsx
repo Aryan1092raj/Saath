@@ -83,6 +83,36 @@ afterEach(() => {
 
 const openButton = () => button('Add my times: Diwali call') ?? button('See times: Diwali call')
 
+it('shows the poll rows while the list is unknown, then removes them on data or error', async () => {
+  act(() => root.unmount())
+  root = createRoot(container)
+  let release: (response: Response) => void = () => undefined
+  let fail = false
+  const real = globalThis.fetch as unknown as (url: string, init?: RequestInit) => Promise<Response>
+  vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+    if (url === '/api/family-times' && (init?.method ?? 'GET') === 'GET') {
+      if (fail) return json(500, { error: { code: 'internal', message: 'boom' } })
+      return new Promise<Response>((resolve) => { release = resolve })
+    }
+    return real(url, init)
+  })
+  act(() => root.render(<FamilyTime user={user} onBack={() => {}} />))
+  await settle()
+  expect(container.querySelector('.plan-list.skeleton-group')).not.toBeNull()
+  await act(async () => release(json(200, { polls: [poll] })))
+  await settle()
+  expect(container.querySelector('.plan-list.skeleton-group')).toBeNull()
+  expect(container.textContent).toContain('Diwali call')
+
+  act(() => root.unmount())
+  root = createRoot(container)
+  fail = true
+  act(() => root.render(<FamilyTime user={user} onBack={() => {}} />))
+  await settle()
+  expect(container.querySelector('.plan-list.skeleton-group')).toBeNull()
+  expect(container.textContent).toContain("Your polls didn't load")
+})
+
 const open = async () => {
   click(openButton())
   await settle()

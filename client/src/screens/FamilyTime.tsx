@@ -14,7 +14,7 @@ import {
 } from '../lib/familyTimeApi'
 import { Notice } from '../components/Notice'
 import { BackIcon, CheckIcon, PhoneIcon, ShareIcon } from '../components/Icons'
-import { SkeletonList } from '../components/Skeleton'
+import { Bone, SkeletonGroup } from '../components/Skeleton'
 import { EmptyState, Tiles } from '../components/EmptyState'
 import { GroupPicker } from '../components/GroupPicker'
 import { TimeGrid } from '../components/TimeGrid'
@@ -89,7 +89,9 @@ function PollList({ user, onBack, onOpen, onAddFamily }: { user: User; onBack: (
               Already asked
             </h2>
             {loadError && <Notice onRetry={() => setReload((n) => n + 1)}>Your polls didn't load. {loadError}</Notice>}
-            {!polls && !loadError && <SkeletonList rows={2} label="Loading your polls…" />}
+            {!polls && !loadError && <SkeletonGroup label="Loading your polls…" className="plan-list">
+              {[0, 1].map((i) => <div className="plan-row family-time-row" key={i}><div className="plan-main"><Bone w="56%" h="1em" /><Bone w="42%" h="0.85em" /></div><Bone w="7em" h="44px" /></div>)}
+            </SkeletonGroup>}
             {polls?.length === 0 && (
               <EmptyState art="calls" compact>
                 <p className="muted">No polls yet. Your first one will show up here.</p>
@@ -220,7 +222,13 @@ function NewPoll({ user, onMade, onAddFamily }: { user: User; onMade: (poll: Pol
       {familyError ? (
         <Notice onRetry={() => setReload((n) => n + 1)}>Your family didn't load. {familyError}</Notice>
       ) : family === null ? (
-        <SkeletonList rows={1} label="Loading your family…" />
+        <SkeletonGroup label="Loading your family…" className="stack family-time-form">
+          <div className="field"><Bone w="36%" h="0.9em" /><Bone h="48px" /></div>
+          <div className="field"><Bone w="28%" h="0.9em" /><div className="plan-day-row"><Bone w="7em" h="44px" /><Bone w="7em" h="44px" /></div></div>
+          <div className="field"><Bone w="50%" h="0.9em" /><div className="day-strip">{[0, 1, 2, 3, 4].map((i) => <Bone key={i} h="82px" />)}</div></div>
+          <div className="field"><Bone w="24%" h="0.9em" /><Bone h="48px" /></div>
+          <Bone w="9em" h="48px" />
+        </SkeletonGroup>
       ) : family.length === 0 ? (
         <div className="stack">
           <p className="muted">Add someone first. Once you connect, you can find a time together.</p>
@@ -396,7 +404,13 @@ function PollPage({ id, user, onBack }: { id: number; user: User; onBack: () => 
         {error ? (
           <Notice onRetry={() => setReload((n) => n + 1)}>This poll didn't load. {error}</Notice>
         ) : (
-          <SkeletonList rows={3} label="Loading the poll…" />
+        <>
+          <header className="page-head"><Bone w="52%" h="2em" /><p className="muted">Times are shown in your time zone.</p></header>
+          <SkeletonGroup label="Loading the poll…" className="family-time-cols">
+            <section className="card settings-card"><Bone w="40%" h="1.3em" />{[0, 1, 2].map((i) => <div className="plan-row family-time-row" key={i}><div className="plan-main"><Bone w="58%" h="1em" /><Bone w="40%" h="0.85em" /></div><Bone w="6em" h="44px" /></div>)}</section>
+            <section className="card settings-card"><Bone w="44%" h="1.3em" /><Bone h="180px" /><Bone w="9em" h="44px" /></section>
+          </SkeletonGroup>
+        </>
         )}
       </div>
     )

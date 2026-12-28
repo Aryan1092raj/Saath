@@ -21,7 +21,7 @@ import { AiVoice } from '../components/AiVoice'
 import { Avatar } from '../components/Avatar'
 import { EmptyState } from '../components/EmptyState'
 import { Notice } from '../components/Notice'
-import { SkeletonList } from '../components/Skeleton'
+import { Bone, SkeletonGroup } from '../components/Skeleton'
 import { BackIcon, CheckIcon, RedoIcon, SpeakerIcon, SparkIcon, StopIcon, TranslateIcon } from '../components/Icons'
 import { OccasionIcon } from '../components/OccasionIcon'
 import { onTabListKey } from '../hooks/tabKeys'
@@ -562,7 +562,9 @@ export function Wishes({ user, onBack, preset, onAddFamily }: { user: User; onBa
                   {family === null && familyError ? (
                     <Notice onRetry={() => setLoadTry((n) => n + 1)}>Your family list didn't load.</Notice>
                   ) : family === null ? (
-                    <SkeletonList rows={2} label="Loading family…" avatar />
+                    <SkeletonGroup label="Loading family…" className="wish-people">
+                      {[0, 1].map((i) => <div className="chip-btn letter-to-chip skeleton-person" key={i}><Bone w="36px" h="36px" round /><Bone w="5em" h="0.9em" /><Bone w="3em" h="0.75em" /></div>)}
+                    </SkeletonGroup>
                   ) : family.length === 0 ? (
                     <div className="stack">
                       <p className="faint">Add someone first. Send them your link, and once you connect you can wish them.</p>
@@ -771,7 +773,9 @@ export function Wishes({ user, onBack, preset, onAddFamily }: { user: User; onBa
         (!list && loadError ? (
           <Notice onRetry={() => setLoadTry((n) => n + 1)}>Your wishes didn't load. {loadError}</Notice>
         ) : !list ? (
-          <SkeletonList rows={2} label="Loading wishes…" avatar />
+          <SkeletonGroup label="Loading wishes…" className="wish-list">
+            {[0, 1].map((i) => <div className="wish-card" key={i}><Bone w="42%" h="1em" /><Bone w="82%" h="1em" /><Bone w="68%" h="1em" /></div>)}
+          </SkeletonGroup>
         ) : list.length === 0 ? (
           <EmptyState
             art="notes"
@@ -833,7 +837,9 @@ export function Wishes({ user, onBack, preset, onAddFamily }: { user: User; onBa
             <h2 className="h2" id="dates-title">Birthdays and anniversaries</h2>
             <p className="muted">Saath reminds you on the Family page a few days before, with a wish ready to write.</p>
             {dates === null ? (
-              <SkeletonList rows={2} label="Loading dates…" avatar />
+              <SkeletonGroup label="Loading dates…" className="dates-list">
+                {[0, 1].map((i) => <div className="dates-row" key={i}><span className="dates-who"><Bone w="44px" h="44px" round /><Bone w="7em" h="1em" /></span><span className="dates-field"><Bone w="5em" h="0.8em" /><Bone h="48px" /></span><span className="dates-field"><Bone w="5em" h="0.8em" /><Bone h="48px" /></span><Bone w="5em" h="48px" /></div>)}
+              </SkeletonGroup>
             ) : dates.length === 0 ? (
               <div className="stack">
                 <p className="faint">Dates can be added for people in your family.</p>

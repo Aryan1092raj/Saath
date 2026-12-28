@@ -15,7 +15,7 @@ import { Notice } from '../components/Notice'
 import { OpenOnPicker, openDayText } from '../components/OpenOnPicker'
 import { ProgressRing } from '../components/ProgressRing'
 import { SealedLetter } from '../components/SealedLetter'
-import { SkeletonList } from '../components/Skeleton'
+import { Bone, SkeletonGroup } from '../components/Skeleton'
 import { BackIcon, CheckIcon, MicIcon, RedoIcon, SpeakerIcon, StopIcon, TranslateIcon } from '../components/Icons'
 import { onTabListKey } from '../hooks/tabKeys'
 import { useTapAudio } from '../hooks/useTapAudio'
@@ -339,7 +339,9 @@ export function Letters({ user, onBack, writeTo }: { user: User; onBack: () => v
         (!list && loadError ? (
           <Notice onRetry={() => setLoadTry((n) => n + 1)}>Your letters didn't load. {loadError}</Notice>
         ) : !list ? (
-          <SkeletonList rows={3} label="Loading letters…" avatar />
+          <SkeletonGroup label="Loading letters…" className="letter-list card">
+            {[0, 1, 2].map((i) => <div className="letter" key={i}><div className="letter-head"><Bone w="44px" h="44px" round /><span className="letter-who"><Bone w="45%" h="1em" /><Bone w="34%" h="0.8em" /></span></div><Bone w="82%" h="1em" /></div>)}
+          </SkeletonGroup>
         ) : list.length === 0 ? (
           <>
           <EmptyState
@@ -396,7 +398,9 @@ export function Letters({ user, onBack, writeTo }: { user: User; onBack: () => v
             <>
               <h2 className="h2">Who is it for?</h2>
               {family === null ? (
-                <SkeletonList rows={2} label="Loading family…" avatar />
+                <SkeletonGroup label="Loading family…" className="skeleton-people">
+                  {[0, 1].map((i) => <div className="chip-btn letter-to-chip skeleton-person" key={i}><Bone w="36px" h="36px" round /><Bone w="5em" h="0.9em" /><Bone w="3em" h="0.75em" /></div>)}
+                </SkeletonGroup>
               ) : family.length === 0 ? (
                 <p className="faint">Letters go to people you've called. Make your first call, then write to them here.</p>
               ) : (

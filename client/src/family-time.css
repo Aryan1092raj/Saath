@@ -16,8 +16,20 @@
   align-content: start;
 }
 
+.skeleton-group.family-time-form .skeleton-shapes {
+  display: grid;
+  gap: var(--s3);
+}
+
+.skeleton-group.family-time-cols .skeleton-shapes {
+  display: grid;
+  gap: var(--s4);
+  align-items: start;
+}
+
 @media (min-width: 900px) {
-  .family-time-cols {
+  .family-time-cols,
+  .skeleton-group.family-time-cols .skeleton-shapes {
     grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr);
     align-items: start;
   }
@@ -34,6 +46,17 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
     gap: var(--s5) var(--s4);
+  }
+
+  .skeleton-group.family-time-form .skeleton-shapes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--s5) var(--s4);
+  }
+
+  .skeleton-group.family-time-form .skeleton-shapes > .field:nth-child(3) {
+    grid-column: 1 / -1;
   }
 
   .family-time-form > :is(.plan-days:has(.day-strip), .notice) {

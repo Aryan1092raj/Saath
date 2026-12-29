@@ -39,7 +39,7 @@ export function draftProblem(d: Draft, editing: boolean): string | null {
 }
 
 /** Plan weekly calls ("Sundays 7 pm with Nani"), add them to a calendar, change or remove them. */
-export function Schedules({ user, initialWith }: { user: User; initialWith?: Id; onBack: () => void }) {
+export function Schedules({ user, initialWith }: { user: User; initialWith?: Id }) {
   const ids = useId()
   const [list, setList] = useState<ScheduleList | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)

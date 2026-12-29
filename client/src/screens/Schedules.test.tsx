@@ -99,7 +99,7 @@ describe('Schedules screen', () => {
       }
       return real(url, init)
     })
-    await act(async () => root.render(<Schedules user={me} onBack={vi.fn()} />))
+    await act(async () => root.render(<Schedules user={me} />))
     await settle()
     expect(container.querySelector('.plan-list.skeleton-group')).not.toBeNull()
     await act(async () => release(json(200, { schedules: [plan], shared: [], next: plan })))
@@ -110,7 +110,7 @@ describe('Schedules screen', () => {
     act(() => root.unmount())
     root = createRoot(container)
     fail = true
-    await act(async () => root.render(<Schedules user={me} onBack={vi.fn()} />))
+    await act(async () => root.render(<Schedules user={me} />))
     await settle()
     expect(container.querySelector('.plan-list.skeleton-group')).toBeNull()
     expect(container.textContent).toContain("Your plans didn't load")
@@ -118,7 +118,7 @@ describe('Schedules screen', () => {
 
   it('lists plans and makes a new one with the chosen days, time and this browser offset', async () => {
     await act(async () => {
-      root.render(<Schedules user={me} onBack={vi.fn()} />)
+      root.render(<Schedules user={me} />)
     })
     await settle()
     expect(container.textContent).toContain('Nani')
@@ -150,7 +150,7 @@ describe('Schedules screen', () => {
       url.endsWith('/family') || url.includes('/family?') ? json(200, { family: [row({ ...nani, id: 7 }, 'Papa'), row(nani, 'Nani')] }) : real(url, init),
     )
     await act(async () => {
-      root.render(<Schedules user={me} initialWith={2} onBack={vi.fn()} />)
+      root.render(<Schedules user={me} initialWith={2} />)
     })
     await settle()
     expect(container.querySelector('select')!.value).toBe('2')
@@ -165,7 +165,7 @@ describe('Schedules screen', () => {
       return real(url, init)
     })
     await act(async () => {
-      root.render(<Schedules user={me} onBack={vi.fn()} />)
+      root.render(<Schedules user={me} />)
     })
     await settle()
     expect(container.textContent).toContain('Loading your family…')
@@ -182,7 +182,7 @@ describe('Schedules screen', () => {
     URL.revokeObjectURL = vi.fn()
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined)
     await act(async () => {
-      root.render(<Schedules user={me} onBack={vi.fn()} />)
+      root.render(<Schedules user={me} />)
     })
     await settle()
     await act(async () => button('Add to calendar').click())
@@ -197,7 +197,7 @@ describe('Schedules screen', () => {
 
   it('changes a plan', async () => {
     await act(async () => {
-      root.render(<Schedules user={me} onBack={vi.fn()} />)
+      root.render(<Schedules user={me} />)
     })
     await settle()
     await act(async () => button('Change').click())

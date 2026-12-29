@@ -39,7 +39,7 @@ function daysFromToday(n: number): string {
 const toggled = <T,>(list: T[], x: T) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x])
 
 /** "Find a time": everyone marks when they are free, and the page shows what suits the most people. */
-export function FamilyTime({ user, onAddFamily }: { user: User; onBack: () => void; onAddFamily?: () => void }) {
+export function FamilyTime({ user, onAddFamily }: { user: User; onAddFamily?: () => void }) {
   const [openId, setOpenId] = useState<number | null>(null)
   if (openId !== null) return <PollPage key={openId} id={openId} user={user} onBack={() => setOpenId(null)} />
   return <PollList user={user} onOpen={setOpenId} onAddFamily={onAddFamily} />

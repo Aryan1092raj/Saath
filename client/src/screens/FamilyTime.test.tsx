@@ -70,7 +70,7 @@ beforeEach(async () => {
   container = document.createElement('div')
   document.body.appendChild(container)
   root = createRoot(container)
-  act(() => root.render(<FamilyTime user={user} onBack={() => {}} />))
+  act(() => root.render(<FamilyTime user={user} />))
   await settle()
 })
 
@@ -96,7 +96,7 @@ it('shows the poll rows while the list is unknown, then removes them on data or 
     }
     return real(url, init)
   })
-  act(() => root.render(<FamilyTime user={user} onBack={() => {}} />))
+  act(() => root.render(<FamilyTime user={user} />))
   await settle()
   expect(container.querySelector('.plan-list.skeleton-group')).not.toBeNull()
   await act(async () => release(json(200, { polls: [poll] })))
@@ -107,7 +107,7 @@ it('shows the poll rows while the list is unknown, then removes them on data or 
   act(() => root.unmount())
   root = createRoot(container)
   fail = true
-  act(() => root.render(<FamilyTime user={user} onBack={() => {}} />))
+  act(() => root.render(<FamilyTime user={user} />))
   await settle()
   expect(container.querySelector('.plan-list.skeleton-group')).toBeNull()
   expect(container.textContent).toContain("Your polls didn't load")
@@ -147,7 +147,7 @@ it('offers family invites when no one is connected', async () => {
   const onAddFamily = vi.fn()
   act(() => root.unmount())
   root = createRoot(container)
-  act(() => root.render(<FamilyTime user={user} onBack={() => {}} onAddFamily={onAddFamily} />))
+  act(() => root.render(<FamilyTime user={user} onAddFamily={onAddFamily} />))
   await settle()
   expect(container.textContent).toContain('Add someone first. Once you connect, you can find a time together.')
   click(button('Invite family'))

@@ -884,8 +884,8 @@ export function App() {
               />
             )}
 
-            {screen.name === 'schedules' && user && <Schedules user={user} initialWith={screen.withId} onBack={() => setScreen({ name: screen.from ?? 'home' })} />}
-            {screen.name === 'family-time' && user && <FamilyTime user={user} onBack={() => setScreen({ name: 'home' })} onAddFamily={() => setScreen({ name: 'contacts' })} />}
+            {screen.name === 'schedules' && user && <Schedules user={user} initialWith={screen.withId} />}
+            {screen.name === 'family-time' && user && <FamilyTime user={user} onAddFamily={() => setScreen({ name: 'contacts' })} />}
 
             {screen.name === 'home' && user && !easy && (
               <Home
@@ -972,7 +972,7 @@ export function App() {
             )}
 
             {screen.name === 'letters' && user && (
-              <Letters user={user} writeTo={screen.writeTo} onBack={() => setScreen({ name: screen.from ?? 'home' })} />
+              <Letters user={user} writeTo={screen.writeTo} />
             )}
 
             {screen.name === 'care' && user && <Care user={user} onBack={() => setScreen({ name: 'home' })} />}

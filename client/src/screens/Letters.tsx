@@ -113,7 +113,7 @@ export interface WriteTo {
   roomCode?: string | null
 }
 
-export function Letters({ user, writeTo }: { user: User; onBack: () => void; writeTo?: WriteTo }) {
+export function Letters({ user, writeTo }: { user: User; writeTo?: WriteTo }) {
   const [tab, setTab] = useState<Tab>(writeTo ? 'write' : 'inbox')
   const [box, setBox] = useState<LetterBox | null>(null)
   const [family, setFamily] = useState<FamilyMember[] | null>(null)

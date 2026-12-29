@@ -133,7 +133,7 @@ describe('a list that fails to load says so and can be loaded again', () => {
 
   it('Letters: no empty inbox while offline', async () => {
     setCareFetcher(failing(() => json(200, { inbox: [], sent: [], unread: 0 })))
-    await mount(<Letters user={me} onBack={() => undefined} />)
+    await mount(<Letters user={me} />)
     expect(container.textContent).toContain("Your letters didn't load")
     expect(container.textContent).not.toContain('No letters yet')
     await retry()

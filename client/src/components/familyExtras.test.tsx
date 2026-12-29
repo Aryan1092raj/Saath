@@ -58,7 +58,7 @@ describe('letters that open on a chosen day', () => {
   it('shows a waiting letter as sealed, with nothing to open', async () => {
     const sealed = { id: 9, sender: nani, recipient: me, translation: '', text: '', sealed: true, opens_at: '2027-01-14T00:00:00+00:00' }
     setCareFetcher(async () => json(200, { inbox: [sealed], sent: [], unread: 0 }))
-    await mount(<Letters user={me} onBack={() => undefined} />)
+    await mount(<Letters user={me} />)
     expect(container.textContent).toContain('A sealed letter from Nani')
     expect(container.querySelector('.letter-head')).toBeNull()
   })

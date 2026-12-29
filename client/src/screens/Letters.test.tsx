@@ -85,7 +85,7 @@ describe('Letters', () => {
   it('shows the letter layout while the inbox is unknown, then replaces it with data', async () => {
     let release: (response: Response) => void = () => undefined
     setCareFetcher(async (url) => String(url).endsWith('/letters') ? new Promise<Response>((resolve) => { release = resolve }) : json(200, { family: [] }))
-    await mount(<Letters user={me} onBack={() => undefined} />)
+    await mount(<Letters user={me} />)
     expect(container.querySelector('.letter-list.skeleton-group')).not.toBeNull()
     await act(async () => release(json(200, { inbox: [letter], sent: [], unread: 1 })))
     await flush()
@@ -102,7 +102,7 @@ describe('Letters', () => {
       if (u.endsWith('/speak')) return json(200, { audio_url: '/api/letters/9/audio.wav', voice: 'bulbul' })
       return json(200, { inbox: [letter], sent: [], unread: 1 })
     })
-    await mount(<Letters user={me} onBack={() => undefined} />)
+    await mount(<Letters user={me} />)
     expect(button('Inbox (1)')).toBeDefined()
     expect(container.querySelector('.letter-preview')?.textContent).toContain('mangoes')
     // a sealed envelope waits until a letter is opened, then unfolds
@@ -132,7 +132,7 @@ describe('Letters', () => {
         ? json(200, { audio_url: '/api/letters/9/audio.wav', voice })
         : json(200, { inbox: [{ ...letter, unread: false }], sent: [], unread: 0 }),
     )
-    await mount(<Letters user={me} onBack={() => undefined} />)
+    await mount(<Letters user={me} />)
     await act(async () => (container.querySelector('.letter-head') as HTMLButtonElement).click())
     expect(container.textContent).not.toContain('AI voice')
     await act(async () => button('Read it to me')!.click())
@@ -142,7 +142,7 @@ describe('Letters', () => {
 
   it('shows family to write to and an empty inbox', async () => {
     setCareFetcher(async () => json(200, { inbox: [], sent: [], unread: 0 }))
-    await mount(<Letters user={me} onBack={() => undefined} />)
+    await mount(<Letters user={me} />)
     expect(container.textContent).toContain('No letters yet')
     await act(async () => button('Write a letter')!.click())
     await flush()
@@ -165,7 +165,7 @@ describe('Letters', () => {
     )
     vi.spyOn(Recorder.prototype, 'close').mockImplementation(() => undefined)
     vi.spyOn(Recorder.prototype, 'cancel').mockImplementation(() => undefined)
-    await mount(<Letters user={me} onBack={() => undefined} />)
+    await mount(<Letters user={me} />)
     await act(async () => button('Write a letter')!.click())
     await flush()
     await act(async () => (container.querySelector('.letter-to-chip') as HTMLButtonElement).click())
@@ -188,7 +188,7 @@ describe('Letters', () => {
 
   it('shows a friendly error when the list fails', async () => {
     setCareFetcher(async () => json(500, { error: { code: 'internal', message: 'boom' } }))
-    await mount(<Letters user={me} onBack={() => undefined} />)
+    await mount(<Letters user={me} />)
     expect(container.querySelector('.notice')).not.toBeNull()
   })
 })

@@ -269,7 +269,7 @@ export function FamilyNext({
                 <h2 className="h2" id="family-next-title">
                   {wish.text}
                 </h2>
-                <p className="muted">Send a warm wish, in their language and your voice.</p>
+                <p className="muted">Send a warm wish in their language.</p>
               </div>
             </div>
             <div className="btn-row">
@@ -404,7 +404,7 @@ export function FamilyCircle({
                       <strong className="family-name">
                         {m.displayName}
                         {m.unreadNotes > 0 && (
-                          <span className="unread-badge" role="img" aria-label={`${m.unreadNotes} new voice notes`}>
+                          <span className="unread-badge" role="img" aria-label={`${m.unreadNotes} new voice ${m.unreadNotes === 1 ? 'note' : 'notes'}`}>
                             {m.unreadNotes}
                           </span>
                         )}

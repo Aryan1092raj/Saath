@@ -3,7 +3,6 @@
 #   fly volumes create saath_data --region sin --size 1 --config deploy/fly.toml
 #   fly secrets set SARVAM_API_KEY=... --config deploy/fly.toml
 #   fly deploy . --config deploy/fly.toml --dockerfile Dockerfile --ha=false
-# Full steps: deploy/README.md
 
 app = "saath"                 # must match the app you created; names are global on Fly
 primary_region = "sin"        # Singapore

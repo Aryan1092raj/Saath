@@ -109,6 +109,7 @@ MEMORY_SYSTEM = (
     "take no side. If little was said, one short sentence is the right length, with no reason guessed.\n\n"
     "Each question is one relative asking another, next time, how something from this call turned out. Put it "
     "to the person whose news it is: the one who has the pain, is waiting for the leave, or began the course. "
+    "Everyone from the call reads these, so never ask one of them what another decided or did: ask that person. "
     "Name the thing itself, since a question that would fit any call is wasted. Assume nothing has happened "
     "since. After a quarrel, ask something that opens the door without reopening the argument."
     " Never guess whether someone is a man or a woman. Use their name, or 'they'."

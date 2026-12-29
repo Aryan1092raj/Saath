@@ -224,6 +224,18 @@ def test_bad_threshold_env_falls_back(monkeypatch):
     assert care.threshold() == 0.3
 
 
+def test_a_promise_to_call_is_quoted():
+    from app.care import pick_evidence
+
+    def turn(turn_id, speaker, transcript, translation):
+        return {"id": turn_id, "speaker_id": speaker, "transcript": transcript, "translation": translation}
+
+    turns = [turn(1, 2, "खाना खाया?", "Did you eat?"),
+             turn(2, 1, "I ate dal and rice.", "मैंने दाल चावल खाया।"),
+             turn(3, 1, "I will call you on Sunday evening.", "मैं रविवार शाम को आपको फोन करूंगा।")]
+    assert pick_evidence("follow_up", turns, 1) == 3
+
+
 def test_interpret_clamps_and_ignores_junk():
     from app.care import interpret
 

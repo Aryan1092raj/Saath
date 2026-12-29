@@ -1,6 +1,6 @@
 /**
  * Client for voice wishes (festivals, birthdays, "just because") and family dates.
- * See "Voice wishes" in docs/CONTRACT.md. Shapes are normalised, so an odd field
+ * Shapes are normalised, so an odd field
  * never breaks a screen.
  */
 import { ApiError, parseError, type Id, type User } from './api'

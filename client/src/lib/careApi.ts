@@ -1,6 +1,6 @@
 /**
  * Client for care notes (Sarvam Prism after each call) and voice letters (Sarvam
- * Dictate). See "Care notes" and "Voice letters" in docs/CONTRACT.md.
+ * Dictate).
  * Every shape is normalised, so an odd field never breaks a screen.
  */
 import { ApiError, parseError, type Id, type User } from './api'

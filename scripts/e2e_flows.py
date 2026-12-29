@@ -3,7 +3,7 @@
     backend/.venv/bin/python scripts/e2e_flows.py                      # http://127.0.0.1:8000
     backend/.venv/bin/python scripts/e2e_flows.py --url http://localhost:8030
 
-Start the server with SARVAM_FAKE=1 first (see docs/RUNNING.md): the checks expect the
+Start the server with SARVAM_FAKE=1 first (see Setup in README.md): the checks expect the
 offline fake provider, so no credit is spent. Against a server with a real key the script
 still runs, but checks that need fake output (live mode, care notes) are skipped.
 
@@ -901,7 +901,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         api.http.get("/api/health")
     except httpx.HTTPError as exc:
-        print(f"Cannot reach {args.url}: {exc}. Start the server first (see docs/RUNNING.md).")
+        print(f"Cannot reach {args.url}: {exc}. Start the server first (see Setup in README.md).")
         return 2
 
     f = Flows(api, args.verbose)

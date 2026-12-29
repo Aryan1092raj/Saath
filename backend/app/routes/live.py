@@ -1,7 +1,7 @@
 """Live mode socket: hands-free talking with Saaras v4 realtime speech to text.
 
 ``GET /ws/live/{code}?token=`` (WebSocket; ``user_id`` is optional and must match). See app/live_session.py for frames
-and events, and docs/CONTRACT.md ("Live mode").
+and events.
 """
 
 from __future__ import annotations

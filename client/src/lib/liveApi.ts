@@ -1,5 +1,5 @@
 /**
- * Live mode socket (`/ws/live/{code}?user_id=&token=`, see docs/CONTRACT.md "Live mode").
+ * Live mode socket (`/ws/live/{code}?user_id=&token=`).
  * Sends `{type:"start"}` on open, then raw PCM16 frames as binary; `stop()` asks
  * the server to finish the last sentence and close. Reconnects with backoff
  * when the connection drops, but not when the server ended live mode on purpose.

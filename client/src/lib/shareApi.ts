@@ -1,6 +1,5 @@
 /**
- * Client for the photo-sharing, spoken-recap and Roman-caption endpoints
- * (see "Share, recap, captions" in docs/CONTRACT.md). Kept apart from api.ts.
+ * Client for the photo-sharing, spoken-recap and Roman-caption endpoints. Kept apart from api.ts.
  */
 import { ApiError, parseError, type Id, type Turn } from './api'
 import { authInit, noteStatus } from './session'

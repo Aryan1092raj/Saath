@@ -1,6 +1,6 @@
 /**
- * Client for the grandparent features: easy mode, weekly call plans, and ringing
- * (see "Easy mode, plans and ringing" in docs/CONTRACT.md). Also the pure time math
+ * Client for the grandparent features: easy mode, weekly call plans, and ringing.
+ * Also the pure time math
  * behind call reminders, so it can be tested with fake clocks.
  */
 import { ApiError, api, parseError, type Id, type User } from './api'

@@ -1,7 +1,7 @@
 # VPS overlay: Caddy terminates HTTPS and proxies to the app; the app port is
 # published on 127.0.0.1 only. Run from the repo root:
 #   docker compose -f docker-compose.yml -f deploy/docker-compose.vps.yml up -d --build
-# Needs SAATH_DOMAIN (and SARVAM_API_KEY) in .env. Steps: deploy/README.md
+# Needs SAATH_DOMAIN (and SARVAM_API_KEY) in .env.
 services:
   saath:
     ports: !override

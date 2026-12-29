@@ -2,7 +2,7 @@
 # Build:  docker build -t saath .
 # Run:    docker run -p 8000:8000 --env-file .env saath
 # Or:     docker compose up --build   (serves on http://localhost:8030)
-# Hosting (Render, Railway, Fly, a VPS): deploy/README.md
+# Hosting files (Azure, Cloudflare, Render, Fly, a VPS): deploy/
 
 # ---------- stage 1: build the client ----------
 FROM node:22-slim AS client

@@ -1,6 +1,6 @@
 /**
  * Client for the family memory book: a month-by-month timeline of everything shared,
- * and the cached "This month with Nani" recap. See "Memory book" in docs/CONTRACT.md.
+ * and the cached "This month with Nani" recap.
  * Uses the same request plumbing (and test hook) as wishesApi.
  */
 import { ApiError, type Id, type User } from './api'

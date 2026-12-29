@@ -13,7 +13,7 @@ Language Identification, Instant Voice Cloning (create + speak + delete, only wi
 Sarvam Prism, Sarvam Dictate, Sarvam Vision (Document AI, on a PNG drawn here) and
 Saaras v4 realtime (connect, 1 s of silence, close).
 
-Prices come from the docs/RESEARCH.md table (Dec 2026). Characters, seconds and tokens
+Prices come from Sarvam's price list (Dec 2026). Characters, seconds and tokens
 are counted locally; Sarvam's dashboard is the final word on what was charged.
 """
 
@@ -34,7 +34,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-# ₹ per unit, from docs/RESEARCH.md ("Products cheat sheet").
+# ₹ per unit, from Sarvam's price list.
 PRICES = {
     "chars_tts": 2.0 / 1000,          # Bulbul v4 Flash
     "chars_clone": 2.0 / 1000,        # Instant Voice Cloning (speech)

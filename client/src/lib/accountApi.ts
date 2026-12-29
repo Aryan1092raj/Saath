@@ -1,6 +1,6 @@
 /**
  * Settings and privacy: who is signed in, where, signing out, deleting a cloned voice,
- * downloading your data and deleting your account. See "Sessions" in docs/CONTRACT.md.
+ * downloading your data and deleting your account.
  */
 import { ApiError, parseError, type Id, type User } from './api'
 import { authInit, clearSession, noteStatus } from './session'

@@ -1,5 +1,5 @@
 /**
- * Typed client for the Saath backend (see docs/CONTRACT.md). All calls go to
+ * Typed client for the Saath backend. All calls go to
  * our own server and the browser never holds a key. Only DostLive talks to Sarvam itself.
  */
 import type { LangCode } from './languages'

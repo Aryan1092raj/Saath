@@ -1,5 +1,5 @@
 /**
- * Client for "Find a time" (see "Find a time" in docs/CONTRACT.md), and the pure maths
+ * Client for "Find a time", and the pure maths
  * that lays UTC slots out as days and times in the viewer's own zone.
  */
 import type { Id } from './api'

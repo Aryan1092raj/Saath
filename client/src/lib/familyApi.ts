@@ -1,6 +1,6 @@
 /**
  * Client for the family features: family circle, nicknames, weekly streak with
- * nudges, and translated voice notes (see "Family" in docs/CONTRACT.md).
+ * nudges, and translated voice notes.
  * Shapes are normalised so a missing or odd field never breaks Home.
  */
 import { ApiError, parseError, type Id, type User } from './api'

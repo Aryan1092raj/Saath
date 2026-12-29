@@ -199,7 +199,7 @@ export const FAQ: FaqSection[] = [
         id: 'wishes',
         q: 'How do wishes work?',
         a: [
-          'Open Wishes, pick someone and an occasion, like a birthday or Pongal. Saath writes a short wish from your recent calls, puts it in their language and reads it in your voice. You can change the tone, edit it or write it again before you send it. It arrives in their voice notes.',
+          'Open Wishes, pick someone and an occasion, like a birthday or Pongal. Saath writes a short wish from your recent calls, puts it in their language and reads it out, in your voice if you set it up. You can change the tone, edit it or write it again before you send it. It arrives in their voice notes.',
           'Add birthdays and anniversaries under Birthdays. Home then shows what is coming up.',
         ],
       },

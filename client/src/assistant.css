@@ -47,6 +47,29 @@
   }
 }
 
+/* Below 768px the floating button slides away while scrolling down and leaves space below the footer. */
+@media (max-width: 767px) {
+  .assistant-open {
+    transition: transform 220ms ease, opacity 220ms ease;
+  }
+
+  .assistant-open.is-away:not(:focus-visible) {
+    transform: translateY(calc(100% + 96px));
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .app:has(.assistant-open) .footer {
+    padding-bottom: 76px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assistant-open {
+    transition: none;
+  }
+}
+
 .assistant {
   display: flex;
   flex-direction: column;

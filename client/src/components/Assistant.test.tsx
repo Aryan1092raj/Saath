@@ -99,4 +99,48 @@ describe('Assistant', () => {
     expect(box.textContent).toContain('Sent to Nani.')
     expect(box.querySelector('textarea')).toBeNull()
   })
+
+  it('slides away on scroll down on narrow screens and returns on scroll up or pause at an edge', async () => {
+    vi.useFakeTimers()
+    const origMatchMedia = window.matchMedia
+    window.matchMedia = vi.fn().mockReturnValue({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }) as unknown as typeof window.matchMedia
+    Object.defineProperty(window, 'innerHeight', { value: 600, configurable: true })
+    Object.defineProperty(document.documentElement, 'scrollHeight', { value: 2000, configurable: true })
+    Object.defineProperty(window, 'scrollY', { value: 0, writable: true, configurable: true })
+    try {
+      await show()
+      const btn = button('Ask Saath')!
+      expect(btn.classList.contains('is-away')).toBe(false)
+
+      await act(async () => {
+        Object.defineProperty(window, 'scrollY', { value: 300, writable: true, configurable: true })
+        window.dispatchEvent(new Event('scroll'))
+      })
+      expect(btn.classList.contains('is-away')).toBe(true)
+
+      await act(async () => {
+        Object.defineProperty(window, 'scrollY', { value: 200, writable: true, configurable: true })
+        window.dispatchEvent(new Event('scroll'))
+      })
+      expect(btn.classList.contains('is-away')).toBe(false)
+
+      // Reach the bottom scrolling down: hidden while moving, back after 1s paused at the bottom.
+      await act(async () => {
+        Object.defineProperty(window, 'scrollY', { value: 1400, writable: true, configurable: true })
+        window.dispatchEvent(new Event('scroll'))
+      })
+      expect(btn.classList.contains('is-away')).toBe(true)
+      await act(async () => {
+        vi.advanceTimersByTime(1000)
+      })
+      expect(btn.classList.contains('is-away')).toBe(false)
+    } finally {
+      window.matchMedia = origMatchMedia
+      vi.useRealTimers()
+    }
+  })
 })

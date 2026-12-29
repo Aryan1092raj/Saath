@@ -32,6 +32,7 @@ export function Assistant({
 }) {
   const [enabled, setEnabled] = useState(false)
   const [open, setOpen] = useState(false)
+  const [away, setAway] = useState(false)
   const [log, setLog] = useState<Said[]>([])
   const [text, setText] = useState('')
   const [pending, setPending] = useState<Pending | null>(null)
@@ -170,10 +171,49 @@ export function Assistant({
 
   useJugnu(open ? { perch: '.assistant-seat', mood: recording ? 'listening' : busy ? 'thinking' : 'idle' } : null)
 
+  useEffect(() => {
+    if (open) {
+      setAway(false)
+      return
+    }
+    const mq = window.matchMedia?.('(max-width: 767px)')
+    let lastY = window.scrollY
+    let timer: number | undefined
+    const atEdge = () =>
+      window.scrollY <= 16 || window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 24
+    const onScroll = () => {
+      if (mq && !mq.matches) {
+        setAway(false)
+        return
+      }
+      const y = window.scrollY
+      if (y <= 16) setAway(false)
+      else if (y > lastY + 4) setAway(true)
+      else if (y < lastY - 4) setAway(false)
+      lastY = y
+      window.clearTimeout(timer)
+      if (atEdge()) {
+        timer = window.setTimeout(() => {
+          if (atEdge()) setAway(false)
+        }, 1000)
+      }
+    }
+    const onChange = () => {
+      if (mq && !mq.matches) setAway(false)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    mq?.addEventListener?.('change', onChange)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      mq?.removeEventListener?.('change', onChange)
+      window.clearTimeout(timer)
+    }
+  }, [open])
+
   if (!enabled) return null
   if (!open)
     return (
-      <button ref={opener} type="button" className="assistant-open" onClick={() => setOpen(true)}>
+      <button ref={opener} type="button" className={`assistant-open${away ? ' is-away' : ''}`} onClick={() => setOpen(true)}>
         <SparkIcon width={20} height={20} /> <span>Ask Saath</span>
       </button>
     )

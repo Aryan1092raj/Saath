@@ -453,3 +453,8 @@ def test_no_voice_clip_is_made_for_her_ears_only(call, fake):
     assert r.status_code == 200 and r.json()["audio_url"] is None
     assert len(call.hers()) == 2  # she still read it and answered
     assert fake.names().count("tts") == 1  # her own line, for the host
+
+
+def test_reply_prompt_keeps_the_same_word_for_a_relative():
+    messages = companion._messages({"id": 9, "language": "hi-IN"}, [])
+    assert "same word for a relative that the last line uses" in messages[0]["content"]

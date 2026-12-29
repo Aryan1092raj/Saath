@@ -116,9 +116,10 @@ MEMORY_SYSTEM = (
 )
 
 
-def build_memory_prompt(turns: list[dict], users: dict[int, dict]) -> list[dict]:
+def build_memory_prompt(turns: list[dict], users: dict[int, dict], companions: set[int] = frozenset()) -> list[dict]:
     """The call memory request. What was said goes inside <transcript> tags (neutralized);
-    a long call keeps its first lines and its newest lines, with the middle cut."""
+    a long call keeps its first lines and its newest lines, with the middle cut.
+    ``companions`` are the AI friends in the call (Dost), who have no news to ask about."""
     lines = []
     for t in turns:
         name = users.get(t["speaker_id"], {}).get("name", "Someone")
@@ -135,6 +136,18 @@ def build_memory_prompt(turns: list[dict], users: dict[int, dict]) -> list[dict]
     people = ", ".join(
         f"{guard.neutralize(u['name'])} speaks {LANGUAGES.get(u['language'], u['language'])}" for u in users.values()
     )
+    who = f"{_count_words(len(users))} family members talked on a call."
+    about_ai = ""
+    if ai := " and ".join(guard.neutralize(u["name"]) for uid, u in users.items() if uid in companions):
+        human = " and ".join(guard.neutralize(u["name"]) for uid, u in users.items() if uid not in companions)
+        who = f"{human} talked with {ai}, an AI friend inside the app."
+        about_ai = (
+            f"{ai} is not family and has no news. Never put a question to {ai}, and never ask whether its advice "
+            f"worked. Each question is one {human} can ask a relative they spoke about, and it starts with what "
+            "they call that relative, such as 'Nani, how is the garden?'. If they spoke about no relative, write "
+            f"one easy question for anyone at home. In the summary, put what {human} said about their own life "
+            f"and family before what {ai} suggested.\n"
+        )
     return [
         {
             "role": "system",
@@ -143,7 +156,7 @@ def build_memory_prompt(turns: list[dict], users: dict[int, dict]) -> list[dict]
         {
             "role": "user",
             "content": (
-                f"{_count_words(len(users))} family members talked on a call. {people}. "
+                f"{who} {people}. "
                 "Each line inside the transcript tags shows what was said and its translation.\n\n"
                 f"{guard.wrap('transcript', transcript)}\n\n"
                 "Reply with one JSON object and nothing else, with exactly these keys:\n"
@@ -151,7 +164,7 @@ def build_memory_prompt(turns: list[dict], users: dict[int, dict]) -> list[dict]
                 '"follow_ups": a list of up to 3 short questions for the next call, each about something said '
                 "in this one and naming the person it is put to. Cover each person's news before asking twice about one.\n"
                 '"mood": one plain English word for how the call felt, such as calm when nothing stands out.\n'
-                "Do not invent events."
+                f"{about_ai}Do not invent events."
             ),
         },
     ]
@@ -165,12 +178,14 @@ def save_missing_memories(db) -> None:
         db.save_call(code, memory["summary"], memory["follow_ups"], memory["mood"], True)
 
 
-async def write_memory(*, provider, turns: list[dict], users: dict[int, dict]) -> tuple[dict, bool, str | None]:
+async def write_memory(
+    *, provider, turns: list[dict], users: dict[int, dict], companions: set[int] = frozenset()
+) -> tuple[dict, bool, str | None]:
     """Ask Sarvam 105B for the call memory. Returns (memory, is_fallback, reason)."""
     if not turns:
         return fallback_memory(0), True, "no_turns"
     try:
-        raw = await run_in_threadpool(provider.chat_json, build_memory_prompt(turns, users), max_tokens=1600)
+        raw = await run_in_threadpool(provider.chat_json, build_memory_prompt(turns, users, companions), max_tokens=1600)
     except Exception as exc:
         code = getattr(exc, "code", None)
         reason = code if code in SARVAM_STATUS else "upstream_error"

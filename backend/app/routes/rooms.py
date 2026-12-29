@@ -344,10 +344,11 @@ async def end_call(
 async def _finish_call(*, db: Database, sarvam, code: str, users: dict[int, dict]) -> None:
     """Write the call memory, then run the care check. Nobody waits for this on the call screen."""
     turns = db.list_turns(code)
-    memory, fallback, reason = await write_memory(provider=sarvam, turns=turns, users=users)
+    ai = companion_ids(db) & set(users)
+    memory, fallback, reason = await write_memory(provider=sarvam, turns=turns, users=users, companions=ai)
     if fallback and reason in ("upstream_error", "bad_model_output"):
         log.warning("call memory failed, trying once more: %s", reason)
-        memory, fallback, reason = await write_memory(provider=sarvam, turns=turns, users=users)
+        memory, fallback, reason = await write_memory(provider=sarvam, turns=turns, users=users, companions=ai)
     if fallback:
         log.info("call memory is the fallback one: %s", reason)
     summary = None if fallback else memory["summary"]

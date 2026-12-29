@@ -481,6 +481,11 @@ export function App() {
     }
   }, [user])
 
+  // A page opened by a plain link (#faq) starts at its top too, not where the last screen was scrolled.
+  useEffect(() => {
+    if (page) window.scrollTo({ top: 0 })
+  }, [page])
+
   const openPage = useCallback((p: Page) => {
     if (pageFromHash() === null) screenScroll.current = window.scrollY
     if (pageFromHash() !== p) {

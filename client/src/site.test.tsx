@@ -7,6 +7,7 @@ import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vite
 import eventsPy from '../../backend/app/routes/events.py?raw'
 import { App } from './App'
 import { loadRest } from './screens/later'
+import { SARVAM_PRODUCTS } from './screens/WelcomeLanding'
 import { setFetcher } from './lib/api'
 import { setAccountFetcher } from './lib/accountApi'
 import {
@@ -132,7 +133,8 @@ describe('privacy and terms', () => {
     window.history.replaceState(null, '', '/sarvam')
     await mount(<App />)
     expect(container.querySelector('.sarvam-page h1')?.textContent).toBe('How Saath uses Sarvam')
-    expect(container.querySelectorAll('.sarvam-list li')).toHaveLength(13)
+    const shown = Array.from(container.querySelectorAll('.sarvam-list li strong')).map((el) => el.textContent)
+    expect([...shown].sort()).toEqual(SARVAM_PRODUCTS.map((p) => p.name).sort())
     expect(document.title).toBe('How Saath uses Sarvam · Saath')
   })
 

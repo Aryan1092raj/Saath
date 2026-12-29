@@ -1,6 +1,6 @@
 import type { ComponentProps, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import { LANGUAGES, htmlLang } from '../lib/languages'
-import { ArrowIcon, MicIcon, NoteIcon, ShieldIcon, SparkIcon, SpeakerIcon, TranslateIcon, WaveIcon } from '../components/Icons'
+import { ArrowIcon, MemoryIcon, MicIcon, PhoneIcon, ShieldIcon, SparkIcon, SpeakerIcon, TranslateIcon } from '../components/Icons'
 import { TurnDiagram } from '../components/TurnDiagram'
 import { Answer } from './Faq'
 import { FAQ } from './faqData'
@@ -32,14 +32,14 @@ export const FEATURES: { title: string; text: string; icon: ReactNode }[] = [
     icon: <ShieldIcon />,
   },
   {
-    title: 'Live translated calls',
-    text: 'Talk in your language and hear each other’s words translated live.',
-    icon: <WaveIcon />,
+    title: 'It remembers the call',
+    text: 'Saath keeps what mattered and gives you one thing to ask next time.',
+    icon: <MemoryIcon />,
   },
   {
-    title: 'Translated voice notes',
-    text: 'Leave a voice note. Your family hears it in their language.',
-    icon: <NoteIcon />,
+    title: 'Easy mode for grandparents',
+    text: 'Very big text, four family buttons and one big Answer when you call.',
+    icon: <PhoneIcon />,
   },
   {
     title: 'Wishes in your voice',

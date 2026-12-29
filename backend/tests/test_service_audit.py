@@ -131,6 +131,16 @@ def test_care_state_and_memory_prompt_start_on_a_whole_line():
     assert convo.split("\n")[1].startswith(("Aryan (English): line", "Nani (English): line"))
 
 
+def test_a_call_with_dost_asks_about_family_not_dost():
+    users = {1: USERS[1], 9: {"id": 9, "name": "Dost (AI)", "language": "hi-IN"}}
+    turns = [{**t, "speaker_id": 1 if t["speaker_id"] == 1 else 9} for t in long_call(2)]
+    prompt = build_memory_prompt(turns, users, {9})[1]["content"]
+    assert prompt.startswith("Aryan talked with Dost (AI), an AI friend inside the app.")
+    assert "Never put a question to Dost (AI)" in prompt and "Aryan can ask a relative" in prompt
+    assert prompt.rstrip().endswith("Do not invent events.")
+    assert "Never put a question to" not in build_memory_prompt(long_call(2), USERS)[1]["content"]
+
+
 class ChatStub:
     def __init__(self, answer):
         self.answer = answer

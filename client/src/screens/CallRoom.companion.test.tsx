@@ -82,9 +82,9 @@ afterEach(() => {
   setShareFetcher((...a) => fetch(...a))
 })
 
-async function renderCall() {
+async function renderCall(withCompanion?: 'hi-IN' | 'ta-IN') {
   await act(async () => {
-    root.render(<CallRoom user={ME} code="FAM234" starters={[]} onEnded={() => {}} onLeave={() => {}} />)
+    root.render(<CallRoom user={ME} code="FAM234" withCompanion={withCompanion} starters={[]} onEnded={() => {}} onLeave={() => {}} />)
   })
   await flush()
 }
@@ -120,6 +120,22 @@ describe('Dost (AI) on the waiting screen', () => {
     await flush()
     expect(container.querySelector('.call-notes')?.textContent).toContain('Someone just joined your call')
     expect(button('Talk to Dost')!.disabled).toBe(false)
+  })
+
+  it('shows Dost is joining and hides the invite block in demo calls', async () => {
+    invite = async () => json(200, together)
+    await renderCall('hi-IN')
+    expect(container.querySelector('.call-title strong')?.textContent).toBe('Dost is joining')
+    expect(container.textContent).not.toContain('Waiting for family')
+    expect(container.textContent).not.toContain('Invite family')
+    expect(button('Share link')).toBeUndefined()
+  })
+
+  it('keeps Waiting for family and the invite block in a normal call', async () => {
+    await renderCall()
+    expect(container.querySelector('.call-title strong')?.textContent).toBe('Waiting for family')
+    expect(container.textContent).toContain('Invite family')
+    expect(button('Share link')).toBeTruthy()
   })
 
   it('is only offered to the host', async () => {

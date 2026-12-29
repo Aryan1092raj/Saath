@@ -1090,7 +1090,7 @@ export function CallRoom({
     // A hint (a reply that failed, a turn someone missed) matters even with the mic off.
     if (hint) return hint
     if (!micOk) return 'Microphone is off. You can still listen.'
-    if (!partner) return 'Waiting for family. You can talk once they join.'
+    if (!partner) return withCompanion ? 'Dost is joining. You can talk once Dost is here.' : 'Waiting for family. You can talk once they join.'
     const keys = window.matchMedia?.('(pointer: fine)').matches ? ' (Space works too)' : ''
     return `Tap to talk, tap again to send${keys} · ${hearsLine}`
   })()
@@ -1177,7 +1177,7 @@ export function CallRoom({
         </div>
         <div className="call-title">
           <strong>
-            {isGroup ? `You, ${listNames(others.map((o) => o.name))}` : partner ? `You & ${partner.name}` : 'Waiting for family'}
+            {isGroup ? `You, ${listNames(others.map((o) => o.name))}` : partner ? `You & ${partner.name}` : withCompanion ? 'Dost is joining' : 'Waiting for family'}
           </strong>
           <span>
             <span lang={htmlLang(user.language)}>{nativeName(user.language)}</span>
@@ -1301,6 +1301,13 @@ export function CallRoom({
                     )}
                   </p>
                 )}
+              </>
+            ) : withCompanion ? (
+              <>
+                <p className="feed-title">
+                  Dost is <em className="them">joining</em>
+                </p>
+                <p className="muted">Dost is an AI companion. Your call starts as soon as Dost arrives.</p>
               </>
             ) : (
               <>

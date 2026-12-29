@@ -7,7 +7,9 @@ A translator app gives you a stranger's voice. Saath keeps yours.
 Sarvam Year-End Hackathon · Track: **Call Family More** · Solo build by **Aryan Raj**
 
 - Live app: https://saath.llm-atlas.workers.dev
-- Demo video (2 minutes 47 seconds, with subtitles): https://saath.llm-atlas.workers.dev/demo.mp4
+- Demo video (1 minute 32 seconds, with captions): https://saath.llm-atlas.workers.dev/demo.mp4
+
+![A translated call: Nani types in Tamil and Aryan hears English](docs/screenshots/live-call.jpg)
 
 ## Try it alone in one minute
 

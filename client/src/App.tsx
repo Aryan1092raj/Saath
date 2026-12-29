@@ -59,7 +59,7 @@ import { Jugnu, jugnuOpen } from './components/Jugnu'
 import { isLowEnd } from './three/support'
 import { OutgoingRing } from './components/OutgoingRing'
 import { EasyOffer } from './components/EasyOffer'
-import { applyEasy, loadEasy, saveEasy, type Ring } from './lib/elderApi'
+import { applyEasy, callAndRing, loadEasy, saveEasy, type Ring } from './lib/elderApi'
 import './easy.css'
 import { isKnownPath, pageFromLocation, pageInPath, screenFromPath, SCREEN_PATHS, type AddressedScreen, type Page } from './lib/routes'
 import { track } from './lib/analytics'
@@ -917,6 +917,7 @@ export function App() {
                   setScreen({ name: 'contacts' })
                 }}
                 onEnterCall={(code) => setScreen({ name: 'call', code })}
+                onRinging={onRinging}
                 onHome={() => setScreen({ name: 'home' })}
                 onRecordNote={(to) => setScreen({ name: 'record-note', to, from: 'family' })}
                 onOpenCare={() => setScreen({ name: 'care' })}
@@ -1014,9 +1015,14 @@ export function App() {
                 userId={screen.userId}
                 onHome={() => setScreen({ name: 'home' })}
                 onStart={user?.name === 'Guest' ? () => signedOut(null) : undefined}
-                onCallAgain={async () => {
+                onCallAgain={async (to) => {
                   if (!user) return setScreen({ name: 'home' })
-                  // A fresh room: the call screen shows its invite link to send them.
+                  // A fresh room. One person is rung; otherwise the call screen shows the invite link.
+                  if (to) {
+                    const { code, ring } = await callAndRing(user.id, to.id)
+                    if (ring) onRinging(ring, to.name)
+                    return setScreen({ name: 'call', code })
+                  }
                   const { code } = await api.createRoom(user.id)
                   setScreen({ name: 'call', code })
                 }}

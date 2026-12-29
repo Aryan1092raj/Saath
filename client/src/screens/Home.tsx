@@ -7,14 +7,14 @@ import { familyTimeApi } from '../lib/familyTimeApi'
 import { CareChip, carePeople } from '../components/CareDot'
 import { LANGUAGES, htmlLang, nativeName, type LangCode } from '../lib/languages'
 import { FamilyConstellation } from '../components/FamilyConstellation'
-import { prefersReducedMotion, useReducedMotion } from '../three/support'
+import { useReducedMotion } from '../three/support'
 import { Notice } from '../components/Notice'
 import { ArrowIcon, CheckIcon, CopyIcon, MemoryIcon, NoteIcon, PhoneIcon, ShareIcon, ShieldIcon, SparkIcon } from '../components/Icons'
 import { NextCall } from '../components/NextCall'
 import { WeekPlanCard } from '../components/WeekPlanCard'
 import { Bone, SkeletonGroup } from '../components/Skeleton'
 import { ContactRequests } from '../components/ContactRequests'
-import type { Ring } from '../lib/elderApi'
+import { callAndRing, type Ring } from '../lib/elderApi'
 import '../family.css'
 
 const GREETING: Record<LangCode, string> = {
@@ -94,7 +94,7 @@ export function Home({
   onOpenFamily?: (id?: string) => void
   /** Opens planned calls. The next-call line shows either way. */
   onOpenSchedules?: () => void
-  /** A ring this screen started (a missed planned call), for the "Ringing…" banner. */
+  /** A ring this screen started, for the "Ringing…" banner. */
   onRinging?: (ring: Ring, name: string) => void
   /** Opens one of the things to do between calls. The block is hidden when not given. */
   onOpen?: (screen: (typeof BETWEEN_CALLS)[number]['screen'] | 'family-time') => void
@@ -117,11 +117,9 @@ export function Home({
   const [care, setCare] = useState<UserCare | null>(null)
   const careByPerson = useMemo(() => carePeople(care), [care])
   const careCount = care?.openCount ?? 0
-  const [createdFor, setCreatedFor] = useState<string | null>(null)
   const [callingId, setCallingId] = useState<string | null>(null)
   // Which family member is lit up in the constellation (visual only).
   const [litId, setLitId] = useState<string | null>(null)
-  const callCardRef = useRef<HTMLDivElement>(null)
   // The person you haven't called for the longest.
   const callFirst = family?.length ? [...family].sort((a, b) => (b.daysSince ?? 0) - (a.daysSince ?? 0))[0] : null
   const shown = family?.find((m) => String(m.user.id) === litId) ?? callFirst
@@ -165,7 +163,6 @@ export function Home({
   const start = async () => {
     setCreating(true)
     setError(null)
-    setCreatedFor(null)
     try {
       const { code } = await api.createRoom(user.id)
       setCreated(code)
@@ -176,19 +173,16 @@ export function Home({
     }
   }
 
-  /** One tap: open a room for this person and show the code to send them. */
+  /** One tap: open a room, ring them and go in. The call screen shows the code if they can't pick up. */
   const callAgain = async (who: { user: User; displayName: string }) => {
-    const key = String(who.user.id)
-    setCallingId(key)
+    setCallingId(String(who.user.id))
     setError(null)
     try {
-      const { code } = await api.createRoom(user.id)
-      setCreated(code)
-      setCreatedFor(who.displayName)
-      callCardRef.current?.scrollIntoView?.({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' })
+      const { code, ring } = await callAndRing(user.id, who.user.id)
+      if (ring) onRinging?.(ring, who.displayName)
+      onEnterCall(code)
     } catch (err) {
       setError(describeError(err))
-    } finally {
       setCallingId(null)
     }
   }
@@ -207,7 +201,7 @@ export function Home({
 
   const share = async () => {
     if (!created) return
-    const text = `${createdFor ? `${createdFor}, join` : 'Join'} me on Saath. We can talk in our own languages. Code: ${created}`
+    const text = `Join me on Saath. We can talk in our own languages. Code: ${created}`
     if (navigator.share) {
       try {
         await navigator.share({ title: 'Saath call', text, url: shareLink(created) })
@@ -261,14 +255,18 @@ export function Home({
 
         <ContactRequests />
 
-        <div className="card call-card rise" style={{ ['--d' as string]: '0.08s' }} ref={callCardRef}>
+        <div className="card call-card rise" style={{ ['--d' as string]: '0.08s' }}>
           <div className="call-card-inner">
             {!created ? (
               <div className="call-start">
                 <div className="card-title">
                   <h2 className="h2">Start a call</h2>
                 </div>
-                <p className="muted">You'll get a short code. Send it to Nani, Papa, anyone. They join from their phone.</p>
+                <p className="muted">
+                  {callFirst
+                    ? `Ring ${callFirst.displayName}, or start a call and send the code to anyone.`
+                    : "You'll get a short code. Send it to Nani, Papa, anyone. They join from their phone."}
+                </p>
                 {family === null && !familyFailed && (
                   <SkeletonGroup label="Loading your family…" className="home-family-loading">
                     <Bone h="48px" />
@@ -291,14 +289,10 @@ export function Home({
             ) : (
               <div className="call-start" aria-live="polite">
                 <div className="card-title">
-                  <h2 className="h2">{createdFor ? `Call ${createdFor}` : 'Your call code'}</h2>
+                  <h2 className="h2">Your call code</h2>
                 </div>
                 <div className="code-big">{created}</div>
-                <p className="faint">
-                  {createdFor
-                    ? `Send ${createdFor} the link, or read the code out on the phone`
-                    : 'Share the link, or read the code out on the phone'}
-                </p>
+                <p className="faint">Share the link, or read the code out on the phone</p>
                 <div className="btn-row">
                   <button className="btn btn-ghost" onClick={copy}>
                     {copied ? <CheckIcon /> : <CopyIcon />} {copied ? 'Copied' : 'Copy link'}

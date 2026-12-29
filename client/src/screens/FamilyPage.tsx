@@ -2,6 +2,7 @@ import { questionsForOthers } from '../lib/questions'
 import { useEffect, useMemo, useState } from 'react'
 import { api, describeError, type User } from '../lib/api'
 import { careApi, type UserCare } from '../lib/careApi'
+import { callAndRing, type Ring } from '../lib/elderApi'
 import { familyApi, type FamilyMember, type NoteTarget, type Streak } from '../lib/familyApi'
 import { groupUpcoming, wishesApi, type Upcoming } from '../lib/wishesApi'
 import { carePeople } from '../components/CareDot'
@@ -22,6 +23,7 @@ export function FamilyPage({
   onInviteUsed,
   onContactLink,
   onEnterCall,
+  onRinging,
   onHome,
   onRecordNote,
   onOpenCare,
@@ -36,6 +38,8 @@ export function FamilyPage({
   onInviteUsed?: () => void
   onContactLink?: (target: string) => void
   onEnterCall: (code: string) => void
+  /** A ring this screen started, for the "Ringing…" banner. */
+  onRinging?: (ring: Ring, name: string) => void
   onHome: () => void
   onRecordNote: (to: NoteTarget) => void
   onOpenCare: () => void
@@ -90,12 +94,13 @@ export function FamilyPage({
     card?.querySelector<HTMLButtonElement>('.family-actions button')?.focus({ preventScroll: true })
   }, [loaded, focusId])
 
-  /** One tap: open a room and go in; the call screen shows the code to send them. */
-  const call = async (who: { user: User }) => {
+  /** One tap: open a room, ring them and go in. The call screen shows the code if they can't pick up. */
+  const call = async (who: { user: User; displayName: string }) => {
     setCallingId(String(who.user.id))
     setError(null)
     try {
-      const { code } = await api.createRoom(user.id)
+      const { code, ring } = await callAndRing(user.id, who.user.id)
+      if (ring) onRinging?.(ring, who.displayName)
       onEnterCall(code)
     } catch (err) {
       setError(describeError(err))

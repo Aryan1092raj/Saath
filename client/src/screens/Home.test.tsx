@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setFetcher, type User } from '../lib/api'
 import { setFamilyFetcher } from '../lib/familyApi'
 import { setCareFetcher } from '../lib/careApi'
+import { setElderFetcher } from '../lib/elderApi'
 import { FamilyPage } from './FamilyPage'
 import { History } from './History'
 import { Home } from './Home'
@@ -120,6 +121,7 @@ afterEach(() => {
   container.remove()
   setFamilyFetcher((...args) => fetch(...args))
   setCareFetcher((...args) => fetch(...args))
+  setElderFetcher((...args) => fetch(...args))
   vi.unstubAllGlobals()
 })
 
@@ -233,6 +235,39 @@ describe('Home and Family pages', () => {
     await act(async () => callNani.click())
     await flush()
     expect(onEnterCall).toHaveBeenCalledWith('NANI23')
+  })
+
+  it('rings the person from Home and from Family, then goes into the call', async () => {
+    const rung: unknown[] = []
+    setElderFetcher(async (url, init) => {
+      if (String(url) !== '/api/rings') return json(200, { schedules: [] })
+      rung.push(JSON.parse(String(init?.body)))
+      return json(201, { id: 11, status: 'ringing', room_code: 'NANI23', caller: me, callee: nani, display_name: 'Nani', seconds_left: 60 })
+    })
+    setFamilyFetcher(async (url) => {
+      const u = String(url)
+      if (u.includes('/family')) return json(200, familyBody)
+      if (u.includes('/streak')) return json(200, { ...streakBody, nudges: [] })
+      return json(200, { inbox: [], sent: [], unread: 0 })
+    })
+    const onEnterCall = vi.fn()
+    const onRinging = vi.fn()
+
+    await mount(<Home {...homeProps} onEnterCall={onEnterCall} onRinging={onRinging} />)
+    await flush()
+    await act(async () => button('Call Nani')!.click())
+    await flush()
+    expect(rung).toEqual([{ to_user_id: 2, room_code: 'NANI23' }])
+    expect(onRinging).toHaveBeenLastCalledWith(expect.objectContaining({ id: 11 }), 'Nani')
+    expect(onEnterCall).toHaveBeenLastCalledWith('NANI23')
+
+    await mount(<FamilyPage {...familyProps} onEnterCall={onEnterCall} onRinging={onRinging} />)
+    await flush()
+    await act(async () => (container.querySelector('#member-2 .family-call') as HTMLButtonElement).click())
+    await flush()
+    expect(rung).toHaveLength(2)
+    expect(onRinging).toHaveBeenCalledTimes(2)
+    expect(onEnterCall).toHaveBeenCalledTimes(2)
   })
 
   it('renames someone with a nickname', async () => {

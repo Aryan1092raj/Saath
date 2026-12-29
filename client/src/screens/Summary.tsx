@@ -74,8 +74,8 @@ export function Summary({
 }: {
   partnerName: string | null
   onHome: () => void
-  /** Opens a new call (a fresh room and its invite link). May fail, e.g. offline. */
-  onCallAgain: () => void | Promise<void>
+  /** Opens a new call, ringing the person when the last one was with one person. May fail, e.g. offline. */
+  onCallAgain: (to?: { id: Id; name: string }) => void | Promise<void>
   /** Plans a weekly call with the person this call was with. */
   onPlanNext?: (withId: Id) => void
   /** Room and user for the recap; falls back to the call this tab last opened. */
@@ -95,7 +95,7 @@ export function Summary({
     setCalling(true)
     setCallError(null)
     try {
-      await onCallAgain()
+      await onCallAgain(partner ? { id: partner.user.id, name: partner.displayName } : undefined)
     } catch (err) {
       setCallError(describeError(err))
       setCalling(false)

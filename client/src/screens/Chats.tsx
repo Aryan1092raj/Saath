@@ -397,7 +397,7 @@ export function Chats({
     <div className="chats">
       <header className="page-head chats-head">
         <div>
-          <h1 className="h1">Family</h1>
+          <h1 className="h1">Family chat</h1>
           <p className="muted">Write in your language. Each person reads it in theirs.</p>
         </div>
         {!making && chats && chats.length > 0 && (

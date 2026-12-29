@@ -269,7 +269,7 @@ export function Contacts({
     <div className="contacts">
       <header className="page-head family-page-head">
         <div>
-          <h1 className="h1">Family</h1>
+          <h1 className="h1">Contacts</h1>
           <p className="muted">Everyone you can reach on Saath.</p>
         </div>
         {!none && (
